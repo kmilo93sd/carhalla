@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fierrazo</title>
+<meta name="description" content="Juego de motos con combate en 3D para el navegador, en línea y sin cuenta. Queda el último equipo en pie.">
+<meta property="og:title" content="Fierrazo">
+<meta property="og:description" content="Motos, armas y saltos. Entra con el link de la sala, sin cuenta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b3d45'/%3E%3Cpath d='M4 22l8-12h8l8 12z' fill='%23e2502f'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="css/estilo.css?v=23">
+</head>
+<body class="menu">
+<canvas id="cv" tabindex="0" aria-label="Vista del juego"></canvas>
+<div id="tint"></div><div id="hurt"></div>
+<div id="tz"></div>
+<div id="plates"></div><div id="marks"></div>
+
+<section id="hud" hidden>
+  <div id="squad"></div>
+  <div id="ztop"><b id="alive"></b><span id="ztxt"></span></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="dirs"></div>
+  <div id="cross"></div><div id="wep"></div><div id="lock" hidden></div>
+  <div id="toast"></div>
+  <div id="warn" hidden>¡Misil encima!</div>
+  <div id="got"><canvas width="72" height="72"></canvas><div><b id="gotn"></b><span id="gotd"></span></div></div>
+  <div id="rev" hidden><span id="revt"></span><div class="bar"><i id="revb"></i></div></div>
+  <div id="downed" hidden><b>Caíste</b><span id="dwt"></span><div class="bar"><i id="dwb"></i></div></div>
+  <div id="mine">
+    <div class="bar hp"><i id="bhp"></i><u id="bsh"></u><span id="thp"></span></div>
+    <div class="bar tb"><i id="btb"></i><span>Turbo</span></div>
+  </div>
+  <div id="hydt" hidden></div>
+  <div id="slots">
+    <button type="button" class="slot" id="swp" tabindex="-1"><canvas width="72" height="72"></canvas><kbd>Clic der.</kbd><b></b><span></span><em></em></button>
+    <button type="button" class="slot" id="ssp" tabindex="-1"><canvas width="72" height="72"></canvas><kbd>Q</kbd><b></b><span></span><em></em></button>
+    <button type="button" class="slot" id="spow" tabindex="-1"><canvas width="72" height="72"></canvas><kbd>R</kbd><b></b><span></span><em></em></button>
+  </div>
+  <canvas id="map" width="184" height="184"></canvas>
+</section>
+
+<section id="menu">
+  <header><h1>Fierrazo</h1><p>Motos, armas y saltos. Queda un equipo.</p></header>
+  <div id="pick" role="radiogroup" aria-label="Piloto"></div>
+  <div id="info"><h2 id="iname"></h2><p id="iwho"></p><p id="irl"><b id="irol"></b><span id="irold"></span></p><p id="isp"></p><dl id="ist"></dl></div>
+  <form id="go"><label for="nick">Tu nombre</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Como te dicen"><button id="enter" type="submit">Entrar al puerto</button><p id="net"></p><div class="lsala"><span class="sala"></span><button type="button" class="copiar">Copiar link de la sala</button></div><p class="ip">Conexión directa: tu IP queda a la vista de los de la sala.</p></form>
+</section>
+
+<section id="lobby" hidden>
+  <div id="lmin"><span id="lmt"></span><button type="button" id="lgo">Empezar ronda</button><button type="button" id="lver" class="quiet">Ver sala</button></div>
+  <button type="button" id="lesc" class="quiet">Esconder y practicar</button><h2 id="lt"></h2><p id="ls"></p><ol id="lp"></ol><div class="lsala"><span class="sala"></span><button type="button" class="copiar">Copiar link de la sala</button></div>
+  <div class="row"><span>Modo</span><div id="modes" class="chips" role="group" aria-label="Modo de juego"></div></div>
+  <div class="row" id="teamrow"><span>Tu equipo</span><div id="tps" class="chips" role="group" aria-label="Tu equipo"></div></div>
+  <div class="row"><span>Completar con bots hasta</span><div id="fill" class="chips" role="group" aria-label="Total de motos"></div></div>
+  <p id="lw" hidden></p>
+  <div class="row"><button id="start"></button><button id="out" class="quiet">Cambiar piloto</button></div>
+</section>
+<div id="big"></div>
+<div id="hint" hidden>Haz clic en el juego para apuntar con el mouse. Esc lo suelta.</div>
+<div id="spec" hidden></div>
+<div id="bigmap" hidden><canvas id="bmc" width="900" height="900"></canvas></div>
+
+<div id="tools"><button id="bhelp" class="tool" aria-expanded="false">Controles</button><button id="bmute" class="tool">Sonido: sí</button><button id="bqual" class="tool">Gráficos: auto</button><button id="bfs" class="tool">Pantalla completa</button></div>
+<section id="help" hidden><div class="hrow"><button id="hclose">Listo</button><button id="hmute" class="quiet">Sonido: sí</button><button id="hout" class="quiet">Salir al menú</button></div><div class="hrow"><span>Gráficos</span><div id="gq" class="chips"></div><button id="dgo" class="quiet">Ver datos del equipo</button></div><div id="dg" hidden></div><table><tbody id="keys"></tbody></table><p id="aviso">La partida va directo entre los equipos de la sala, así que los demás jugadores pueden ver tu dirección IP. Juega con gente conocida. El nombre que escribes solo lo ven ellos, y nada queda guardado en un servidor.</p></section>
+<div id="touch" hidden><div id="stick"><b>Turbo</b><i></i></div><button type="button" id="brev" hidden>Levantar</button><button type="button" id="bkick">Patada</button><button type="button" id="bjump">Saltar</button><button type="button" id="bfire">Fuego</button></div>
+<div id="turn"><p>Gira el celular para jugar</p><button type="button" id="tforce">Mi pantalla no gira</button></div>
+<div id="caida" hidden><p>El equipo cortó los gráficos.</p><button type="button" onclick="location.reload()">Volver a cargar</button></div>
+<button type="button" id="bopt" class="tool" aria-label="Opciones"><i></i><i></i><i></i></button>
+<noscript>Fierrazo necesita JavaScript.</noscript>
+<div id="boot"><p>Cargando el puerto</p><div><i id="bootbar"></i></div></div>
+
+<script src="js/three.vendor.js?v=23"></script>
+<script src="js/base.js?v=23"></script>
+<script src="js/world.js?v=23"></script>
+<script src="js/build.js?v=23"></script>
+<script src="js/terreno.js?v=23"></script>
+<script src="js/models.js?v=23"></script>
+<script src="js/sound.js?v=23"></script>
+<script src="js/fx.js?v=23"></script>
+<script src="js/peerjs.vendor.js?v=23"></script>
+<script src="js/red.js?v=23"></script>
+<script src="js/net.js?v=23"></script>
+<script src="js/game.js?v=23"></script>
+<script src="js/bots.js?v=23"></script>
+<script src="js/ui.js?v=23"></script>
+<script src="js/main.js?v=23"></script>
+</body>
+</html>
