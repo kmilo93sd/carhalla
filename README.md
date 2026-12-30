@@ -2,6 +2,15 @@
 
 Juego de motos con combate en 3D para el navegador. Caes en paracaídas en una isla, recoges armas y poderes, levantas a tus compañeros y queda en pie un solo equipo. Se juega en línea o contra bots, en computador y en celular, sin crear cuenta.
 
+![Menú de Fierrazo, con Doña Pólvora y su sidecar de cohetes](imagenes/menu.jpg)
+
+**[Jugar ahora](https://kmilo93sd.github.io/fierrazo/)**
+
+| | |
+| --- | --- |
+| ![Cayendo en paracaídas sobre la isla](imagenes/caida.jpg) | ![Pelea junto a El Faro](imagenes/faro.jpg) |
+| ![Tía Voltio persigue a dos rivales por el río](imagenes/rio.jpg) | ![Los controles en un celular](imagenes/celular.jpg) |
+
 ## Jugar con amigos
 
 1. Abre la página. Se crea una sala con su propio código en el link.
