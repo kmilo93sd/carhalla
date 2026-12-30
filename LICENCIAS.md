@@ -56,3 +56,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## Tipografías
 
 Saira Condensed y Saira Stencil One se cargan desde Google Fonts, con SIL Open Font License 1.1.
+
+## Música del tráiler (video/fierrazo-trailer.mp4)
+
+Hecha con Suno, con una cuenta en plan Pro. Solo está en el video; el juego no la usa. Los sonidos del juego se generan por código.

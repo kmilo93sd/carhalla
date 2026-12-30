@@ -1,6 +1,8 @@
 /* Arranque, calidad gráfica, cámara, entradas y bucle. */
 const save = () => { try { localStorage.setItem(GAME.id, JSON.stringify({ n: G.nick || $('nick').value, c: G.ch, s: Snd.on, q: Qual.pick, px: Qual.px, tp: G.tp })); } catch { } };
-const ren = window.NOREN ? { shadowMap: {}, capabilities: {}, domElement: $('cv') } : new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: !!window.HOLD }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(66, 1, LITE ? .6 : .25, LITE ? 1300 : 1900);
+/* Sin 3D: se avisa en vez de quedar cargando */
+const mkRen = () => { try { return new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: !!window.HOLD }); } catch (e) { $('boot').textContent = 'Este navegador no puede mostrar 3D. Prueba con otro, o activa la aceleración por hardware.'; throw e; } };
+const ren = window.NOREN ? { shadowMap: {}, capabilities: {}, domElement: $('cv') } : mkRen(), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(66, 1, LITE ? .6 : .25, LITE ? 1300 : 1900);
 ren.shadowMap.enabled = !LITE; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = .95;
 
 /* ---- calidad: tres niveles; en automático sube o baja según los cuadros por segundo ---- */

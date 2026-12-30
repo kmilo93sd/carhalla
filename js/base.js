@@ -1,5 +1,7 @@
 /* Constantes, personajes y utilidades. Todo son scripts clásicos que comparten ámbito global. */
 /* El nombre del juego vive solo aquí. id: para lo guardado y los códigos de sala */
+/* ?sin3d: corre el juego sin dibujar, para probar la conexión de una sala */
+if (/[?&]sin3d/.test(location.search)) window.NOREN = 1;
 const GAME = { n: 'Fierrazo', id: 'fierrazo' };
 /* Celular o tablet: algunos teléfonos con lápiz dicen tener mouse, por eso también se mira el sistema. LITE: versión liviana del dibujo. */
 const QS = location.search, MOVIL = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || navigator.userAgentData?.mobile === true, COARSE = matchMedia('(pointer:coarse)').matches, FINE = matchMedia('(any-pointer:fine)').matches;
