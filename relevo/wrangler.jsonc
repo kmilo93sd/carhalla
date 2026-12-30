@@ -1,0 +1,10 @@
+{
+  // Relevo de Fierrazo: pasa los mensajes entre jugadores cuando sus redes no los dejan conectarse directo.
+  // Cabe en el plan gratis de Cloudflare. No guarda nada.
+  "name": "fierrazo-relevo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }]
+}

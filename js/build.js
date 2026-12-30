@@ -104,6 +104,7 @@ function icon(g, k, w, bg) {
   if (k === 'h') { for (const y of [50, 74, 98]) { g.beginPath(); for (let x = 18; x <= 110; x += 4) g.lineTo(x, y + Math.sin((x - 18) / 92 * TAU * 1.5) * 8); g.stroke(); } P([44, 32], [84, 32]); g.stroke(); }
   if (k === 'u') { for (const [x, y, r] of [[44, 72, 24], [70, 54, 27], [90, 76, 20], [62, 84, 20]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
   if (k === 'a') { P([64, 18], [90, 62], [88, 86], [64, 104], [40, 86], [38, 62]); g.closePath(); g.fill(); }
+  if (k === 'l') { for (const [x, a] of [[84, .45], [46, 1]]) { g.globalAlpha = a; g.beginPath(); g.arc(x, 36, 15, 0, 7); g.fill(); P([x - 24, 104], [x - 20, 66], [x, 56], [x + 20, 66], [x + 24, 104]); g.closePath(); g.fill(); } g.globalAlpha = 1; }
   g.restore();
 }
 class Decals {

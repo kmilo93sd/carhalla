@@ -32,6 +32,10 @@ Snd.win = () => [523, 659, 784, 1046].forEach((f, i) => Snd.tone(f, f, .3, .24, 
 Snd.lose = () => [392, 330, 262].forEach((f, i) => Snd.tone(f, f * .96, .34, .2, 'triangle', i * .18));
 
 Snd.dash = d => { Snd.nz(300, .5, .7, 1 * vol(d), 'lowpass', 2600); Snd.nz(900, .6, .25, .8 * vol(d), 'lowpass', 90); Snd.tone(90, 380, .4, .3 * vol(d), 'sawtooth'); };
+Snd.fire = d => { Snd.nz(600, .4, .9, .5 * vol(d), 'bandpass', 1500); };
+Snd.crack = (d, k = 1) => { Snd.nz(1500, .7, .16 * k, .7 * vol(d), 'bandpass', 400); Snd.nz(500, .6, .35 * k, .5 * vol(d), 'lowpass', 90); };
+Snd.rustle = (d, a) => Snd.nz(4200, .5, .14, .2 * a * vol(d * 2), 'bandpass', 2600);
+Snd.clone = d => { Snd.tone(420, 1250, .22, .16 * vol(d), 'triangle'); Snd.tone(630, 1700, .22, .1 * vol(d), 'triangle', .05); };
 Snd.puff = d => Snd.nz(2200, .4, .9, .5 * vol(d), 'lowpass', 300);
 Snd.blop = d => { Snd.tone(180, 60, .3, .3 * vol(d), 'sine'); Snd.nz(500, 1, .25, .25 * vol(d), 'lowpass', 120); };
 Snd.down = () => [330, 247, 165].forEach((f, i) => Snd.tone(f, f * .9, .22, .26, 'sawtooth', i * .13));

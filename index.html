@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Fierrazo</title>
-<meta name="description" content="Juego de motos con combate en 3D para el navegador, en línea y sin cuenta. Queda el último equipo en pie.">
+<meta name="description" content="Juego de motos con combate en 3D para el navegador, en línea y sin cuenta. Doce pilotos, clones y pasto alto. Queda el último equipo en pie.">
 <meta property="og:title" content="Fierrazo">
 <meta property="og:description" content="Motos, armas y saltos. Entra con el link de la sala, sin cuenta.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b3d45'/%3E%3Cpath d='M4 22l8-12h8l8 12z' fill='%23e2502f'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira+Stencil+One&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=24">
+<link rel="stylesheet" href="css/estilo.css?v=33">
 </head>
 <body class="menu">
 <canvas id="cv" tabindex="0" aria-label="Vista del juego"></canvas>
@@ -44,7 +44,7 @@
 <section id="menu">
   <header><h1>Fierrazo</h1><p>Motos, armas y saltos. Queda un equipo.</p></header>
   <div id="pick" role="radiogroup" aria-label="Piloto"></div>
-  <div id="info"><h2 id="iname"></h2><p id="iwho"></p><p id="irl"><b id="irol"></b><span id="irold"></span></p><p id="isp"></p><dl id="ist"></dl></div>
+  <div id="info"><h2 id="iname"></h2><p id="iwho"></p><p id="irl"><b id="irol"></b><span id="irold"></span></p><p id="isp"></p><p id="icb"></p><dl id="ist"></dl></div>
   <form id="go"><label for="nick">Tu nombre</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Como te dicen"><button id="enter" type="submit">Entrar al puerto</button><p id="net"></p><div class="lsala"><span class="sala"></span><button type="button" class="copiar">Copiar link de la sala</button></div><p class="ip">Conexión directa: tu IP queda a la vista de los de la sala.</p></form>
 </section>
 
@@ -71,20 +71,21 @@
 <noscript>Fierrazo necesita JavaScript.</noscript>
 <div id="boot"><p>Cargando el puerto</p><div><i id="bootbar"></i></div></div>
 
-<script src="js/three.vendor.js?v=24"></script>
-<script src="js/base.js?v=24"></script>
-<script src="js/world.js?v=24"></script>
-<script src="js/build.js?v=24"></script>
-<script src="js/terreno.js?v=24"></script>
-<script src="js/models.js?v=24"></script>
-<script src="js/sound.js?v=24"></script>
-<script src="js/fx.js?v=24"></script>
-<script src="js/peerjs.vendor.js?v=24"></script>
-<script src="js/red.js?v=24"></script>
-<script src="js/net.js?v=24"></script>
-<script src="js/game.js?v=24"></script>
-<script src="js/bots.js?v=24"></script>
-<script src="js/ui.js?v=24"></script>
-<script src="js/main.js?v=24"></script>
+<script src="js/three.vendor.js?v=33"></script>
+<script src="js/base.js?v=33"></script>
+<script src="js/world.js?v=33"></script>
+<script src="js/build.js?v=33"></script>
+<script src="js/entorno.js?v=33"></script>
+<script src="js/terreno.js?v=33"></script>
+<script src="js/models.js?v=33"></script>
+<script src="js/sound.js?v=33"></script>
+<script src="js/fx.js?v=33"></script>
+<script src="js/peerjs.vendor.js?v=33"></script>
+<script>window.PB_RELE = 'wss://fierrazo-relevo.kmilo93sd.workers.dev';</script><script src="js/red.js?v=33"></script>
+<script src="js/net.js?v=33"></script>
+<script src="js/game.js?v=33"></script>
+<script src="js/bots.js?v=33"></script>
+<script src="js/ui.js?v=33"></script>
+<script src="js/main.js?v=33"></script>
 </body>
 </html>
