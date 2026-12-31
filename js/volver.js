@@ -29,7 +29,10 @@ Volver.mapa = () => { let s = ''; for (let i = 0; i < Scn.own.length; i += 6) { 
 addEventListener('pagehide', () => Volver.guarda(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) Volver.guarda(true); }); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
 /* Al volver no hubo clic: el sonido parte con lo primero que se toque */
-for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { if (G.in && Snd.ctx?.state !== 'running') Snd.start(); }, true);
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { Volver.sigue(); if (G.in && Snd.ctx?.state !== 'running') Snd.start(); }, true);
+
+/* Si estabas solo contra bots, la ronda te espera quieta hasta que toques algo */
+Volver.sigue = () => { if (Volver.esp) { Volver.esp = 0; UI.big('', 0); UI.hint(); } };
 
 /* ---- volver a entrar ---- */
 { const r = Volver.leer(); if (r) { Volver.R = r; Volver.on = true; Net.uid = r.u; } }
@@ -64,7 +67,7 @@ Volver.rearma = r => {
   for (const o of r.B) if (!isBot(o.id) && !bike(o.id)) { const b = new Bike(o.id, clamp(Math.floor(fin(o.c)), 0, CHARS.length - 1), str(o.n, 14), o.id); G.bikes.set(o.id, b); }
   Game.setup(false, true); for (let i = 0; i < m.lt.length && i < PICKS.length; i++) { const g = parseInt(m.lt[i], 36); if (g > 0) Game.movePick(i, g, 0); } for (const d of r.dr) Game.drop(...d); Scn.merge({}, r.sc); Scn.ds = true;
   for (const o of [r.yo, ...r.B]) { const b = bike(o.id); if (!b) continue; b.sr = G.r; if (fight) { pone(b, o, true); b.frozen = false; } if (o.fu) { b.hp = 0; b.hide = b.dead = true; G.mu.add(o.id); } } cuenta(r.st);
-  if (r.yo.fu) Volver.fuera(r); Cam.yaw = G.me.h; Cam.snap = true; Snd.start(); UI.phase(); UI.toast(r.yo.fu ? 'De vuelta en la ronda' : 'De vuelta en tu vehículo');
+  if (r.yo.fu) Volver.fuera(r); Cam.yaw = G.me.h; Cam.snap = true; Snd.start(); UI.phase(); if (!r.hum.length && !r.yo.fu) { Volver.esp = 1; UI.big(TOUCH ? 'Toca para seguir' : 'Haz clic para seguir', 1e9, true); } else UI.toast(r.yo.fu ? 'De vuelta en la ronda' : 'De vuelta en tu vehículo');
 };
 
 /* ---- el lado de los que siguen jugando ---- */

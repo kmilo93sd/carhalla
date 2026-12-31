@@ -51,7 +51,7 @@ UI.help = v => { const h = $('help'); h.hidden = v === undefined ? !h.hidden : !
 UI.mute = () => { Snd.set(!Snd.on); $('bmute').textContent = 'Sonido: ' + (Snd.on ? 'sí' : 'no'); $('hmute').textContent = $('bmute').textContent; save(); };
 UI.bigMap = v => { const m = $('bigmap'); m.hidden = v === undefined ? !m.hidden : !v; if (!G.in) m.hidden = true; UI.slowMap(); };
 /* Aviso de cómo tomar el mouse */
-UI.hint = () => { const e = $('hint'), show = G.in && !TOUCH && !Cam.lock && !Cam.libre && $('help').hidden && $('bigmap').hidden && (G.phase === 'wait' && UI.min || G.phase === 'count' || G.phase === 'fight'); e.hidden = !show; };
+UI.hint = () => { const e = $('hint'), show = G.in && !TOUCH && !Cam.lock && !Cam.libre && !Volver.esp && $('help').hidden && $('bigmap').hidden && (G.phase === 'wait' && UI.min || G.phase === 'count' || G.phase === 'fight'); e.hidden = !show; };
 /* Pantallas según fase */
 /* Tumbado o destruido se tiene que notar al tiro: pantalla apagada y roja, y fuera los botones de manejo */
 UI.velo = v => { if (UI.vl === v) return; UI.vl = v; const B = document.body.classList; B.toggle('tumbado', v === 'tumbado'); B.toggle('fuera', v === 'fuera'); B.toggle('oculto', v === 'oculto'); };

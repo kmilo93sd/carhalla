@@ -185,6 +185,7 @@ function firme() { for (const b of G.bikes.values()) if (b.q1) { const c = b.q1;
 function advance(now, hidden) {
   const dt = clamp((now - last) / 1000, 0, hidden ? 1.2 : .1); last = now; if (hidden && Net.room) Net.read(Net.room.peers()); for (const b of G.bikes.values()) if (!b.local) Game.sample(b, now);
   if (G.me) { if (hidden || !$('help').hidden) Object.assign(G.me.inp, newInp(), { ay: G.me.ay }); else if (!window.AUTO) readInput(G.me); }
+  if (Volver.esp) { if (Net.P.size) Volver.sigue(); else { G.fightAt += dt * 1000; G.endAt += dt * 1000; return dt; } }
   acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; for (const b of G.bikes.values()) if (b.local) b.q0 = pose(b, b.q0); for (const p of G.proj.values()) p.q0 = p.vis || [p.x, p.y, p.z]; if (G.in || G.phase !== 'none') Game.step(1 / 60); if (Cam.k1) { Cam.k1 = false; for (const k in K1) { K1[k] = 0; if (G.me && !K[k] && k in G.me.inp) G.me.inp[k] = 0; } } }
   if (now - elT > 200) { elT = now; Game.election(now); Game.hostTick(now); Volver.paso(now); } Net.send(now); return dt;
 }
