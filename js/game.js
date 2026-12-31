@@ -447,7 +447,7 @@ Game.toma = (b, q) => {
   const w = WEAPS[q.k], I = w || POWS[q.k], s = w ? 'wpn' : 'pw', c = b[s], n = q.n || I.n; if (c && c.k === q.k && c.n >= n) return false;
   if (q.id) { G.drops.delete(q.id); Net.push('tk', q.id); } else { Net.push('t', q.i, q.g + 1); }
   FX.sparks(q.x, q.y + 1, q.z, 12, ITEMS[q.k].col, 6); FX.ring(q.x, q.y + .2, q.z, 3, .4, ITEMS[q.k].col, .8); b[s] = { k: q.k, n }; if (b === G.me) { Snd.pick(); UI.got(q.k); }
-  if (c && c.k !== q.k) { const x = b.x - Math.sin(b.h) * 3, z = b.z - Math.cos(b.h) * 3, id = 'd' + b.id.slice(0, 5) + (G.dn = ((G.dn || 0) + 1) % 1000).toString(36), y = Math.max(groundAt(x, z, b.y + 1), WATER); Game.drop(id, c.k, c.n, x, y, z); Net.push('dr', id, c.k, c.n, x, y, z); }
+  if (c && c.k !== q.k) { const x = q.x, z = q.z, id = 'd' + b.id.slice(0, 5) + (G.dn = ((G.dn || 0) + 1) % 1000).toString(36), y = q.y; Game.drop(id, c.k, c.n, x, y, z); Net.push('dr', id, c.k, c.n, x, y, z); }
   if (!q.id) Game.movePick(q.i, q.g + 1, LOOT_T); return true;
 };
 Game.pickup = b => {
