@@ -10,6 +10,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira+Stencil+One&display=swap">
 <link rel="stylesheet" href="css/estilo.css?v=56">
+<link rel="stylesheet" href="css/seleccion.css?v=56">
 </head>
 <body class="menu">
 <canvas id="cv" tabindex="0" aria-label="Vista del juego"></canvas>
@@ -43,12 +44,14 @@
   <canvas id="map" width="184" height="184"></canvas>
 </section>
 
-<section id="menu">
-  <header><h1>Carhalla</h1><p>Motos, buggies y camiones. Queda un equipo.</p><p id="carga" hidden></p></header>
-  <div id="vit" aria-hidden="true"></div>
+<section id="menu" aria-label="Elegir piloto">
+  <header><h1>Carhalla</h1><p id="carga" hidden></p></header>
+  <div id="vit"><div id="marco"></div><button type="button" id="ant" class="cam" aria-label="Piloto anterior"></button><button type="button" id="sig" class="cam" aria-label="Piloto siguiente"></button><p id="espera" hidden>Trayendo el vehículo</p></div>
+  <div id="quees" aria-live="polite"><p id="irl"><i id="iric"></i><b id="irol"></b><span id="irold"></span></p><h2 id="iname"></h2><p id="iveh"></p><p id="iwho"></p></div>
+  <div id="ficha"><dl id="ist"></dl><div id="isp"><i id="ispic"></i><div><b id="ispn"></b><p id="ispd"></p></div></div><p id="icb"></p><p id="irep" hidden></p></div>
+  <div id="tono" role="group" aria-label="Versión del vehículo"></div>
   <div id="pick" role="radiogroup" aria-label="Piloto"></div>
-  <div id="info"><div id="tono" class="chips" role="group" aria-label="Versión del vehículo"></div><h2 id="iname"></h2><p id="iwho"></p><p id="iveh"></p><p id="irl"><b id="irol"></b><span id="irold"></span></p><p id="isp"></p><p id="icb"></p><dl id="ist"></dl></div>
-  <form id="go"><label for="nick">Tu nombre</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Como te dicen"><button id="enter" type="submit">Entrar a la isla</button><p id="net"></p><div class="lsala"><span class="sala"></span><button type="button" class="copiar">Copiar link de la sala</button></div><p class="ip">Conexión directa: tu IP queda a la vista de los de la sala.</p></form>
+  <form id="go"><div class="lsala"><span class="sala"></span><button type="button" class="copiar">Copiar link de la sala</button></div><ul id="quien" hidden></ul><p id="net"></p><label for="nick">Tu nombre</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Como te dicen"><button id="enter" type="submit">Entrar a la isla</button><p class="ip">Conexión directa: tu IP queda a la vista de los de la sala.</p></form>
 </section>
 
 <section id="lobby" hidden>
@@ -94,6 +97,7 @@
 <script src="js/efectos.js?v=56"></script>
 <script src="js/bots.js?v=56"></script>
 <script src="js/ui.js?v=56"></script>
+<script src="js/seleccion.js?v=56"></script>
 <script src="js/volver.js?v=56"></script>
 <script src="js/main.js?v=56"></script>
 </body>
