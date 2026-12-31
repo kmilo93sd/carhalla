@@ -16,7 +16,7 @@ Mdl.want = (n, pr = 5) => {
   e = { n, st: 0, pr }; e.p = new Promise(r => { e.ok = r; }); Mdl.E.set(n, e); Mdl.q.push(e); Mdl.tot++; Mdl.pump(); return e;
 };
 Mdl.ready = n => { const e = Mdl.E.get(n); return e && e.st === 2 ? e : null; };
-Mdl.pump = () => { while (Mdl.run < (LITE ? 4 : 6) && Mdl.q.length) { let k = 0; for (let i = 1; i < Mdl.q.length; i++) if (Mdl.q[i].pr < Mdl.q[k].pr) k = i; const e = Mdl.q.splice(k, 1)[0]; e.st = 1; Mdl.run++; Mdl.load(e).then(() => { e.st = 2; Mdl.fresh.add(e.n); }, x => { e.st = -1; Mdl.err++; console.warn('modelo', e.n, x?.message || x); }).finally(() => { Mdl.run--; Mdl.got++; e.ok(e); Mdl.pump(); }); } };
+Mdl.pump = () => { while (Mdl.run < (LITE ? 6 : 10) && Mdl.q.length) { let k = 0; for (let i = 1; i < Mdl.q.length; i++) if (Mdl.q[i].pr < Mdl.q[k].pr) k = i; const e = Mdl.q.splice(k, 1)[0]; e.st = 1; Mdl.run++; Mdl.load(e).then(() => { e.st = 2; Mdl.fresh.add(e.n); }, x => { e.st = -1; Mdl.err++; console.warn('modelo', e.n, x?.message || x); }).finally(() => { Mdl.run--; Mdl.got++; e.ok(e); Mdl.pump(); }); } };
 Mdl.load = async e => {
   const B = await Mdl.fetch(Mdl.base + e.n + '?v=' + MDV), dv = new DataView(B); if (dv.getUint32(0) !== 0x43524831) throw Error('formato'); const jl = dv.getUint32(4, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(B, 8, jl))); let o = 8 + jl;
   const g = await new Response(new Blob([new Uint8Array(B, o, J.g)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); o += J.g; const T = [];
@@ -73,7 +73,7 @@ Mdl.plan = o => {
   } return null;
 };
 /* Orden de llegada: primero lo que más se ve */
-const MESC = ['contenedor_largo_rojo', 'contenedor_largo_verde_petroleo', 'contenedor_largo_mostaza', 'edificio_1', 'edificio_2', 'edificio_3', 'edificio_4', 'casa_cerro_1', 'casa_cerro_4', 'casa_cerro_2', 'casa_cerro_3', 'arbol_2', 'arbol_3', 'arbol_1', 'roca_grande', 'roca_chica', 'rampa_media', 'rampa_baja', 'rampa_techo', 'rampa_salar', 'rampa_rio', 'caja_recogible', 'caja_madera', 'barril', 'cerca', 'pirca', 'puesto_mercado', 'poste_luz', 'puente', 'pilar_puente', 'faro', 'misil', 'sierra', 'mina', 'cohete_castillo', 'carga_tronadura', 'paracaidas', 'pasto_alto', 'galpon', 'barco', 'grua_portico', 'tunel', 'hangar', 'silo', 'estanque', 'chimenea', 'mirador', 'avion_viejo', 'naufragio_proa', 'naufragio_popa', 'bote', 'muro_adobe', 'posta', 'volantin', 'chatarra', 'pirca_roto', 'puesto_mercado_roto', 'puente_roto', 'muro_adobe_roto', 'caja_madera_roto', 'barril_roto', 'cerca_roto', 'pileta_plaza', 'letrero_camino_1', 'letrero_camino_2', 'letrero_camino_3', 'manga_viento', 'tronco_caido', 'excavadora_abandonada', 'monton_redes', 'bita', 'muelle_chico', 'pared_roca_1', 'pared_roca_2', 'pared_roca_3'];
+const MESC = ['contenedor_largo_rojo', 'contenedor_largo_verde_petroleo', 'contenedor_largo_mostaza', 'edificio_1', 'edificio_2', 'edificio_3', 'edificio_4', 'casa_cerro_1', 'casa_cerro_4', 'casa_cerro_2', 'casa_cerro_3', 'arbol_2', 'arbol_3', 'arbol_1', 'roca_grande', 'roca_chica', 'rampa_media', 'rampa_baja', 'rampa_techo', 'rampa_salar', 'rampa_rio', 'caja_recogible', 'caja_madera', 'barril', 'cerca', 'pirca', 'puesto_mercado', 'poste_luz', 'puente', 'pilar_puente', 'faro', 'misil', 'sierra', 'mina', 'cohete_castillo', 'carga_tronadura', 'paracaidas', 'pasto_alto', 'galpon', 'barco', 'grua_portico', 'tunel', 'hangar', 'silo', 'estanque', 'chimenea', 'mirador', 'avion_viejo', 'naufragio_proa', 'naufragio_popa', 'bote', 'muro_adobe', 'posta', 'volantin', 'chatarra', 'pirca_roto', 'puesto_mercado_roto', 'puente_roto', 'muro_adobe_roto', 'caja_madera_roto', 'barril_roto', 'cerca_roto', 'pileta_plaza', 'letrero_camino_1', 'letrero_camino_2', 'letrero_camino_3', 'manga_viento', 'tronco_caido', 'excavadora_abandonada', 'monton_redes', 'bita'];
 const eN = n => 'e/' + n + Mdl.x;
 /* Lo que va dentro de un trozo. Se llama al armarlo: si falta un modelo, esa cosa va dibujada con código y el trozo se rehace cuando llega */
 Mdl.near = o => { if (!Mdl.on) return null; const L = Mdl.plan(o); if (!L) return null; const R = []; for (const [n, m] of L) { const e = Mdl.ready(eN(n)); if (!e) return null; R.push(Mdl.rec(e, m)); } if (!L.length && !(Mdl.ready(eN('barco')))) return null; return R; };
@@ -98,6 +98,7 @@ Mdl.frame = dt => {
   const sh = LITE ? 0 : QL[Qual.lv].sr * .9, k = Qual.lv === 0 && !LITE ? .65 : 1, far = Stream.R + 60;
   for (const ci of Stream.live.keys()) { const L = CHUNKS[ci].inst; if (L) for (const p of L) { const d = hyp(p.c.x - c.x, p.c.y - c.y, p.c.z - c.z) - p.r; if (d > (p.r < 1.6 ? 105 : far)) continue; MSP.center = p.c; MSP.radius = p.r; if (!MFR.intersectsSphere(MSP) && d > sh) continue; const I = p.e.I; Mdl.push(I[1] && d > p.e.d1 * k ? I[1] : I[0], p.m); } }
   for (const e of Mdl.sets) for (const m of e.I) if (m) { m.visible = m.count > 0; if (m.count) { const a = m.instanceMatrix; a.clearUpdateRanges(); a.addUpdateRange(0, m.count * 16); a.needsUpdate = true; } }
+  if (Mdl.kites.length) Mdl.stepKites(dt);
   // Pedazos volando
   for (const d of Mdl.deb) { d.l -= dt; if (d.l <= 0) { Stream.scene.remove(d.m); continue; } if (d.q) { if (d.l < 1) d.m.position.y -= dt * .7; continue; } const p = d.m.position; d.v.y -= 21 * dt; p.addScaledVector(d.v, dt); d.m.rotateX(d.w.x * dt); d.m.rotateZ(d.w.z * dt); const g = Math.max(terrainH(p.x, p.z), WATER - 1.2) + d.r; if (p.y < g) { p.y = g; if (d.v.y < -4) { d.v.y *= -.34; d.v.x *= .6; d.v.z *= .6; d.w.multiplyScalar(.55); } else d.q = 1; } } if (Mdl.deb.length) Mdl.deb = Mdl.deb.filter(d => d.l > 0);
 };
@@ -127,6 +128,10 @@ Mdl.solo = (n, tint) => { const e = Mdl.ready(eN(n)); if (!e) return null; e.g1 
 
 /* Al reventar salen sus propias ruedas y armas, y chatarra */
 Mdl.wreck = b => { if (!Mdl.on || !b.mdl || FX.far(b.x, b.y, b.z, 120)) return; const m = b.mdl, e = m.nu && Mdl.ready(vKey(b.ch, tonoDe(b)) + Mdl.x), M = MXF(b.x, b.y + .3, b.z, b.h, m.sc || 1, m.sc || 1, m.sc || 1); if (e) Mdl.pieces(e, M, [b.vx * .3, 0, b.vz * .3], 9, 8, p => p.k && p.k !== 'piloto'); Mdl.burst('chatarra', MXF(b.x, b.y + .6, b.z, b.h, .9, .9, .9), [b.vx * .3, 0, b.vz * .3], 9, 8, p => Math.random() < (LITE ? .3 : .6)); };
+
+/* Vista aérea: un volantín sube sobre El Volantín y se queda mirando unos segundos */
+Mdl.kites = []; Mdl.kite = b => { const e = Mdl.on && Mdl.ready(eN('volantin')); if (!e) return; const m = new THREE.Mesh(Mdl.join(e.L[0]), e.mat); m.scale.setScalar(1.9); Stream.scene.add(m); Mdl.kites.push({ b, m, t: 0 }); };
+Mdl.stepKites = dt => { for (const k of Mdl.kites) { k.t += dt; const u = smooth(0, 1.2, k.t), w = World.t.value; k.m.position.set(k.b.x + Math.sin(w * 1.3) * 1.6, k.b.y + 3 + u * 9, k.b.z + Math.cos(w * .9) * 1.6); k.m.rotation.set(-.35 + Math.sin(w * 2.1) * .15, Math.atan2(cam.position.x - k.m.position.x, cam.position.z - k.m.position.z), Math.sin(w * 1.7) * .3); if (k.t > 6 || k.b.hp <= 0) { Stream.scene.remove(k.m); k.fin = 1; } } Mdl.kites = Mdl.kites.filter(k => !k.fin); };
 
 /* ---- vehículos ---- */
 /* Largo y ancho máximos por tipo, para que calcen con los círculos con que se choca */
