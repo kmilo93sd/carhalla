@@ -63,4 +63,4 @@ Hecha con Suno, con una cuenta en plan Pro. Solo está en el video; el juego no 
 
 ## Sonidos del juego (carpeta s/)
 
-Hechos con ElevenLabs para Carhalla, con una cuenta pagada. Son parte del juego publicado y no se pueden usar por separado, así que no están en este repositorio: sin ellos, el juego suena con sonidos generados por código.
+Hechos con ElevenLabs para Carhalla. Son parte del juego publicado y no se pueden usar por separado, así que no están en este repositorio: sin ellos, el juego suena con sonidos generados por código.
