@@ -207,7 +207,7 @@ function pinta(dt, now) {
 setInterval(() => { if (document.hidden) advance(performance.now(), true); }, 250);
 
 (async function boot() {
-  const T0 = performance.now(), bar = p => { $('bootbar').style.transform = `scaleX(${p})`; }; let s = {}; try { s = JSON.parse(localStorage.getItem(GAME.id) || '{}') || {}; } catch { }
+  const T0 = performance.now(), bar = p => { const b = $('bootbar'); if (b) b.style.transform = `scaleX(${p})`; }; let s = {}; try { s = JSON.parse(localStorage.getItem(GAME.id) || '{}') || {}; } catch { }
   const hot0 = await new Promise(r => window.claude?.hot?.ready ? window.claude.hot.ready(r) : r(window.claude?.hot?.data ?? {})) || {};
   G.ch = clamp(Math.floor(fin(hot0.c ?? s.c)), 0, CHARS.length - 1); $('nick').value = str(hot0.n ?? s.n ?? '', 14); G.nick = $('nick').value; G.tp = clamp(Math.floor(fin(s.tp)), 0, 8); G.tn = s.tn === 1 ? 1 : 0; Snd.on = s.s !== false && !window.NOREN; $('bmute').textContent = 'Sonido: ' + (Snd.on ? 'sí' : 'no'); window.claude?.hot?.snapshot?.(() => ({ c: G.ch, n: $('nick').value })); Qual.pick = LITE ? -1 : clamp(Math.floor(fin(s.q, -1)), -1, 2); Qual.px = clamp(Math.floor(fin(s.px, 1)), 0, 2); size();
   const fonts = Promise.race([Promise.all([document.fonts.load('40px "Saira Stencil One"'), document.fonts.load('600 20px "Saira Condensed"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
