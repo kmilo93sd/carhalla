@@ -3,7 +3,7 @@
 async ({ modo = 'fuego', seg = 40, demora = .2, hz = 120, semilla = 5, lejos = 26, giro = .8, cambia = 4 } = {}) => {
   let sd = semilla; const az = () => (sd = (sd * 16807) % 2147483647) / 2147483647, ruido = () => (az() + az() + az() - 1.5) / 1.5;
   const real = performance.now.bind(performance); let V = real(); window.requestAnimationFrame = () => 0; performance.now = () => V; window.NOAUTO = 1; const mr = Math.random; Math.random = az;
-  if (!G.in) { Game.join(); for (let i = 0; i < 60; i++) { V += 100; Game.election(V); Game.hostTick(V); } } if (G.phase !== 'fight') { Game.newRound(V); G.endAt = V + 9e6; G.fightAt = V + 60; for (let i = 0; i < 30; i++) { V += 1000 / 60; Game.step(1 / 60); if (i % 6 === 0) Game.hostTick(V); } }
+  if (!G.in) { G.host = true; Game.join(); for (let i = 0; i < 60; i++) { V += 100; Game.election(V); Game.hostTick(V); } } G.host = true; if (G.phase !== 'fight') { Game.newRound(V); G.endAt = V + 9e6; G.fightAt = V + 60; for (let i = 0; i < 30; i++) { V += 1000 / 60; Game.step(1 / 60); if (i % 6 === 0) Game.hostTick(V); } }
   const m = G.me; G.zone.r = 9999; let R = [...G.bikes.values()].filter(b => b !== m && !mate(m, b) && !b.cl).slice(0, 3); const otros = [...G.bikes.values()].filter(b => b !== m && !R.includes(b));
   // Un llano sin nada: ahí maneja en ese, y los rivales se mueven alrededor
   let L = null; for (let i = 0; i < 4000 && !L; i++) { const x = (az() - .5) * 1000, z = (az() - .5) * 1000; let ok = 1; for (let a = 0; a < 16 && ok; a++) for (const r of [0, 30, 60, 95]) { const X = x + Math.sin(a / 16 * TAU) * r, Z = z + Math.cos(a / 16 * TAU) * r, h = terrainH(X, Z); if (h < WATER + .6 || Math.abs(h - terrainH(x, z)) > 3.5 || groundAt(X, Z, h + 9) > h + .4) { ok = 0; break; } } if (ok && !castWorldLibre(x, z)) L = [x, z]; }
@@ -31,7 +31,7 @@ async ({ modo = 'fuego', seg = 40, demora = .2, hz = 120, semilla = 5, lejos = 2
       if (lev > 0) { lev -= h; if (lev <= 0) { fx = casa[0]; fy = casa[1]; ab = false; } continue; }
       if (!ab) { ab = true; E.dedos++; ev(el, 'pointerdown', fx, fy); continue; } fx += dx; fy = clamp(fy + dy, 14, H - 8); E.px += hyp(dx, dy); if (fx > W - 6 || fx < W * .47) { ev(el, 'pointerup', fx, fy); lev = modo === 'fuego' ? .2 : .13; continue; } ev(el, 'pointermove', fx, fy);
     }
-    V += 1000 * dt; const y0 = Cam.yaw; advance(V, false); suave(); camera(dt, V); firme(); const e = err(); E.n++; E.ang += Math.abs(e[0]); if (Math.abs(e[0]) < .09) E.en++; if (Math.abs(e[0]) < .7) E.vista++; if (k % 600 === 0) await 0;
+    V += 1000 * dt; const y0 = Cam.yaw; advance(V, false); suave(); pinta(dt, V); firme(); const e = err(); E.n++; E.ang += Math.abs(e[0]); if (Math.abs(e[0]) < .09) E.en++; if (Math.abs(e[0]) < .7) E.vista++; if (k % 600 === 0) await 0;
   }
   if (ab) ev(el, 'pointerup', fx, fy); if (modo === 'mouse') { lift('m0'); Cam.lock = false; } Game.stepBike = st0; Game.trace = tr0; Game.applyHit = ah; Game.shotAt = sh0; performance.now = real; Math.random = mr; Tch.x = Tch.y = 0;
   const md = a => a.length ? +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(2) : null; return { modo, tiros: E.tiros, acierto: Math.round(E.da / Math.max(1, E.tiros) * 100), danoSeg: +(E.dano / seg).toFixed(1), otro: E.otro, primer: md(E.primer), logrados: `${E.primer.length}/${Math.ceil(seg / cambia)}`, centrado: Math.round(E.en / E.n * 100), aLaVista: Math.round(E.vista / E.n * 100), error: +(E.ang / E.n * 57.3).toFixed(1), toques: E.dedos, cmDedo: Math.round(E.px / 63), err: (window.ERR || []).slice(0, 2) + '' };
