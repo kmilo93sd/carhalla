@@ -27,15 +27,17 @@ Sel.init = () => {
   const v = $('vit'), M = Sel; v.onpointerdown = e => { if (e.target.closest('button') || e.button > 0) return; M.agarra = { id: e.pointerId, x: evX(e) }; M.gv = 0; try { v.setPointerCapture(e.pointerId); } catch { } v.classList.add('gira'); };
   v.onpointermove = e => { if (M.agarra?.id !== e.pointerId) return; const x = evX(e), d = (x - M.agarra.x) * .011; M.agarra.x = x; M.giro += d; M.gv = clamp(d * 60, -9, 9); };
   v.onpointerup = v.onpointercancel = e => { if (M.agarra?.id === e.pointerId) { M.agarra = null; v.classList.remove('gira'); } };
-  Sel.hoja(G.tn || 0).then(() => setTimeout(() => Sel.hoja(G.tn ? 0 : 1), 1500));
+  Sel.previo(); Sel.hoja(G.tn || 0).then(() => setTimeout(() => Sel.hoja(G.tn ? 0 : 1), 1500));
 };
+/* La versión de celular de los doce pesa poco y llega primero: así pasar de uno a otro es inmediato, y al rato se cambia sola por la de detalle */
+Sel.previo = () => { if (Mdl.on) Sel.orden.forEach((i, j) => { const k = vKey(i, G.tn); if (!Mdl.ready(k + Mdl.x)) Mdl.want(k + '.l', 2 + j * .01); }); };
 /* Adelanta en la cola el modelo de un vehículo que probablemente se va a ver */
 Sel.pide = (i, pr) => { if (Mdl.on && window.READY) Mdl.want(vKey(i, G.tn) + Mdl.x, pr); };
 Sel.paso = d => { const O = Sel.orden; UI.choose(O[(O.indexOf(G.ch) + d + O.length) % O.length]); };
 Sel.entra = () => { if (!$('enter').disabled) $('go').requestSubmit(); };
 
 /* Brutal o loca: cambia cómo se ve tu vehículo, no cómo pega */
-UI.tono = t => { G.tn = t; Sel.hoja(t); UI.choose(G.ch); };
+UI.tono = t => { G.tn = t; Sel.hoja(t); Sel.previo(); UI.choose(G.ch); };
 UI.choose = i => {
   const c = CHARS[i], otro = Sel.vis !== i; Sel.vis = i; G.ch = i; [...$('tono').children].forEach((b, j) => b.setAttribute('aria-pressed', j === (G.tn || 0)));
   const R = document.documentElement.style, foc = Sel.T.includes(document.activeElement); R.setProperty('--c', c.css); R.setProperty('--hoja', `var(--h${G.tn ? 'l' : 'b'})`);
@@ -77,8 +79,8 @@ Sel.apaga = () => { const s = Sel.antes; if (s) { World.sun.intensity = s[0]; Wo
 /* ---- cámara y vehículo ---- */
 /* Cambio: se apaga la luz, entra el nuevo desde arriba y rebota en sus resortes mientras la ampolleta vuelve a prender */
 Sel.mueve = (dt, now) => {
-  const k = vKey(G.ch, G.tn), e = Mdl.on && Mdl.E.get(k + Mdl.x), listo = !Mdl.on || e && (e.st === 2 || e.st === -1), dist = show && show.vk !== k;
-  if (Mdl.on && (!e || !e.st && e.pr)) Mdl.want(k + Mdl.x, 0);
+  const k = vKey(G.ch, G.tn), e = Mdl.on && Mdl.E.get(k + Mdl.x), listo = !Mdl.on || e && (e.st === 2 || e.st === -1) || Mdl.ready(k + '.l'), dist = show && show.vk !== k;
+  if (Mdl.on && (!e || !e.st && e.pr)) { if (!LITE) Mdl.want(k + '.l', 0); Mdl.want(k + Mdl.x, 0); }
   if (dist && !Sel.fuera) { Sel.fuera = 1; Sel.esT = now; }
   if (Sel.fuera) { Sel.luz = QUIETO.matches ? 0 : Math.max(0, Sel.luz - dt * 9); if (Sel.luz <= .02 && listo) { showBike(G.ch); Sel.fuera = 0; Sel.pT = now; Sel.giro = 0; Sel.gv = 0; Sel.base = QUIETO.matches ? 0 : -.7; Sel.cae = QUIETO.matches ? 0 : .55; Sel.vy = 0; if (QUIETO.matches) Sel.luz = 1; } }
   else { showSync(); const t = (now - (Sel.pT || -9e9)) / 1000; Sel.luz = QUIETO.matches || t > .6 ? 1 : t < .05 ? .55 : t < .11 ? .12 : t < .17 ? .85 : t < .22 ? .4 : lerp(.8, 1, clamp((t - .22) / .38, 0, 1)); }
