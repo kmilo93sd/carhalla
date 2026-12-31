@@ -60,7 +60,7 @@ Volver.entra = (r, au) => {
   if (au.row) Volver.toma(b, au.row, au.n); else pone(b, r.yo, true); pone(b, r.yo, false); b.frozen = G.phase === 'count'; Cam.yaw = b.h; Cam.pitch = -.1; Cam.snap = true; Snd.start(); UI.phase(); UI.toast('De vuelta en tu vehículo');
 };
 /* Tomar el estado que llevaba el anfitrión. El número confirma que ya lo recibí */
-Volver.toma = (b, v, n) => { b.x = v[1]; b.y = v[2]; b.z = v[3]; b.h = b.ay = v[4]; b.pitch = b.lean = b.flip = 0; b.vx = v[7]; b.vy = v[8]; b.vz = v[9]; b.hp = Math.max(v[10], 1); b.sh = v[11]; const f = v[12]; b.down = !!(f & F.down); b.chute = !!(f & F.chute); b.hide = b.dead = false; b.q0 = b.q1 = null; Volver.ack = n; if (b === G.me) Cam.snap = true; };
+Volver.toma = (b, v, n) => { b.x = v[1]; b.y = v[2]; b.z = v[3]; b.h = b.ay = v[4]; b.pitch = b.lean = b.flip = 0; b.vx = v[7]; b.vy = v[8]; b.vz = v[9]; b.hp = Math.max(v[10], 1); b.sh = v[11]; const f = v[12]; b.down = !!(f & F.down); b.chute = !!(f & F.chute); b.hide = b.dead = false; b.q0 = undefined; b.q1 = null; Volver.ack = n; if (b === G.me) Cam.snap = true; };
 /* No hay nadie: se rearma la ronda entera como anfitrión */
 Volver.rearma = r => {
   const m = r.m, now = performance.now(), fight = m.p === 'fight'; Volver.lista(); G.host = true; G.hostU = Net.uid; G.T = fin(m.T) + (r.hum.length ? -.5 : 0); G.r = m.r; G.seed = m.s; G.ro = m.ro; G.te = m.te; G.bo = m.bo; G.w = m.w || {}; G.x = 0; G.fill = m.f; G.mode = m.md; G.dif = m.df; G.phase = fight ? 'fight' : 'count'; G.fightAt = G.endAt = fight ? now - Math.max(fin(r.el), 0) : now + clamp(-fin(r.el), 1500, 5200);
@@ -80,7 +80,7 @@ Volver.cuida = now => {
   // Fuera de la ronda no queda nadie esperando
   if (!enRonda()) { if (G.phase !== 'end') for (const [id, b] of G.bikes) if (!b.cl && !isBot(id) && id !== Net.uid && !Net.P.has(id)) { b.dispose(); G.bikes.delete(id); } return; } if (!G.host) return;
   for (const id of G.ro) { if (isBot(id) || id === Net.uid) continue; const b = bike(id), p = Net.P.get(id); if (!b || b.hp <= 0 || b.dead) continue; const viva = p && !p.gone && now - p.at < 3000;
-    if (viva && !p.in && !p.vu) { Volver.saca(b); continue; } if (!b.sup && (!viva || p.vu) ) { UI.nota(b.name + ' perdió la conexión: un bot lo maneja mientras vuelve'); b.sup = ++Volver.sN; b.supT = now; b.local = b.bot = true; b.owner = Net.uid; b.sr = G.r; b.buf.length = 0; b.wpn = b.pw = null; b.frozen = G.phase === 'count'; b.q0 = b.q1 = null; b.ai = { t: 0, stuck: 0, rev: 0, goal: null, seed: Math.random() * 100, mem: new Map() }; }
+    if (viva && !p.in && !p.vu) { Volver.saca(b); continue; } if (!b.sup && (!viva || p.vu) ) { UI.nota(b.name + ' perdió la conexión: un bot lo maneja mientras vuelve'); b.sup = ++Volver.sN; b.supT = now; b.local = b.bot = true; b.owner = Net.uid; b.sr = G.r; b.buf.length = 0; b.wpn = b.pw = null; b.frozen = G.phase === 'count'; b.q0 = undefined; b.q1 = null; b.ai = { t: 0, stuck: 0, rev: 0, goal: null, seed: Math.random() * 100, mem: new Map() }; }
     if (b.sup && now - b.supT > AUS_T) Volver.saca(b); }
 };
 Volver.suelta = (b, p) => { UI.nota(b.name + ' volvió'); b.sup = 0; b.bot = b.local = false; b.owner = p.u; b.buf.length = 0; b.hide = false; Game.noClones(q => root(q.id) === b.id); };
