@@ -12,7 +12,7 @@
     if (!window.Peer || !window.RTCPeerConnection) return null;
     const pid = k => `${GAME.id}-${sala}-${k}`, C = new Map(), seen = new Map(), bad = new Set(), na = new Map(); let me = null, slot = 0, onC = () => { }, onP = () => { }, on = false, wait = 1500, last = '';
     const list = () => { const now = performance.now(), a = [...C.values()].filter(c => c.pr && now - c.at < 6000).map(c => ({ presence: c.pr })); for (const m of R.values()) if (m.pr && now - m.at < 6000 && !dir(m, now)) a.push({ presence: m.pr }); return a; };
-    const R = new Map(), ya = new Map(), rid = Array.from(crypto.getRandomValues(new Uint8Array(10)), v => ABC[v % ABC.length]).join(''), dir = (m, now) => { const c = C.get(pid(m.k)); return m.k >= 0 && c?.open && c.pr && now - c.at < 4000; }; let ws = null, wsT = 1500, relAt = 0, wsAt = 0, pT = 0;
+    const R = new Map(), ya = new Map(), rid = Array.from(crypto.getRandomValues(new Uint8Array(10)), v => ABC[v % ABC.length]).join(''), dir = (m, now) => { const c = C.get(pid(m.k)); return m.k >= 0 && c?.open && c.pr && now - c.at < 2500; }; let ws = null, wsT = 1500, relAt = 0, wsAt = 0, pT = 0;
     const falta = now => [...R.values()].some(m => !dir(m, now) && (now - m.t > 4500 || now - m.at < 3000)); // alguien a quien no llego directo, o que me está hablando por el relevo
     const rele = () => {
       if (!RELE || ws) return; let w; try { w = ws = new WebSocket(`${RELE}/s/${GAME.id}-${sala}?i=${rid}&k=${on ? slot : -1}`); } catch { return; }
