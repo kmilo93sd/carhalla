@@ -57,7 +57,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Saira Condensed y Saira Stencil One (carpeta `letras/`), con SIL Open Font License 1.1. El texto está en `letras/OFL.txt`.
 
-## Música del tráiler (video/fierrazo-trailer.mp4)
+## Música del tráiler (video/carhalla-trailer.mp4)
 
 Hecha con Suno, con una cuenta en plan Pro. Solo está en el video; el juego no la usa. 
 
