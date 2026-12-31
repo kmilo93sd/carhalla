@@ -39,7 +39,7 @@ El tráiler es de la versión anterior, cuando el juego se llamaba Fierrazo y to
 
 Al elegir piloto: flechas para pasar de uno a otro, T para cambiar entre brutal y loca, Enter para entrar. Arrastrar gira el vehículo.
 
-En celular aparecen la palanca y los botones en pantalla.
+En celular la palanca aparece donde apoyas el pulgar, la mira se arrastra al otro lado (también sin soltar Fuego) y los botones van encima. En las opciones se cambia el tamaño, la sensibilidad, la mano, el disparo solo y la vibración. Va a 60 cuadros fijos y baja la nitidez solo si hace falta.
 
 ## Pilotos
 
@@ -110,6 +110,8 @@ Después abre `http://localhost:8000`. Con `?liviano` se ve como en celular y co
 - `js/models.js` y `js/build.js`: vehículos de respaldo, generados por código.
 - `js/fx.js` y `js/efectos.js`: partículas, y lo que sale de cada arma, escape y especial. La tabla `SALE` dice dónde está cada cañón, tubo y escape de los 24 modelos.
 - `js/sound.js`: los sonidos. Las grabaciones van juntas en `sonidos.pak`, que no está en el repo por su licencia; sin ese archivo el juego usa sonidos generados por código.
+- `js/post.vendor.js`: efectos de pantalla, solo se baja en computador. `letras/`: las tipografías. `_headers`: cuánto guarda el navegador cada archivo.
+- `pruebas/`: carga y pelea como en un celular (`celular.js`), salas de varias personas (`sala.js`) y mala señal (`red.js`).
 - `relevo/index.js` y `wrangler.jsonc`: el relevo, un Worker de Cloudflare que pasa los mensajes cuando dos redes no se conectan directo. No guarda nada y cabe en el plan gratis.
 - `redireccion/`: lo único publicado en la dirección anterior, fierrazo.pages.dev. Lleva a carhalla.pages.dev con el mismo código de sala.
 
