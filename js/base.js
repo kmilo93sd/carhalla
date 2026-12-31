@@ -52,7 +52,7 @@ const CHARS = [
 /* Tamaño y manejo por tipo de vehículo. r: radio, o: a cuánto del centro van los dos círculos que chocan, sal: salto, agar: agarre, drf: cuánto resbala al derrapar */
 const TIPOS = {
   moto: { n: 'Moto', r: .85, o: 0, rc: .875, bala: 1.05, by: .95, sal: 1, agar: 1, drf: 1.7, cam: 0, up: 0, sd: 0, cola: 1.25, alto: 2.8, vr: .95, vt: 0, bl: [1.15, 2], gira: 7.4, mata: 0, cad: .1, bala1: 7, punta: 1 },
-  medio: { n: 'Mediano', r: 1.05, o: .8, rc: 1.05, bala: 1.15, by: 1, sal: .96, agar: .86, drf: 1.2, cam: .9, up: .25, sd: -.15, cola: 1.9, alto: 3.2, vr: 1.3, vt: .85, bl: [1.7, 2.5], gira: 6.6, mata: .5, cad: .115, bala1: 8.05, punta: 1 },
+  medio: { n: 'Mediano', r: 1.05, o: .8, rc: 1.05, bala: 1.15, by: 1, sal: .96, agar: .86, drf: 1.2, cam: .9, up: .25, sd: -.15, cola: 1.9, alto: 3.2, vr: 1.3, vt: .85, bl: [1.7, 2.5], gira: 6.6, mata: .5, cad: .115, bala1: 8.5, punta: 1 },
   pesado: { n: 'Pesado', r: 1.2, o: 1.1, rc: 1.2, bala: 1.3, by: 1.25, sal: .84, agar: .92, drf: 1.45, cam: 2.1, up: .75, sd: -.45, cola: 2.3, alto: 3.9, vr: 1.4, vt: .9, bl: [1.9, 3.2], gira: 5.6, mata: 1.2, cad: .16, bala1: 11.2, punta: 1 },
 };
 for (const c of CHARS) c.T = TIPOS[c.tipo];
