@@ -86,7 +86,7 @@ Game.gunFx = (b, r, p, d) => {
 Game.blastFx = b => {
   Game.expose(b); const D = aimDir(b), o = Sal.de(b, 'alt').p; Snd.shot(dCam(b)); if (FX.far(...o, 170)) return; if (b.mdl) b.mdl.recA = 1; FX.fogon(b, o, D, 1.5, true, 'alt'); FX.fogon(b, o, [D[0], D[1] + .1, D[2]], 1.1, false, 'alt');
   for (let i = 0; i < (LITE ? 6 : 10); i++) { const a = b.ay + rnd(-.24, .24), v = b.ap + rnd(-.07, .07), c = Math.cos(v), d = [Math.sin(a) * c, Math.sin(v), Math.cos(a) * c], t = Math.min(castWorld(...o, ...d, 18), 18), e = [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t]; FX.bala(o, e, .03, 260, t < 17.5 ? () => FX.golpe(...e, enSuelo(e), .9) : null); }
-  for (let i = 0; i < 4; i++) FX.fb(2, ...o, D[0] * rnd(3, 11) + b.vx * .6, rnd(.5, 1.6), D[2] * rnd(3, 11) + b.vz * .6, rnd(.6, 1.1), .4, 1.7, 0xa89c92, .5, { dr: 3 }); FX.light(o[0] + D[0], o[1] + .5, o[2] + D[2], 0xffb060, 240, .12);
+  for (let i = 0; i < 4; i++) FX.fb(2, ...o, D[0] * rnd(3, 11) + b.vx * .6, rnd(.5, 1.6), D[2] * rnd(3, 11) + b.vz * .6, rnd(.6, 1.1), .4, 1.7, 0xa89c92, .5, { dr: 3 }); FX.light(o[0] + D[0], o[1] + .5, o[2] + D[2], 0xffb060, 150, .12);
 };
 /* Salida de un proyectil: fogonazo, y el soplido hacia atrás del tubo */
 Game.salidaFx = (b, o, D, s = 1, col = 0xffffff) => { if (FX.far(...o, 200) || b.hid) return; if (b.mdl) b.mdl.recA = 1; FX.fogon(b, o, D, s, true, 'alt'); for (let i = 0; i < 4; i++) FX.fb(2, o[0] - D[0] * 1.1 * s, o[1] - D[1] * s, o[2] - D[2] * 1.1 * s, -D[0] * rnd(4, 9) + b.vx * .5, rnd(.3, 1.2), -D[2] * rnd(4, 9) + b.vz * .5, rnd(.6, 1.1), .35 * s, 1.5 * s, 0xa89c92, .5, { dr: 2.4 }); FX.light(...o, 0xffa050, 130 * s, .12); };
@@ -117,11 +117,11 @@ Game.zapFx = (b, L) => {
   const o = Sal.de(b, 's').p; Snd.zap(dCam(b)); for (const q of [b, ...L]) if (q.flags & F.wet || q.wet > 0) for (let i = 0; i < 5; i++) { const a = rnd(TAU), r = rnd(4, 12); FX.arco([q.x, WATER + .1, q.z], [q.x + Math.cos(a) * r, WATER + .1, q.z + Math.sin(a) * r], 0x9fe0ff, .5, .04); }
   if (!L.length) for (let i = 0; i < 5; i++) { const x = b.x + rnd(-8, 8), z = b.z + rnd(-8, 8); FX.arco(o, [x, groundAt(x, z, b.y + 1), z], 0x8fd8ff, .35, .045); }
   let p = o; for (const q of L) { const e = [q.x, q.y + 1.1, q.z]; FX.arco(p, e, 0x8fd8ff, .55, .085); FX.arco(p, e, 0x6fb8ff, .4, .045, 1.6); FX.sparks(...e, 22, 0xbfe8ff, 10); FX.fb(1, ...e, 0, 1, 0, .5, .6, 1.4, 0x3a3634, 1, { tin: 1 }); FX.smoke(...e, 3, NEGRO, 1); FX.light(...e, 0x9fd8ff, 260, .35); q.zapT = G.simT + 1.3; p = e; }
-  FX.fb(5, ...o, b.vx, 0, b.vz, .12, 1.1, 1.6, 0xffffff, 1, { tin: 1 }); FX.light(...o, 0x9fd8ff, 480, .45); b.zapT = G.simT + .6; if (b === G.me || L.includes(G.me)) FX.shake = Math.max(FX.shake, .4);
+  FX.fb(5, ...o, b.vx, 0, b.vz, .12, 1.1, 1.6, 0xffffff, 1, { tin: 1 }); FX.light(...o, 0x9fd8ff, 190, .4); b.zapT = G.simT + .6; if (b === G.me || L.includes(G.me)) FX.shake = Math.max(FX.shake, .4);
 };
 /* Electroimán: arcos desde el imán hasta cada rival, y la chatarra del suelo que se va volando hacia él */
 Game.pullFx = b => {
-  Game.expose(b); Snd.iman(dCam(b)); const o = Sal.de(b, 's').p; FX.shock.push({ x: b.x, y: b.y + 1, z: b.z, t: 0, s: 1.2 }); FX.light(...o, 0xb48cff, 420, .7); FX.fb(5, ...o, b.vx, 0, b.vz, .15, 1, 1.5, 0xffffff, 1, { tin: 2 });
+  Game.expose(b); Snd.iman(dCam(b)); const o = Sal.de(b, 's').p; FX.shock.push({ x: b.x, y: b.y + 1, z: b.z, t: 0, s: 1.2 }); FX.light(...o, 0xb48cff, 170, .7); FX.fb(5, ...o, b.vx, 0, b.vz, .15, 1, 1.5, 0xffffff, 1, { tin: 2 });
   for (const q of G.bikes.values()) { if (q.cl || !q.up || mate(b, q) || q === b || hyp(q.x - b.x, q.z - b.z) >= 30 || Math.abs(q.y - b.y) >= 9) continue; FX.arco(o, [q.x, q.y + 1, q.z], 0xb48cff, 1, .06, .7); if (q.local && q.inv <= 0) { q.pull = { by: b.id, t: 1.3 }; q.hyd = 0; if (q === G.me) UI.toast('¡Electroimán! Te está atrayendo'); } }
 };
 Game.charge = (id, b, x, z) => { Game.expose(b); const D = aimDir(b), o = Sal.de(b, 'alt').p; Snd.mortero(dCam(b)); Game.salidaFx(b, o, [D[0] * .75, .66, D[2] * .75], 1.7); if (b === G.me) FX.shake = Math.max(FX.shake, .3); G.proj.set(id, { id, k: 'c', big: 1, by: b.id, auth: b.local, x: o[0], y: o[1], z: o[2], tx: x, tz: z, ty: Math.max(groundAt(x, z, b.y + 14), WATER), t: 0, col: 0xffb050 }); };
