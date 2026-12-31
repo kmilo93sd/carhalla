@@ -1,3 +1,5 @@
+/* Letras propias (SIL Open Font License 1.1): así no hay que ir a otro servidor antes de mostrar el menú */
+@font-face{font-family:"Saira Condensed";font-weight:500;font-display:swap;src:url(../letras/condensed-500.woff2) format("woff2")}@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(../letras/condensed-600.woff2) format("woff2")}@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(../letras/condensed-700.woff2) format("woff2")}@font-face{font-family:"Saira Stencil One";font-weight:400;font-display:swap;src:url(../letras/stencil.woff2) format("woff2")}
 :root{--sea:#0b3d45;--sea2:#0f555d;--foam:#f7ead2;--red:#e2502f;--ink:#14282b;--st:"Saira Stencil One","Saira Condensed",Impact,sans-serif;--c:#e2502f;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{overflow:hidden;background:#0b3d45}body.rot{position:fixed;left:0;top:0;transform-origin:0 0;--sl:20px;--sr:20px;--sb:8px}

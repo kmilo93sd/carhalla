@@ -183,11 +183,13 @@ function advance(now, hidden) {
   if (G.me) { if (hidden || !$('help').hidden) Object.assign(G.me.inp, newInp(), { ay: G.me.ay }); else if (!window.AUTO) readInput(G.me); }
   if (Volver.esp) { if (Net.P.size) Volver.sigue(); else { G.fightAt += dt * 1000; G.endAt += dt * 1000; return dt; } }
   acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; for (const b of G.bikes.values()) if (b.local) b.q0 = pose(b, b.q0); for (const p of G.proj.values()) p.q0 = p.vis || [p.x, p.y, p.z]; if (G.in || G.phase !== 'none') Game.step(1 / 60); if (Cam.k1) { Cam.k1 = false; for (const k in K1) { K1[k] = 0; if (G.me && !K[k] && k in G.me.inp) G.me.inp[k] = 0; } } }
-  if (now - elT > 200) { elT = now; Game.election(now); Game.hostTick(now); Volver.paso(now); } Net.send(now); return dt;
+  if (now - elT > 200) { elT = now; UI.entra(); Game.election(now); Game.hostTick(now); Volver.paso(now); } Net.send(now); return dt;
 }
 function frame(ts) {
-  requestAnimationFrame(frame); const pn = performance.now(), now = ts > 0 && pn - ts >= 0 && pn - ts < 60 ? ts : pn, dt = advance(now, false); suave(); try { pinta(dt, now); } finally { firme(); }
+  requestAnimationFrame(frame); const pn = performance.now(), now = ts > 0 && pn - ts >= 0 && pn - ts < 60 ? ts : pn; if (!World.listo) return espera(now); const dt = advance(now, false); suave(); try { pinta(dt, now); } finally { firme(); }
 }
+/* Menú abierto y la isla todavía armándose */
+function espera(now) { const dt = clamp((now - last) / 1000, 0, .1); last = now; World.t.value += dt; if (now - elT > 250) { elT = now; UI.lobby(); UI.entra(); } Sel.camara(dt, now); if (Mdl.fresh.has('e/taller_menu' + Mdl.x)) Mdl.shop(); Mdl.shopLight(); World.sky.position.copy(cam.position); if (!LITE) sunAt(cam.position.x, cam.position.z); Qual.render(); }
 function pinta(dt, now) {
   World.t.value += dt;
   camera(dt, now); hideAll(); if (window.NOREN) { UI.frame(dt, now); return; } for (const b of G.bikes.values()) draw(b, dt); Poder.frame(dt); Scn.frame(dt); FX.step(dt, G.trails.values()); Mdl.shopLight(); World.sky.position.copy(cam.position); World.beam.rotation.y = now / 2600;
@@ -204,17 +206,27 @@ function pinta(dt, now) {
     if (seen && G.in && !window.NOAUTO) { if (LITE) { if (f < 26 && G.phase === 'fight') { if (++Qual.lo >= 3 && Qual.px > 0) { Qual.lo = 0; Qual.px--; size(); Qual.label(); save(); } } else Qual.lo = 0; }
       else if (Qual.pick < 0) { if (f < 45) { Qual.hi = 0; if (++Qual.lo >= 2) { Qual.lo = 0; if (Qual.lv > 0) { Qual.max = Qual.lv - 1; Qual.set(Qual.lv - 1); } else if (Qual.pr > .7) { Qual.pr = Math.max(.7, Qual.pr - .15); size(); } } } else { Qual.lo = 0; if (f > 56 && Qual.lv < Qual.max && ++Qual.hi >= 5 && G.phase !== 'fight') { Qual.hi = 0; Qual.set(Qual.lv + 1); } } } } }
 }
-setInterval(() => { if (document.hidden) advance(performance.now(), true); }, 250);
+setInterval(() => { if (document.hidden && World.listo) advance(performance.now(), true); }, 250);
 
 /* Cuándo pasó cada etapa de la carga, para los datos del equipo */
 const HITOS = [], hito = n => HITOS.push([n, Math.round(performance.now())]);
+const trae = u => new Promise((r, x) => { const e = document.createElement('script'), v = document.querySelector('script[src*="main.js"]')?.getAttribute('src').split('?')[1]; e.onload = r; e.onerror = x; e.src = window.PB_POST || u + (v ? '?' + v : ''); document.head.append(e); });
+/* La isla se arma con el menú ya abierto, de a poquito entre cuadro y cuadro. Si ya apretaste Entrar, se apura */
+async function isla() {
+  const corre = async (it, a, b) => { let n = 0, t = performance.now(); for (const p of it) { n++; World.av = lerp(a, b, typeof p === 'number' ? p : Math.min(n / 60, 1)); const lim = document.hidden || UI.cola || Volver.on ? 45 : LITE ? 9 : 14; if (performance.now() - t > lim) { UI.entra(); await new Promise(r => setTimeout(r)); t = performance.now(); } } };
+  Net.init(); await corre(planWorld(), 0, .6); hito('mapa'); Game.loot(G.seed); await corre(initIsla(scene), .6, .85); hito('isla'); await corre(UI.mapa(), .85, 1); Qual.set(Qual.lv); if (Volver.on) Volver.t0 = performance.now(); World.listo = World.av = 1; hito('lista'); UI.entra();
+}
 (async function boot() {
   hito('código'); const T0 = performance.now(), bar = p => { const b = $('bootbar'); if (b) b.style.transform = `scaleX(${p})`; }; let s = {}; try { s = JSON.parse(localStorage.getItem(GAME.id) || '{}') || {}; } catch { }
   const hot0 = await new Promise(r => window.claude?.hot?.ready ? window.claude.hot.ready(r) : r(window.claude?.hot?.data ?? {})) || {};
   G.ch = clamp(Math.floor(fin(hot0.c ?? s.c)), 0, CHARS.length - 1); $('nick').value = str(hot0.n ?? s.n ?? '', 14); G.nick = $('nick').value; G.tp = clamp(Math.floor(fin(s.tp)), 0, 8); G.tn = s.tn === 1 ? 1 : 0; Snd.on = s.s !== false && !window.NOREN; $('bmute').textContent = 'Sonido: ' + (Snd.on ? 'sí' : 'no'); window.claude?.hot?.snapshot?.(() => ({ c: G.ch, n: $('nick').value })); Qual.pick = LITE ? -1 : clamp(Math.floor(fin(s.q, -1)), -1, 2); Qual.px = clamp(Math.floor(fin(s.px, 1)), 0, 2); size();
   const fonts = Promise.race([Promise.all([document.fonts.load('40px "Saira Stencil One"'), document.fonts.load('600 20px "Saira Condensed"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
-  // El mapa se calcula por tandas para que la barra avance
-  let tk = performance.now(); for (const p of planWorld()) if (performance.now() - tk > 24) { bar(p * .7); await new Promise(r => setTimeout(r)); tk = performance.now(); }
-  hito('mapa'); Game.loot(G.seed); await fonts; hito('letras'); if (!window.NOREN) await Promise.race([Mdl.sheets(), new Promise(r => setTimeout(r, 6000))]); hito('símbolos'); document.title = GAME.n; document.querySelector('#menu h1').textContent = GAME.n; Net.init(); if (!window.NOREN) { World.maxTex = ren.capabilities.maxTextureSize; initWorld(scene); hito('isla'); bar(.8); await new Promise(r => setTimeout(r)); buildWheels(); buildCarWheels(); buildTurrets(); buildProps(); FX.init(scene); crates = buildCrates(scene); hito('piezas'); $('boottxt').textContent = 'Abriendo el taller'; await Mdl.boot(p => bar(.8 + .1 * p)); hito('taller'); Stream.t = 0; let g = 0; const t = performance.now(); Qual.set(Qual.pick < 0 ? Qual.lv : Qual.pick); while (!Stream.update(SHOW.x, SHOW.z, 30) && performance.now() - t < 2500) { Stream.t = Math.max(1, Stream.t % 12); bar(.9 + .1 * Math.min(1, ++g / 40)); await new Promise(r => setTimeout(r)); } } else { const nul = () => ({ position: { set() { } }, rotation: { set() { }, y: 0 }, scale: { setScalar() { }, y: 1 }, lookAt() { } }); for (const k of Object.keys(FX)) if (typeof FX[k] === 'function') FX[k] = nul; FX.far = () => true; FX.shock = { push() { } }; }
-  World.loadMs = performance.now() - T0; UI.init(); showBike(G.ch); if (TOUCH) touchUI(); onSize.o = [innerWidth, innerHeight]; size(); requestAnimationFrame(frame); $('boot').remove(); Volver.parte(); window.READY = 1; hito('menú'); Mdl.rest();
+  document.title = GAME.n; const tarde = ms => new Promise(r => setTimeout(r, ms));
+  if (window.NOREN) { for (const _ of planWorld()); Game.loot(G.seed); const nul = () => ({ position: { set() { } }, rotation: { set() { }, y: 0 }, scale: { setScalar() { }, y: 1 }, lookAt() { } }); for (const k of Object.keys(FX)) if (typeof FX[k] === 'function') FX[k] = nul; FX.far = () => true; FX.shock = { push() { } }; await fonts; UI.init(); for (const _ of UI.mapa()); World.listo = 1; World.av = 1; UI.phase(); Net.init(); }
+  else {
+    // Lo que hay que bajar parte al tiro, mientras se arma lo demás
+    const lam = Mdl.sheets(), tall = Mdl.boot(p => bar(.35 + .5 * p)), pos = LITE ? null : trae('js/post.vendor.js').catch(() => { });
+    $('boottxt').textContent = 'Abriendo el taller'; bar(.1); await tarde(0); World.maxTex = ren.capabilities.maxTextureSize; initCielo(scene); hito('cielo'); bar(.2); await tarde(0); await Promise.race([lam, tarde(6000)]); hito('símbolos'); buildAtlas(); buildWheels(); buildCarWheels(); buildTurrets(); buildProps(); FX.init(scene); crates = buildCrates(scene); hito('piezas'); bar(.35); await tall; hito('taller'); await fonts; await pos; Qual.set(Qual.pick < 0 ? Qual.lv : Qual.pick); UI.init();
+  }
+  World.loadMs = performance.now() - T0; showBike(G.ch); if (TOUCH) touchUI(); onSize.o = [innerWidth, innerHeight]; size(); requestAnimationFrame(frame); $('boot').remove(); Volver.parte(); window.READY = 1; hito('menú'); if (!window.NOREN) isla(); Mdl.rest();
 })().catch(e => { $('boot').textContent = 'No se pudo abrir el 3D en este navegador.'; console.error(e); });

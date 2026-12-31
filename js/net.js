@@ -17,6 +17,7 @@ Net.init = async () => {
 Net.drop = u => { Net.P.delete(u); Game.dropPeer(u); };
 const isArr = Array.isArray, str = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n) : '';
 Net.read = peers => {
+  if (!World.listo) return; // la isla todavía se está armando
   const now = performance.now(), seen = new Set();
   for (const q of peers) {
     const d = q.presence; if (q.sameTab || q.kind === 'agent' || !d ) continue; if (d.v !== 8) { if (d.v < 8 && !Net.vieja) { Net.vieja = true; UI.toast('Alguien de la sala tiene la versión anterior: que recargue la página'); } continue; } const u = str(d.u, 6); if (!u || u === Net.uid || seen.has(u)) continue; seen.add(u);

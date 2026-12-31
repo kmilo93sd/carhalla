@@ -1,6 +1,6 @@
 # Licencias de terceros
 
-## three.js (js/three.vendor.js)
+## three.js (js/three.vendor.js y js/post.vendor.js)
 
 The MIT License
 
@@ -55,7 +55,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Tipografías
 
-Saira Condensed y Saira Stencil One se cargan desde Google Fonts, con SIL Open Font License 1.1.
+Saira Condensed y Saira Stencil One (carpeta `letras/`), con SIL Open Font License 1.1. El texto está en `letras/OFL.txt`.
 
 ## Música del tráiler (video/fierrazo-trailer.mp4)
 

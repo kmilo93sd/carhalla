@@ -5,7 +5,7 @@ const QUIETO = matchMedia('(prefers-reduced-motion:reduce)'), RORD = ['dano', 'a
 
 const lum = c => ((c >> 16) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11) / 255;
 /* ---- retratos ---- */
-Sel.hoja = tn => Sel.hojas[tn] ||= new Promise(ok => { const u = Mdl.base + 'ui/pilotos-' + (tn ? 'l' : 'b') + '.webp?v=' + MDV, i = new Image(); i.onload = () => { document.documentElement.style.setProperty(tn ? '--hl' : '--hb', `url("${new URL(u, document.baseURI)}")`); ok(true); }; i.onerror = () => { Sel.hojas[tn] = null; ok(false); }; i.src = u; });
+Sel.hoja = tn => Sel.hojas[tn] ||= new Promise(ok => { imgUrl('ui/pilotos-' + (tn ? 'l' : 'b')).then(u => { document.documentElement.style.setProperty(tn ? '--hl' : '--hb', `url("${u}")`); ok(true); }, () => { Sel.hojas[tn] = null; ok(false); }); });
 /* tn sin definir: el retrato sigue al tono que tienes elegido */
 Sel.cara = (i, tn) => { const e = el('span', 'cara'); e.style.backgroundPosition = `${i % 6 * 20}% ${(i / 6 | 0) * 100}%`; if (tn !== undefined) { e.style.backgroundImage = `var(--h${tn ? 'l' : 'b'})`; Sel.hoja(tn); } return e; };
 
@@ -34,7 +34,7 @@ Sel.previo = () => { if (Mdl.on) for (const t of [0, 1]) Sel.orden.forEach((i, j
 /* Adelanta en la cola el modelo de un vehículo que probablemente se va a ver */
 Sel.pide = (i, pr) => { if (Mdl.on && window.READY) Mdl.want(vKey(i, G.tn) + Mdl.x, pr); };
 Sel.paso = d => { const O = Sel.orden; UI.choose(O[(O.indexOf(G.ch) + d + O.length) % O.length]); };
-Sel.entra = () => { if (!$('enter').disabled) $('go').requestSubmit(); };
+Sel.entra = () => $('go').requestSubmit();
 
 /* Brutal o loca: cambia cómo se ve tu vehículo, no cómo pega */
 UI.tono = t => { G.tn = t; Sel.hoja(t); Sel.previo(); UI.choose(G.ch); };
