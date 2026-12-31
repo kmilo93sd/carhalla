@@ -130,8 +130,8 @@ function camera(dt, now) {
   const end = G.phase === 'end' && live; Cam.back = live && K.back; if (Cam.snap && !live) Cam.yaw = b.h; if (end || !live) Cam.yaw += wrapA((end ? now / 1500 : b.h) - Cam.yaw) * (1 - Math.exp(-4 * dt)); else if (!Cam.snap) {
     const turn = wrapA(b.h - (Cam.bh ?? b.h)), free = Cam.idle > (TOUCH ? 1.6 : 1.3) && !K.gun && !b.chute; Cam.yaw += turn * (free ? .5 : .34); if (free) { const k = smooth(0, 1.2, Cam.idle - 1.3) * clamp(b.spd / 12, 0, 1); Cam.yaw += wrapA(b.h - Cam.yaw) * (1 - Math.exp(-3.2 * k * dt)); Cam.pitch = damp(Cam.pitch, -.1, 1.6 * k, dt); }
     if (!Cam.lock && !TOUCH) { const e = v => Math.sign(v) * Math.max(0, Math.abs(v) - .3); if (now - (Cam.cur || -1e9) < 60000 && document.hasFocus()) { const q = e(Cam.mx); if (q) { Cam.yaw -= q * 2.9 * dt; Cam.idle = 0; } Cam.pitch = clamp(Cam.pitch + e(Cam.my) * .8 * dt, -.6, .4); } } } Cam.yaw = wrapA(Cam.yaw); Cam.bh = b.h;
-  const yaw = Cam.yaw + (Cam.back ? PI : 0), pit = live && !end ? Cam.pitch + Cam.kick : -.16, D0 = (b.chute ? 14 + b.C.T.cam : (b.down ? 6.2 : 7.2 + b.spd * .035) + b.C.T.cam) * (TOUCH ? 1.04 : 1), cp = Math.cos(pit), fx = Math.sin(yaw), fz = Math.cos(yaw), up = (b.chute ? 2.6 : 2.3) + b.C.T.up, sd = b.chute ? 0 : -.75 + b.C.T.sd;
-  Cam.ly = Cam.snap ? b.y : damp(Cam.ly, b.y, b.gnd ? 13 : 20, dt); const tx = b.x + fz * sd, ty = Cam.ly + up, tz = b.z - fx * sd; let d = D0; for (let q = 1; q <= D0; q += .5) if (solidAt(tx - fx * cp * q, ty - Math.sin(pit) * q, tz - fz * cp * q, .28)) { d = Math.max(1.5, q - .6); break; } Cam.d = Cam.snap || d < (Cam.d || D0) ? d : damp(Cam.d, d, 4, dt); Cam.snap = false;
+  const yaw = Cam.yaw + (Cam.back ? PI : 0), pit = live && !end ? Cam.pitch + Cam.kick : -.16, D0 = (b.chute ? 14 + b.C.T.cam : (b.down ? 9.5 : 7.2 + b.spd * .035) + b.C.T.cam) * (TOUCH ? 1.04 : 1), cp = Math.cos(pit), fx = Math.sin(yaw), fz = Math.cos(yaw), up = (b.chute ? 2.6 : b.down ? 3 : 2.3) + b.C.T.up, sd = b.chute ? 0 : -.75 + b.C.T.sd;
+  Cam.ly = Cam.snap ? b.y : damp(Cam.ly + (b.gnd ? 0 : b.vy * dt), b.y, b.gnd ? 13 : 20, dt); const tx = b.x + fz * sd, ty = Cam.ly + up, tz = b.z - fx * sd; let d = D0; for (let q = 1; q <= D0; q += .5) if (solidAt(tx - fx * cp * q, ty - Math.sin(pit) * q, tz - fz * cp * q, .28)) { d = Math.max(1.5, q - .6); break; } Cam.d = Cam.snap || d < (Cam.d || D0) ? d : damp(Cam.d, d, 4, dt); Cam.snap = false;
   const X = tx - fx * cp * Cam.d, Z = tz - fz * cp * Cam.d, Y = Math.max(ty - Math.sin(pit) * Cam.d, terrainH(X, Z) + .55, WATER + .45), s = FX.shake * .4; Cam.p.set(X, Y, Z); cam.position.set(X + rnd(-s, s), Y + rnd(-s, s), Z + rnd(-s, s)); cam.lookAt(X + fx * cp * 20, Y + Math.sin(pit) * 20, Z + fz * cp * 20);
   const fv = clamp(2 * Math.atan(.5 / wide) * 180 / PI, 64, 90) + (wide > 1.9 ? -4 : 0) + clamp(b.spd - 18, 0, 34) * .42 + (b.flags & F.turbo ? 4 : 0) + (b.flags & F.dash ? 12 : 0); cam.fov = damp(cam.fov, fv, b.flags & F.dash ? 14 : 5, dt); cam.rotation.z += clamp(b.lean, -.6, .6) * .045; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
@@ -171,14 +171,21 @@ function blobs() {
 
 /* ---- bucle ---- */
 let last = performance.now(), acc = 0, elT = 0, fpsT = 0, fpsN = 0;
+/* La simulación va a 60 pasos por segundo y la pantalla a lo que dé el equipo. Para que nada tirite, lo que se dibuja es un punto intermedio entre los dos últimos pasos */
+const POSE = ['x', 'y', 'z', 'pitch', 'lean', 'flip', 'ap', 'h', 'ay'], pose = (b, q = []) => { for (let i = 0; i < 9; i++) q[i] = b[POSE[i]]; return q; };
+function suave() { const k = clamp(acc * 60, 0, 1); for (const b of G.bikes.values()) if (b.local && b.q0 && !b.q1) { const a = b.q0, c = b.q1 = pose(b); if (hyp(a[0] - c[0], a[1] - c[1], a[2] - c[2]) > 5) continue; for (let i = 0; i < 9; i++) b[POSE[i]] = i > 6 ? a[i] + wrapA(c[i] - a[i]) * k : lerp(a[i], c[i], k); } for (const p of G.proj.values()) if (p.mesh && p.q0 && hyp(p.q0[0] - p.x, p.q0[2] - p.z) < 5) p.mesh.position.set(lerp(p.q0[0], p.x, k), lerp(p.q0[1], p.y, k), lerp(p.q0[2], p.z, k)); }
+function firme() { for (const b of G.bikes.values()) if (b.q1) { const c = b.q1; for (let i = 0; i < 9; i++) b[POSE[i]] = c[i]; b.q1 = null; } }
 function advance(now, hidden) {
-  const dt = Math.min((now - last) / 1000, hidden ? 1.2 : .1); last = now; if (hidden && Net.room) Net.read(Net.room.peers()); for (const b of G.bikes.values()) if (!b.local) Game.sample(b, now);
+  const dt = clamp((now - last) / 1000, 0, hidden ? 1.2 : .1); last = now; if (hidden && Net.room) Net.read(Net.room.peers()); for (const b of G.bikes.values()) if (!b.local) Game.sample(b, now);
   if (G.me) { if (hidden || !$('help').hidden) Object.assign(G.me.inp, newInp(), { ay: G.me.ay }); else if (!window.AUTO) readInput(G.me); }
-  acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; if (G.in || G.phase !== 'none') Game.step(1 / 60); if (Cam.k1) { Cam.k1 = false; for (const k in K1) { K1[k] = 0; if (G.me && !K[k] && k in G.me.inp) G.me.inp[k] = 0; } } }
+  acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; for (const b of G.bikes.values()) if (b.local) b.q0 = pose(b, b.q0); for (const p of G.proj.values()) p.q0 = [p.x, p.y, p.z]; if (G.in || G.phase !== 'none') Game.step(1 / 60); if (Cam.k1) { Cam.k1 = false; for (const k in K1) { K1[k] = 0; if (G.me && !K[k] && k in G.me.inp) G.me.inp[k] = 0; } } }
   if (now - elT > 200) { elT = now; Game.election(now); Game.hostTick(now); } Net.send(now); return dt;
 }
-function frame(now) {
-  requestAnimationFrame(frame); now = performance.now(); const dt = advance(now, false); World.t.value += dt;
+function frame(ts) {
+  requestAnimationFrame(frame); const pn = performance.now(), now = ts > 0 && pn - ts >= 0 && pn - ts < 60 ? ts : pn, dt = advance(now, false); suave(); try { pinta(dt, now); } finally { firme(); }
+}
+function pinta(dt, now) {
+  World.t.value += dt;
   camera(dt, now); hideAll(); if (window.NOREN) { UI.frame(dt, now); return; } for (const b of G.bikes.values()) draw(b, dt); Scn.frame(dt); FX.step(dt, G.trails.values()); Mdl.shopLight(); World.sky.position.copy(cam.position); World.beam.rotation.y = now / 2600;
   const c = cam.position; if (LITE) blobs(); else sunAt(c.x, c.z);
   Stream.update(c.x, c.z, G.in ? 3 : 5); Mdl.frame(dt);

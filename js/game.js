@@ -243,14 +243,15 @@ Game.stepBike = (b, dt) => {
   // Agua: mientras más hondo, más lento. Nunca mata.
   const wk = b.wet > 0 && !hyd ? smooth(.1, 1.8, b.wet) : 0, inW = b.wet > .08 && !hyd, cong = C.id === 'congrio', wf = !inW ? 1 : cong ? lerp(.98, .74, wk) : lerp(.74, .36, wk);
   const wantT = !dn && on && (I.turbo && b.turbo > 0 && !b.tOut || kiloOn || zorOn), road = b.gnd && !inW && roadD(b.x, b.z) < 0 ? 1.07 : 1;
-  const vmax = dn ? 5.5 : (b.rvOn ? 12 : C.vel * (b.bot ? b.ai.vm || 1 : 1) * (kiloOn || zorOn ? 1.5 : wantT ? (b.run > 0 ? 1.55 : 1.42) : b.run > 0 ? 1.28 : 1)) * wf * road * (b.firing ? .87 : 1), thr = on ? (kiloOn || zorOn ? 1 : I.thr) : 0, st = on ? I.st : 0; let drift = false;
+  const vmax = dn ? 1 : (b.rvOn ? 12 : C.vel * (b.bot ? b.ai.vm || 1 : 1) * (kiloOn || zorOn ? 1.5 : wantT ? (b.run > 0 ? 1.55 : 1.42) : b.run > 0 ? 1.28 : 1)) * wf * road * (b.firing ? .87 : 1), thr = on && !dn ? (kiloOn || zorOn ? 1 : I.thr) : 0, st = on && !dn ? I.st : 0; let drift = false;
   if (I.turbo && on && !dn && !kiloOn && !zorOn && !b.tOut) { b.turbo -= 30 * dt; if (b.turbo <= 0) { b.turbo = 0; b.tOut = true; } } else { b.turbo = Math.min(100, b.turbo + 9 * dt); if (b.tOut && (b.turbo > 22 || !I.turbo)) b.tOut = false; }
   if (dash) { const v = lerp(50, 80, clamp(b.dashT / .42, 0, 1)); b.vx = Math.sin(b.dashH) * v; b.vz = Math.cos(b.dashH) * v; b.h += wrapA(b.dashH - b.h) * (1 - Math.exp(-14 * dt)); b.lean = damp(b.lean, 0, 8, dt); vf = v; }
   else if (b.chute) {
     const v = 25 + 11 * thr; b.h += st * 2 * dt; if (!b.bot && !st) b.h += wrapA(I.ay - b.h) * (1 - Math.exp(-2.2 * dt)); b.vx = damp(b.vx, Math.sin(b.h) * v, 2.5, dt); b.vz = damp(b.vz, Math.cos(b.h) * v, 2.5, dt); b.vy = Math.max(b.vy - GRAV * dt, thr < 0 ? -20 : -13.5); b.lean = damp(b.lean, -st * .35, 5, dt); if (I.jump && !P.jump && b.y - groundAt(b.x, b.z, b.y) < 45) b.chute = false;
   } else if (b.gnd) {
-    if (thr > 0) vf += (dn ? 12 : C.acc) * (wantT ? 1.9 : 1) * (inW ? lerp(.8, .5, cong ? 0 : wk) : 1) * thr * Math.max(0, 1 - vf / vmax) * (vf < 0 ? 2.4 : 1) * dt; else if (thr < 0) { if (vf > 1) vf -= 46 * dt; else vf = Math.max(vf - 16 * dt, dn ? -4 : -10); } else vf *= Math.exp(-.55 * dt);
-    if (vf > vmax) vf = damp(vf, vmax, inW || dn ? 2.6 : 1.6, dt); drift = thr < 0 && vf > 12 && Math.abs(st) > .3;
+    if (dn) { vf *= Math.exp(-3.2 * dt); vl *= Math.exp(-3.2 * dt); if (Math.abs(vf) + Math.abs(vl) < .25) vf = vl = 0; } // tumbado: se queda donde cayó hasta que lo levanten
+    if (thr > 0) vf += C.acc * (wantT ? 1.9 : 1) * (inW ? lerp(.8, .5, cong ? 0 : wk) : 1) * thr * Math.max(0, 1 - vf / vmax) * (vf < 0 ? 2.4 : 1) * dt; else if (thr < 0) { if (vf > 1) vf -= 46 * dt; else vf = Math.max(vf - 16 * dt, -10); } else vf *= Math.exp(-.55 * dt);
+    if (vf > vmax) vf = damp(vf, vmax, inW ? 2.6 : 1.6, dt); drift = thr < 0 && vf > 12 && Math.abs(st) > .3;
     if (b.oil > 0) { b.h += b.oilS * 7 * dt; b.vx *= Math.exp(-.5 * dt); b.vz *= Math.exp(-.5 * dt); b.lean = damp(b.lean, b.oilS * .7, 8, dt); }
     else {
       const k = clamp(Math.abs(vf) / 8, 0, 1) * (1 - .36 * clamp(Math.abs(vf) / 45, 0, 1)) * Math.sign(vf || 1) * (inW ? .8 : 1); b.h += st * C.giro * k * (drift ? 1.55 : 1) * dt;

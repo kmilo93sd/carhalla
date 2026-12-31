@@ -168,3 +168,9 @@ body.low #lobby.min{width:max-content;right:auto;padding:6px 8px}#lobby:not(.min
 body.ma.h5 #menu header #carga{top:52px}body.mb.nar6.h7 #irl,body.mb.nar6.h7 #go .sala{display:none}body.mb.nar6.h7 #go .lsala,body.mb.nar6.h7 #net{grid-column:auto}body.mb.nar6.h7 #net{font-size:13px;line-height:1.15;align-self:center}body.mb.nar6.h7 #menu{grid-template-rows:auto minmax(130px,1fr) auto auto auto}
 #bigmap{grid-template:100%/100%}body.tch.low #bmc{height:calc(100% - 16px);width:auto;aspect-ratio:1}body.tch.vert #squad{top:84px}
 body.tch:not(.vert) #hydt{top:98px}body.low.nar.fin #big{left:21%;top:40%;bottom:auto;max-width:38vw;font-size:38px}
+
+/* tumbado y destruido */
+#velo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at 50% 45%,#2a040433 30%,#3d0503d9 100%)}body.tumbado #velo{opacity:1}body.fuera #velo{opacity:.7}
+body:not(.tch).tumbado #cv{filter:saturate(.35) brightness(.86)}body.tumbado #touch,body.fuera #touch{visibility:hidden}
+#downed b{font-size:44px;color:#ff6a4a}#downed{background:#1c0806ee;border-top:4px solid #ff5a3c}#spec b{display:block;font:400 34px/1.05 var(--st);color:#ff6a4a}#spec span{display:block}
+body.tch #downed{left:50%}body.tch #downed b{font-size:28px}body.tch #spec{left:50%}body.tch #spec b{font-size:24px}
