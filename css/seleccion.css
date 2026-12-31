@@ -88,7 +88,7 @@ body.mb #marco{inset:10px 34px 64px}body.mb.nar6 #menu{grid-template:"head" auto
 body.mb.nar6 #menu h1.logo img{width:clamp(120px,38vw,190px)}body.mb.nar6 #marco{inset:30px 40px 2px}body.mb.nar6.h7 #marco{inset:24px 40px 0}
 /* bajo los botones de ajustes, para no tapar el vehículo ni la flecha */
 body.mb.nar6 #tono{grid-area:auto;position:absolute;top:calc(max(16px,env(safe-area-inset-top,0px)) + 48px);right:max(14px,var(--sr));margin:0;padding:3px}body.mb.nar6 #tono button{min-height:36px;padding:0 13px;font-size:16px}
-body.mb.nar6 .cam{margin-top:-20px}
+body.mb.nar6 #menu .cam{margin-top:-22px}
 body.mb.nar6 #irl{font-size:14px}body.mb.nar6 #iwho,body.mb.nar6 #icb,body.mb.nar6 .ip,body.mb.nar6 #go label,body.mb.nar6 .pil b{display:none}
 body.mb.nar6 #iname{font-size:34px;margin:4px 0 2px!important}body.mb.nar6 #iveh{font-size:15px}
 body.mb.nar6 #ficha{padding:9px 0 11px}body.mb.nar6 #ist{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}body.mb.nar6 #ist div{grid-template-columns:1fr;gap:2px}body.mb.nar6 #ist dt{font-size:13px}body.mb.nar6 #ist dd{height:7px;-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 1.5px),transparent calc(10% - 1.5px) 10%);mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 1.5px),transparent calc(10% - 1.5px) 10%)}
