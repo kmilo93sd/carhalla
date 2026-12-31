@@ -82,17 +82,18 @@ Son archivos estáticos, sin compilar nada:
 python3 -m http.server 8000
 ```
 
-Después abre `http://localhost:8000`.
+Después abre `http://localhost:8000`. Con `?liviano` se ve como en celular y con `?sinmodelos` como antes de los modelos nuevos. La versión 4 completa quedó en la rama `version-4`.
 
 ## Cómo está hecho
 
 - `js/world.js` y `js/terreno.js`: la isla, que sale de una semilla y se dibuja por trozos.
 - `js/game.js` y `js/bots.js`: reglas, física y bots.
 - `js/carros.js`: los nueve vehículos que no son motos.
+- `js/mallas.js` y `m/`: los modelos 3D livianos (vehículos en tono brutal y loco, isla, taller, íconos) y cómo se bajan por partes. Mientras uno no llega se ve la versión dibujada por código. En celular baja un juego de modelos más chico.
 - `js/entorno.js`: pasto, fuego y cosas que se rompen.
 - `js/net.js`: estado compartido, anfitrión y sucesos.
 - `js/red.js`: la sala. Los navegadores se conectan directo entre ellos con WebRTC. El servicio público de PeerJS solo los presenta.
-- `js/models.js`, `js/build.js`, `js/fx.js` y `js/sound.js`: vehículos, efectos y sonidos, todos generados por código.
+- `js/models.js`, `js/build.js`, `js/fx.js` y `js/sound.js`: vehículos de respaldo, efectos y sonidos, todos generados por código.
 - `relevo/index.js` y `wrangler.jsonc`: el relevo, un Worker de Cloudflare que pasa los mensajes cuando dos redes no se conectan directo. No guarda nada y cabe en el plan gratis.
 - `redireccion/`: lo único publicado en la dirección anterior, fierrazo.pages.dev. Lleva a carhalla.pages.dev con el mismo código de sala.
 
