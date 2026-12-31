@@ -71,7 +71,7 @@ body.menu #help{background:var(--hol);border-top-color:var(--san)}body.menu #hel
 body.tch #menu button,body.tch #menu .pil{touch-action:pan-y}
 
 /* pantalla ancha y más baja */
-body.ma.h7 #iwho{display:none}
+body.ma.h7 #iwho{display:none}body.ma.h7:not(.h5) #menu h1.logo img{width:min(100%,calc(262px*var(--u)))}
 body.ma.h5 #menu{column-gap:12px;padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,var(--sb));padding-left:max(14px,var(--sl));padding-right:max(14px,var(--sr))}
 body.ma.h5 #irold,body.ma.h5 #icb,body.ma.h5 .gr p,body.ma.h5 .pil b,body.ma.h5 #go label,body.ma.h5 .ip{display:none}
 body.ma.h5 #menu h1.logo img{width:auto;height:max(44px,calc(92px*var(--u)))}body.ma.h5.menu #tools{top:max(8px,env(safe-area-inset-top,0px));right:max(14px,var(--sr))}
