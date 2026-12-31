@@ -16,7 +16,7 @@ Poder.g = b => {
 /* El tirón manda sobre el motor. Si choca con el borde de un techo, sube */
 Poder.tira = (b, dt) => {
   const g = b.gan, dx = g.x - b.x, dy = g.y - b.y, dz = g.z - b.z, d = hyp(dx, dy, dz) || 1; b.sinG = .5; if (d < g.m - .15) { g.m = d; g.q = 0; } else g.q += dt;
-  if ((g.t -= dt) <= 0 || d < 3.4 || b.stun > 0 || g.q > .3) { b.vy = Math.max(b.vy, g.q > .3 ? 15 : 8.5); b.gan = null; return; } const v = 50; b.vx = dx / d * v; b.vz = dz / d * v; b.vy = dy / d * v + GRAV * dt; b.gnd = false; b.y += .03;
+  if ((g.t -= dt) <= 0 || d < 3.4 || b.stun > 0 || g.q > .3) { b.vy = g.q > .3 ? 15 : Math.max(b.vy * .5, 8.5); b.vx *= .36; b.vz *= .36; b.gan = null; return; } /* llega y se posa, no sigue de largo */ const v = 50; b.vx = dx / d * v; b.vz = dz / d * v; b.vy = dy / d * v + GRAV * dt; b.gnd = false; b.y += .03;
 };
 /* Barro: les tapa la vista a los que tengas al frente */
 Poder.b = b => {
