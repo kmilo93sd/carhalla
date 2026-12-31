@@ -41,17 +41,17 @@ Game.election = now => {
   const hp = Net.P.get(h), bad = !h || (h !== Net.uid && hp && hp.hid && !document.hidden) || (h !== Net.uid && hp && now - hp.at > 6000);
   if (!bad) { G.noHost = now; return; }
   const cand = [Net.uid, ...[...Net.P.values()].filter(p => p.in && !p.gone && (!p.hid || document.hidden) && now - p.at < 6000 && p.u !== h).map(p => p.u)].sort();
-  if (now - G.noHost > 900 && cand[0] === Net.uid && (!document.hidden || cand.length === 1)) { G.host = true; G.T = Math.max(G.T, hp ? fin(hp.m?.T) : 0) + 1; G.hostU = Net.uid; for (const b of G.bo) { const q = bike(b[0]); if (q) { q.local = true; q.owner = Net.uid; q.buf.length = 0; } } if (G.phase === 'none') Game.setPhase('wait'); }
+  if (now - G.noHost > 900 && cand[0] === Net.uid && (!document.hidden || cand.length === 1)) { G.host = true; G.T = Math.max(G.T, hp ? fin(hp.m?.T) : 0) + (cand.length === 1 && !hp && enRonda() ? -.5 : 1); /* si el que quedó aislado soy yo, al volver manda la sala */ G.hostU = Net.uid; for (const b of G.bo) { const q = bike(b[0]); if (q) { q.local = true; q.owner = Net.uid; q.buf.length = 0; } } if (G.phase === 'none') Game.setPhase('wait'); }
 };
-Game.stepDown = () => { G.host = false; Game.noClones(q => isBot(root(q.id))); for (const q of G.bikes.values()) if (q.bot) { q.local = false; q.buf.length = 0; } };
-Game.matchState = () => ({ T: G.T, p: G.phase, r: G.r, s: G.seed, e: Math.round(G.endAt), a: Math.round(G.fightAt), ro: G.ro, te: G.te, bo: G.bo, w: G.w, x: G.x, f: G.fill, md: G.mode, df: G.dif, lt: Game.lootStr() });
+Game.stepDown = () => { G.host = false; Game.noClones(q => isBot(root(q.id))); for (const q of G.bikes.values()) if (q.bot) { q.local = false; q.buf.length = 0; if (q.sup) { q.sup = 0; q.bot = false; } } };
+Game.matchState = () => ({ T: G.T, p: G.phase, r: G.r, s: G.seed, e: Math.round(G.endAt), a: Math.round(G.fightAt), ro: G.ro, te: G.te, bo: G.bo, w: G.w, x: G.x, f: G.fill, md: G.mode, df: G.dif, lt: Game.lootStr(), mu: Volver.mu(), au: Volver.pack() });
 Game.follow = (m, p) => {
   const r = Math.floor(fin(m.r)), ph = ['wait', 'count', 'fight', 'end'].includes(m.p) ? m.p : 'wait', ids = a => isArr(a) ? a.slice(0, 16).map(s => str(s, 6)) : [];
   G.T = Math.max(G.T, fin(m.T)); G.fill = clamp(Math.floor(fin(m.f, 12)), 0, 16); G.dif = clamp(Math.floor(fin(m.df, 1)), 0, 2); G.endAt = fin(m.e) + p.off; G.fightAt = fin(m.a) + p.off; G.x = Math.floor(fin(m.x));
   G.w = {}; if (m.w && typeof m.w === 'object') for (const k of Object.keys(m.w).slice(0, 20)) G.w[str(k, 6)] = Math.floor(fin(m.w[k])); const md = MODES[m.md] ? m.md : 1;
   if (r !== G.r || fin(m.s, 1) !== G.seed || G.phase === 'none') { G.mode = md; G.ro = ids(m.ro); G.te = (isArr(m.te) ? m.te : []).slice(0, 16).map(v => clamp(Math.floor(fin(v)), 0, 16)); G.bo = (isArr(m.bo) ? m.bo : []).slice(0, 16).filter(b => isArr(b) && isBot(b[0])).map(b => [b[0], clamp(Math.floor(fin(b[1])), 0, CHARS.length - 1), str(b[2], 14)]); G.seed = fin(m.s, 1); G.r = r; G.phase = ph; if (ph !== 'wait') Game.setup(ph !== 'count'); else Game.loot(G.seed); UI.phase(); }
   else { if (ph === 'wait' || ph === 'end') G.nextMode = md; if (ph === 'wait') G.mode = md; if (ph !== G.phase) { G.phase = ph; UI.phase(); } }
-  Game.lootSync(str(m.lt, LOOT_N));
+  Game.lootSync(str(m.lt, LOOT_N)); Volver.lee(m);
 };
 Game.setPhase = p => { G.phase = p; UI.phase(); };
 /* Reparto de equipos: primero los que eligieron color, después el resto se junta con quien ya esté. */
@@ -79,15 +79,16 @@ Game.noRepeat = () => {
   const i = G.ro.indexOf(Net.uid); if (i < 0 || G.mode < 2 || !G.me) return; const M = G.ro.filter((u, k) => k !== i && G.te[k] === G.te[i]), ch = u => isBot(u) ? G.bo.find(q => q[0] === u)?.[1] : Net.P.get(u)?.c, T = M.map(ch), d = M.find(u => !isBot(u) && u < Net.uid && ch(u) === G.ch); if (!d) return;
   const free = CHARS.map((_, k) => k).filter(k => !T.includes(k) && k !== G.ch), k = free.find(k => CHARS[k].rol === CHARS[G.ch].rol) ?? free[0]; G.ch = k; G.me.dispose(); G.me = new Bike(Net.uid, k, G.nick || CHARS[k].name, Net.uid); G.bikes.set(Net.uid, G.me); UI.toast(`${nameOf(d)} ya llevaba ese piloto: te tocó ${CHARS[k].name}`);
 };
-Game.setup = late => {
-  Game.noClones(); Scn.reset(); Game.noRepeat();
+Game.setup = (late, vuelta) => {
+  Game.noClones(); Scn.reset(); if (!vuelta) Game.noRepeat(); G.mu.clear(); G.au.clear();
+  if (!vuelta) for (const [id, b] of G.bikes) if (!b.cl && !isBot(id) && id !== Net.uid && !Net.P.has(id)) { b.dispose(); G.bikes.delete(id); }
   G.zc = zoneCenters(G.seed); G.zone = zoneAt(G.zc, 0); Game.clearStuff(); Game.loot(G.seed);
   for (const [id, b] of G.bikes) if (b.bot) { b.dispose(); G.bikes.delete(id); }
   for (const [id, ch, n] of G.bo) { const b = new Bike(id, ch, n, G.host ? Net.uid : G.hostU); b.local = G.host; G.bikes.set(id, b); }
   const R = rng(G.seed + 5), rot = R() * TAU, tl = [...new Set(G.te)]; for (let i = tl.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1));[tl[i], tl[j]] = [tl[j], tl[i]]; }
   G.names = {}; const cnt = {}; G.ro.forEach((id, i) => {
     const t = G.te[i] || 0, k = cnt[t] = (cnt[t] || 0) + 1, b = bike(id); if (!b) return; b.tm = t; G.names[id] = b.name; const a = rot + tl.indexOf(t) / tl.length * TAU, rr = 330, x = Math.cos(a) * rr + Math.cos(a + PI / 2) * (k - 1) * 8, z = Math.sin(a) * rr + Math.sin(a + PI / 2) * (k - 1) * 8;
-    if (b.local || !late) b.reset(x, 118, z, Math.atan2(-x, -z)); b.chute = true; b.frozen = true; b.hide = false;
+    if (b.local || !late) b.reset(x, 118, z, Math.atan2(-x, -z)); if (b === G.me) b.sr0 = G.r; if (b.local) b.pw = { k: 'l', n: 1 }; /* todos caen con un clon en la mano */ b.chute = true; b.frozen = true; b.hide = false;
   });
   G.kills = G.dealt = G.place = G.downs = G.revs = 0; G.out = !G.ro.includes(Net.uid); if (G.me) { if (G.out) { G.me.hp = 0; G.me.hide = true; G.me.tm = 0; } G.deadAt = 0; Cam.yaw = G.me.h; Cam.pitch = -.35; } Cam.snap = true; Cam.tgt = '';
 };
@@ -101,38 +102,40 @@ Game.hostTick = now => {
   if (!G.host) return;
   if (G.phase === 'count' && now >= G.endAt) { G.fightAt = now; Game.setPhase('fight'); G.lastSince = 0; }
   if (G.phase === 'fight') {
-    const s = Game.teamsUp(now), nT = new Set(G.te).size, over = s.size <= (nT > 1 ? 1 : 0), botsOnly = !G.ro.some((id, i) => !isBot(id) && s.has(G.te[i]));
+    const s = Game.teamsUp(now), nT = new Set(G.te).size, over = s.size <= (nT > 1 ? 1 : 0), botsOnly = !G.ro.some((id, i) => !isBot(id) && s.has(G.te[i]) && !(bike(id)?.sup && now - bike(id).supT > 20000));
     if (!over && !botsOnly) G.lastSince = 0; else if (!G.lastSince) G.lastSince = now;
     if (G.lastSince && now - G.lastSince > (over ? 1300 : 8000)) { const v = t => G.ro.reduce((a, id, i) => a + (G.te[i] === t && bike(id)?.up ? bike(id).hp : 0), 0), win = [...s].sort((a, b) => v(b) - v(a))[0] || 0; G.x = win; G.ro.forEach((id, i) => { if (win && G.te[i] === win && !isBot(id)) G.w[id] = (G.w[id] || 0) + 1; }); G.endAt = now; Game.setPhase('end'); }
   }
 };
 Game.join = () => { G.in = true; if (G.me) { G.me.dispose(); G.bikes.delete(Net.uid); } G.me = new Bike(Net.uid, G.ch, G.nick || CHARS[G.ch].name, Net.uid); G.bikes.set(Net.uid, G.me); Game.freeSpawn(G.me); if (G.phase === 'count' || G.phase === 'fight') { G.me.hp = 0; G.me.hide = true; G.out = true; } UI.phase(); };
-Game.leave = () => { G.in = false; Game.noClones(q => q.local); if (G.host) Game.stepDown(); if (G.me) { G.me.dispose(); G.bikes.delete(Net.uid); G.me = null; } if (!Net.P.size) { G.phase = 'none'; Game.clearStuff(); for (const [id, b] of G.bikes) { b.dispose(); G.bikes.delete(id); } } UI.phase(); };
-Game.freeSpawn = b => { const a = Math.random() * TAU, [x, y, z] = landNear(Math.cos(a) * 44, 70 + Math.sin(a) * 44); b.reset(x, y + .2, z, Math.atan2(-x, 70 - z)); b.inv = 1; b.hide = false; if (b === G.me) { Cam.yaw = b.h; Cam.snap = true; } };
-Game.dropPeer = u => { Game.noClones(q => q.owner === u); const b = bike(u); if (!b) return; if (hot() && b.hp > 0 && G.ro.includes(u)) UI.kill(u, u, 'q'); b.dispose(); G.bikes.delete(u); };
+Game.leave = () => { G.in = false; Volver.borra(); Game.noClones(q => q.local); if (G.host) Game.stepDown(); if (G.me) { G.me.dispose(); G.bikes.delete(Net.uid); G.me = null; } if (!Net.P.size) { G.phase = 'none'; Game.clearStuff(); for (const [id, b] of G.bikes) { b.dispose(); G.bikes.delete(id); } } UI.phase(); };
+Game.freeSpawn = b => { const a = Math.random() * TAU, [x, y, z] = landNear(Math.cos(a) * 44, 70 + Math.sin(a) * 44); b.reset(x, y + .2, z, Math.atan2(-x, 70 - z)); b.pw = { k: 'l', n: 1 }; b.inv = 1; b.hide = false; if (b === G.me) { Cam.yaw = b.h; Cam.snap = true; } };
+Game.dropPeer = u => { Game.noClones(q => q.owner === u); const b = bike(u); if (!b || b.hp > 0 && enRonda() && G.ro.includes(u)) return; /* puede volver: lo cuida el anfitrión */ b.dispose(); G.bikes.delete(u); };
 
 /* ================= red: empaquetar, recibir, interpolar ================= */
 const q20 = v => Math.round(v * 20), q100 = v => Math.round(v * 100), q10 = v => Math.round(v * 10);
 Game.pack = () => { const o = []; for (const b of G.bikes.values()) if (b.local && (b.bot || G.in)) o.push([b.id, q20(b.x), q20(b.y), q20(b.z), q100(wrapA(b.h)), q100(wrapA(b.pitch + b.flip)), q100(b.lean), q10(b.vx), q10(b.vy), q10(b.vz), Math.ceil(Math.max(b.hp, 0)), Math.round(b.sh), b.flags, G.r, q100(wrapA(b.ay)), q100(b.ap), b.wpn ? WK.indexOf(b.wpn.k) : 0]); return o; };
 const UNQ = [0, .05, .05, .05, .01, .01, .01, .1, .1, .1, 1, 1, 1, 1, .01, .01, 1];
 Game.ingest = (p, s) => {
-  const id = str(s[0], 7); if (isClone(id)) { Game.ingClone(p, id, s); return; } const bot = isBot(id); let b = bike(id); if (bot ? (G.host || G.hostU !== p.u) : id !== p.u) return; if (bot && !b) return;
-  if (!bot && (!b || b.ch !== p.c || b.name !== (p.n || CHARS[p.c].name))) { const old = b; if (b) b.dispose(); b = new Bike(id, p.c, p.n || CHARS[p.c].name, p.u); if (old) { b.sr = old.sr; b.tm = old.tm; } else { const i = G.ro.indexOf(id); if (i >= 0) b.tm = G.te[i]; } G.bikes.set(id, b); }
-  b.local = false; b.owner = p.u; const t = fin(p.last.t), l = b.buf[b.buf.length - 1]; if (l && t <= l[0]) return; const v = s.map((q, i) => i ? q * UNQ[i] : t); b.buf.push(v); if (b.buf.length > 24) b.buf.shift();
-  const was = b.hp; b.sr = v[13]; b.flags = v[12]; if (b.sr === G.r) { b.hp = v[10]; b.sh = v[11]; b.down = !!(b.flags & F.down); } b.wk = WK[clamp(v[16] | 0, 0, 4)];
+  const id = str(s[0], 7); if (isClone(id)) { Game.ingClone(p, id, s); return; } const bot = isBot(id); let b = bike(id); const au = bot ? null : G.host ? b?.sup ? { n: b.sup } : null : G.au.get(id), aj = !bot && id !== p.u;
+  if (aj) { if (G.host || p.u !== G.hostU || !au) return; if (id === Net.uid) { const v = s.map((q, i) => i ? q * UNQ[i] : 0); au.row = v; if (!Volver.on && G.me && G.me.hp > 0 && G.me.sr0 === G.r && Volver.ack !== au.n) Volver.toma(G.me, v, au.n); return; } if (b && (b.ch !== au.c)) { b.dispose(); G.bikes.delete(id); b = null; } if (!b) { b = new Bike(id, au.c, au.nm, p.u); const i = G.ro.indexOf(id); if (i >= 0) b.tm = G.te[i]; G.bikes.set(id, b); } }
+  else if (bot ? (G.host || G.hostU !== p.u) : au && p.ack !== au.n) return; if (bot && !b) return; if (!aj && b?.sup) Volver.suelta(b, p);
+  if (!bot && !aj && (!b || b.ch !== p.c || b.name !== (p.n || CHARS[p.c].name))) { const old = b; if (b) b.dispose(); b = new Bike(id, p.c, p.n || CHARS[p.c].name, p.u); if (old) { b.sr = old.sr; b.tm = old.tm; } else { const i = G.ro.indexOf(id); if (i >= 0) b.tm = G.te[i]; } G.bikes.set(id, b); }
+  if (b.owner !== p.u) b.buf.length = 0; b.local = false; b.owner = p.u; const t = fin(p.last.t), l = b.buf[b.buf.length - 1]; if (l && t <= l[0]) return; const v = s.map((q, i) => i ? q * UNQ[i] : t); b.buf.push(v); if (b.buf.length > 24) b.buf.shift();
+  const was = b.hp; b.sr = v[13]; b.flags = v[12]; if (b.sr === G.r) { b.hp = G.mu.has(id) ? 0 : v[10]; b.sh = v[11]; b.down = !!(b.flags & F.down); } b.wk = WK[clamp(v[16] | 0, 0, 4)];
   if (was > 0 && b.hp <= 0 && b.sr === G.r && !b.dead && (hot() || G.phase === 'end')) Game.wreck(b); if (b.hp > 0) { b.dead = false; b.hide = false; } else if (!b.dead) b.hide = true;
 };
 /* Un clon ajeno llega como una moto más, igual a su dueño. Si deja de venir, se esfumó */
 Game.ingClone = (p, id, s) => {
-  const r = root(id), S = bike(r); if (!S || S.local || (isBot(r) ? G.hostU !== p.u : r !== p.u) || s[13] !== G.r) return; let b = bike(id); if (!b || b.ch !== S.ch) { if (b) b.dispose(); b = new Bike(id, S.ch, S.name, p.u); G.bikes.set(id, b); } b.tm = S.tm; b.at = p.at;
-  const t = fin(p.last.t), l = b.buf[b.buf.length - 1]; if (l && t <= l[0]) return; b.buf.push(s.map((q, i) => i ? q * UNQ[i] : t)); if (b.buf.length > 24) b.buf.shift(); b.sr = s[13]; b.flags = s[12]; b.hp = Math.max(1, s[10]); b.sh = s[11]; b.wk = WK[clamp(s[16] | 0, 0, 4)]; b.hide = false;
+  const r = root(id), S = bike(r); if (!S || S.local || (isBot(r) ? G.hostU !== p.u : r !== p.u) || s[13] !== G.r) return; let b = bike(id); if (!b || b.ch !== S.ch) { if (b) b.dispose(); b = new Bike(id, S.ch, S.name, p.u); G.bikes.set(id, b); b.nace = 1; } b.tm = S.tm; b.at = p.at;
+  const t = fin(p.last.t), l = b.buf[b.buf.length - 1]; if (l && t <= l[0]) return; b.buf.push(s.map((q, i) => i ? q * UNQ[i] : t)); if (b.buf.length > 24) b.buf.shift(); b.sr = s[13]; b.flags = s[12]; b.hp = Math.max(1, s[10]); b.sh = s[11]; b.wk = WK[clamp(s[16] | 0, 0, 4)]; b.hide = false; if (b.nace) { b.nace = 0; b.x = s[1] * .05; b.y = s[2] * .05; b.z = s[3] * .05; Game.clonFx(b); }
 };
 Game.lostClones = p => { for (const [id, q] of G.bikes) if (q.cl && !q.local && q.owner === p.u && q.at !== p.at) { Game.poof(q); q.dispose(); G.bikes.delete(id); } };
 Game.popClone = b => { if (!G.bikes.has(b.id)) return; Game.poof(b); b.dispose(); G.bikes.delete(b.id); if (root(b.id) === Net.uid) UI.toast('Tu clon se esfumó'); };
 /* El clon sale en la dirección de la mira y después decide solo: pelea si su dueño está sano y arranca si está herido */
 Game.mkClone = (b, h) => {
-  const id = 'z' + b.id, o = bike(id); if (o) Game.popClone(o); const q = new Bike(id, b.ch, b.name, Net.uid); G.bikes.set(id, q); const s = Math.max(b.spd, 20), k = wrapA(h - b.h) > 0 ? 1 : -1;
-  q.reset(b.x + Math.cos(b.h) * k * 1.1, b.y + .05, b.z - Math.sin(b.h) * k * 1.1, b.h + clamp(wrapA(h - b.h), -1.2, 1.2)); Object.assign(q, { local: true, tm: b.tm, hp: b.hp, sh: b.sh, ay: h, vx: Math.sin(h) * s, vz: Math.cos(h) * s, vy: b.vy, gnd: b.gnd, wet: b.wet, turbo: 100, wpn: b.wpn ? { ...b.wpn } : null, life: CLONE_T, sr: G.r }); q.ai.cT = 1.5; q.ai.cH = h; Snd.clone(dCam(b)); return q;
+  const id = 'z' + b.id, o = bike(id); if (o) Game.popClone(o); const q = new Bike(id, b.ch, b.name, Net.uid); G.bikes.set(id, q); const s = Math.max(b.spd, 20), k = (wrapA(h - b.h) > 0 ? 1 : -1) * (b.C.T.r * 2 + .5);
+  q.reset(b.x + Math.cos(b.h) * k, b.y + .05, b.z - Math.sin(b.h) * k, b.h + clamp(wrapA(h - b.h), -1.2, 1.2)); Object.assign(q, { local: true, tm: b.tm, hp: b.hp, sh: b.sh, ay: h, vx: Math.sin(h) * s, vz: Math.cos(h) * s, vy: b.vy, gnd: b.gnd, wet: b.wet, turbo: 100, wpn: b.wpn ? { ...b.wpn } : null, life: CLONE_T, sr: G.r }); q.ai.cT = 1.5; q.ai.cH = h; Game.clonFx(q); if (b === G.me) { UI.clonN = (UI.clonN || 0) + 1; UI.toast('Salió tu clon: los rivales ven dos iguales'); } return q;
 };
 Game.sample = (b, now) => {
   const p = Net.P.get(b.owner), B = b.buf; if (!p || !B.length) return; const T = now - p.off - clamp(70 + p.jit * 2.5, 90, 320);
@@ -204,7 +207,7 @@ Game.fall = (b, by, kind) => {
   if (!b.down && teams() && mates(b).some(q => q.up)) { { const z = bike('z' + b.id); if (z?.local) Game.popClone(z); } b.cloak = 0; b.pull = null; b.down = true; if (!window.NOREN) FX.blood(b.x, b.y, b.z, 1); b.hp = DOWN_HP; b.sh = 0; b.spT = b.hyd = b.dashT = b.rv = 0; b.inv = .7; b.loneT = 0; b.gacc = null; Net.push('dn', b.id, by || b.id, kind); Game.onDown(b.id, by || b.id, kind); return; }
   b.hp = 0; b.down = false; Net.push('k', b.id, by || b.id, kind); Game.wreck(b); Game.onKill(b.id, by || b.id, kind);
 };
-Game.wreck = b => { const z = bike('z' + b.id); if (z?.local) Game.popClone(z); b.dead = true; b.hide = true; b.flags = 0; FX.boom(b.x, b.y + .5, b.z, 1.8, b.C.col); if (!window.NOREN) { FX.blood(b.x, b.y, b.z, 1.6); Mdl.wreck(b); } for (let i = 0; i < 12; i++) FX.part(b.x, b.y + 1, b.z, rnd(-9, 9), rnd(5, 15), rnd(-9, 9), rnd(.9, 1.8), .16, .12, i % 2 ? b.C.col : 0x2b2526, 1, 22, .2, 0, 0); };
+Game.wreck = b => { const z = bike('z' + b.id); if (z?.local) Game.popClone(z); b.dead = true; if (enRonda()) G.mu.add(b.id); b.hide = true; b.flags = 0; FX.boom(b.x, b.y + .5, b.z, 1.8, b.C.col); if (!window.NOREN) { FX.blood(b.x, b.y, b.z, 1.6); Mdl.wreck(b); } for (let i = 0; i < 12; i++) FX.part(b.x, b.y + 1, b.z, rnd(-9, 9), rnd(5, 15), rnd(-9, 9), rnd(.9, 1.8), .16, .12, i % 2 ? b.C.col : 0x2b2526, 1, 22, .2, 0, 0); };
 Game.onDown = (v, k, kind) => { if (G.phase !== 'fight') return; UI.kill(v, k, kind, true); const a = bike(k), q = bike(v); if (a && a.local && k !== v) { a.meter = Math.min(100, a.meter + 22); if (a === G.me) { G.downs++; UI.toast('Tumbaste a ' + nameOf(v)); UI.hitX = .35; } } if (q) { FX.sparks(q.x, q.y + 1, q.z, 14); if (q === G.me) { Snd.down(); UI.phase(); } else if (G.me && mate(q, G.me)) { Snd.down(); UI.toast('Cayó ' + q.name + ': anda a revivirlo'); } } };
 Game.revive = (b, by) => { if (!b.down || b.hp <= 0) return; b.down = false; b.hp = Math.round(b.C.vida * .45); b.inv = 1.6; b.stun = 0; b.turbo = 100; b.dashCd = Math.min(b.dashCd, 2); b.adr = false; b.vy = 5; b.gnd = false; };
 Game.onRevive = (v, by) => { UI.kill(v, by, 'R'); const q = bike(v), a = bike(by); if (q) { FX.ring(q.x, q.y + .2, q.z, 6, .7, 0x7df0b0, .9); for (let i = 0; i < 26; i++) FX.part(q.x, q.y + .4, q.z, rnd(-3, 3), rnd(3, 8), rnd(-3, 3), rnd(.5, 1), .14, .05, 0x7df0b0, 1, 4, 1, 0, 1, 3); if (q === G.me) { Snd.revive(); UI.toast(nameOf(by) + ' te levantó'); UI.phase(); } } if (a === G.me && a) { G.revs++; Snd.revive(); UI.toast('Levantaste a ' + nameOf(v)); a.meter = Math.min(100, a.meter + 30); } };
@@ -277,7 +280,7 @@ Game.stepBike = (b, dt) => {
   if (b.y <= g + (wasG && b.vy <= .5 && g > oy - .22 - moved * .32 ? .3 : 0)) {
     const rise = g - oy, land = b.vy; b.y = g; const cl = rise / dt; if (wasG) b.vy = rise > moved * 1.1 + .06 ? 0 : clamp(cl, -14, 22); else b.vy = 0;
     if (!wasG) {
-      b.avp += clamp(land * .1, -2.4, 0); if (b.chute) { b.chute = false; b.inv = 0; } if (land < -6 && dp < 0) { for (let i = 0; i < 7; i++) FX.dust(b.x, b.y, b.z, 0xc79a72, 1.3); if (me) FX.shake = Math.max(FX.shake, -land / 90); }
+      b.avp += clamp(land * .1, -2.4, 0); if (b.chute) { b.chute = false; b.inv = 0; if (me) UI.traes(b); } if (land < -6 && dp < 0) { for (let i = 0; i < 7; i++) FX.dust(b.x, b.y, b.z, 0xc79a72, 1.3); if (me) FX.shake = Math.max(FX.shake, -land / 90); }
       const off = Math.abs(wrapA(b.flip)), tn = Math.round(b.flip / TAU); if (off > 1.15 && b.flip) { b.vx *= .35; b.vz *= .35; Game.applyHit(b, 9, '', 'x'); if (me) UI.toast('Aterrizaje chueco'); } else if (tn >= 1) { b.turbo = Math.min(100, b.turbo + 40 * tn); b.meter = Math.min(100, b.meter + 14 * tn); if (me) UI.toast(tn > 1 ? 'Mortal x' + tn : 'Mortal: turbo recargado'); } else if (b.airT > 1.25) b.turbo = Math.min(100, b.turbo + 15); b.flip = 0;
     }
     b.gnd = true; b.airT = 0; b.coy = .1; const w = !dry && dp > .05 ? dp : 0;
@@ -444,6 +447,7 @@ Game.pickup = b => {
     if (k.k === 'v') { if (b.hp >= b.C.vida) continue; b.hp = Math.min(b.C.vida, b.hp + 50); } else if (k.k === 'c') { if (b.sh >= 60) continue; b.sh = Math.min(60, b.sh + 45); } else { b.turbo = 100; b.dashCd = 0; b.meter = Math.min(100, b.meter + 20); }
     Net.push('t', i, k.g + 1); FX.sparks(k.x, k.y + 1, k.z, 12, ITEMS[k.k].col, 6); FX.ring(k.x, k.y + .2, k.z, 3, .4, ITEMS[k.k].col, .8); if (b === G.me) { Snd.pick(); UI.got(k.k); } Game.movePick(i, k.g + 1, LOOT_T); }
   // Armas y poderes, con la tecla de acción. Sirve apretarla o llegar con ella apretada; levantar a un compañero va primero
+  if (b.sup) return; // lo que llevaba su dueño lo tiene su dueño
   if (!b.inp.rev) b.tomo = false; if (!b.bot && (!b.inp.rev || b.tomo || b.rvT)) return; const q = Game.cerca(b, b.bot ? 3.4 : TOMA); if (!q || b.bot && (WEAPS[q.k] ? b.wpn : b.pw)) return; if (Game.toma(b, q) || b === G.me) b.tomo = true;
 };
 
