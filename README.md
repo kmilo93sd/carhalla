@@ -27,14 +27,14 @@ El tráiler es de la versión anterior, cuando el juego se llamaba Fierrazo y to
 | --- | --- |
 | Mouse | Apuntar |
 | Clic izquierdo | Metralleta |
-| Clic derecho o V | Arma recogida |
+| Clic derecho o V | Arma tomada |
 | W A S D | Acelerar, frenar y doblar |
 | Shift | Turbo |
 | Espacio | Saltar |
 | R | Poder: escapar, taparte o sacar un clon |
 | Q | Especial del piloto |
 | E | Patada |
-| F | Levantar a un compañero |
+| F | Tomar el arma o poder que está cerca, o levantar a un compañero |
 | L | Esconder o abrir la sala de espera |
 
 En celular aparecen la palanca y los botones en pantalla.
@@ -68,6 +68,7 @@ La dificultad se elige en la sala: fácil, normal o difícil. Ven con un cono de
 
 ## Lo que cambia la pelea
 
+- **Cajas:** cada ronda caen en lugares distintos y, al tomarlas, vuelven en otro. Llevas un arma y un poder a la vez; si tomas otro, el tuyo queda en el suelo. Vida, escudo y turbo se toman al pasar.
 - **Pasto alto:** adentro no te ven. Si te mueves se agita, y si disparas te delatas.
 - **Clon:** sale hacia la mira, se porta como tú, pega un cuarto y se esfuma al primer golpe.
 - **Fuego:** quema el pasto, el aceite y hace saltar barriles. La ola de El Congrio lo apaga.
