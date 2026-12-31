@@ -184,3 +184,4 @@ body.tch #tomar.ok{visibility:hidden}body.tch #touch #brev.toma{left:auto;transf
 #ssp.full,body.tch #ssp.full{background:color-mix(in srgb,var(--c) 52%,#0b2f35)}
 
 #spow.full{background:color-mix(in srgb,var(--w) 42%,#0b2f35);outline:3px solid var(--foam);animation:llama 1.1s ease-in-out infinite}@keyframes llama{50%{outline-color:var(--w);outline-width:6px}}@media (prefers-reduced-motion:reduce){#spow.full{animation:none}}
+#barro{position:fixed;inset:-6% 0 0;width:100%;height:112%;pointer-events:none}.pop.mio{color:#ff6a4a}.pop.cura{color:#7df0a8}#hydt.cura{background:#1d6b45;color:#eafff2}

@@ -85,9 +85,9 @@ function buildAtlas() {
     cell('hel', 1030, 388, 120, 120, () => { g.strokeStyle = g.fillStyle = '#f7ead2'; g.lineWidth = 9; g.beginPath(); g.arc(60, 60, 50, 0, 7); g.stroke(); g.font = `72px ${F}`; g.textAlign = 'center'; g.fillText('H', 60, 86); });
     cell('blanco', 1160, 388, 60, 60, (w, h) => { g.fillStyle = '#efe6d3'; g.fillRect(0, 0, w, h); });
     // Símbolos de las cajas
-    Object.keys(ITEMS).forEach((k, i) => cell('x' + k, 4 + (i % 12) * 168, 520 + Math.floor(i / 12) * 168, 160, 160, w => icon(g, k, w, true)));
+    Object.keys(ITEMS).forEach((k, i) => cell('x' + k, 4 + i * 112, 520, 106, 106, w => icon(g, k, w, true)));
     // Los mismos, sueltos sobre un disco oscuro: van flotando encima de cada caja
-    Object.keys(ITEMS).forEach((k, i) => cell('y' + k, 4 + (i % 12) * 168, 692, 160, 160, w => { g.fillStyle = '#171214'; g.beginPath(); g.arc(80, 80, 76, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = ITEMS[k].css; g.stroke(); g.save(); g.translate(30, 30); g.fillStyle = g.strokeStyle = ITEMS[k].css; icon(g, k, 100); g.restore(); }));
+    Object.keys(ITEMS).forEach((k, i) => cell('y' + k, 4 + (i % 12) * 168, 636 + Math.floor(i / 12) * 168, 160, 160, w => { g.fillStyle = '#171214'; g.beginPath(); g.arc(80, 80, 76, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = ITEMS[k].css; g.stroke(); g.save(); g.translate(30, 30); g.fillStyle = g.strokeStyle = ITEMS[k].css; icon(g, k, 100); g.restore(); }));
   }, false);
   AT.mat = new THREE[LITE ? 'MeshLambertMaterial' : 'MeshStandardMaterial']({ map: AT.tex, transparent: true, ...(LITE ? {} : { roughness: .75, metalness: 0 }), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, alphaTest: .04 }); // calcomanías pegadas al muro
 }
@@ -107,6 +107,12 @@ function icon(g, k, w, bg) {
   if (k === 'u') { for (const [x, y, r] of [[44, 72, 24], [70, 54, 27], [90, 76, 20], [62, 84, 20]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
   if (k === 'a') { P([64, 18], [90, 62], [88, 86], [64, 104], [40, 86], [38, 62]); g.closePath(); g.fill(); }
   if (k === 'l') { for (const [x, a] of [[84, .45], [46, 1]]) { g.globalAlpha = a; g.beginPath(); g.arc(x, 36, 15, 0, 7); g.fill(); P([x - 24, 104], [x - 20, 66], [x, 56], [x + 20, 66], [x + 24, 104]); g.closePath(); g.fill(); } g.globalAlpha = 1; }
+  if (k === 'r') { g.save(); g.translate(64, 64); g.rotate(.78); g.fillRect(-9, -22, 18, 62); g.beginPath(); g.arc(0, -30, 24, -1.02, PI + 1.02); g.lineTo(-9, -36); g.lineTo(9, -36); g.closePath(); g.fill(); g.beginPath(); g.arc(0, 42, 13, 0, 7); g.fill(); g.restore(); }
+  if (k === 'g') { P([22, 108], [70, 58]); g.stroke(); g.lineWidth = 12; g.beginPath(); g.arc(80, 48, 26, 2.5, 6.6); g.stroke(); P([100, 62], [112, 44], [92, 42]); g.closePath(); g.fill(); g.beginPath(); g.arc(22, 106, 11, 0, 7); g.fill(); }
+  if (k === 'b') { g.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, r = i % 2 ? 26 : i % 4 ? 46 : 38; g.lineTo(64 + Math.cos(a) * r, 58 + Math.sin(a) * r); } g.closePath(); g.fill(); g.fillRect(50, 70, 11, 42); g.fillRect(74, 66, 9, 30); g.beginPath(); g.arc(104, 100, 8, 0, 7); g.arc(22, 98, 6, 0, 7); g.fill(); }
+  if (k === 'f') { g.lineWidth = 10; g.strokeRect(24, 40, 80, 66); P([24, 62], [104, 62]); g.stroke(); g.lineWidth = 8; P([40, 28], [88, 28]); g.stroke(); g.beginPath(); g.arc(48, 82, 8, 0, 7); g.arc(80, 82, 8, 0, 7); g.fill(); }
+  if (k === 'k') { g.lineWidth = 12; g.beginPath(); g.arc(66, 66, 38, -2.3, 2.6); g.stroke(); P([18, 34], [56, 26], [44, 62]); g.closePath(); g.fill(); g.lineWidth = 9; P([66, 44], [66, 68], [82, 78]); g.stroke(); }
+  if (k === 'o') { g.lineWidth = 10; P([64, 66], [34, 108]); g.stroke(); P([64, 66], [94, 108]); g.stroke(); P([64, 66], [64, 108]); g.stroke(); g.fillRect(40, 38, 40, 30); g.fillRect(76, 42, 40, 9); g.fillRect(76, 55, 40, 9); g.beginPath(); g.arc(40, 53, 15, 0, 7); g.fill(); }
   g.restore();
 }
 class Decals {

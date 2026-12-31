@@ -12,7 +12,7 @@ G.mu = new Set(); G.au = new Map(); Net.k = 1 + Math.floor(Math.random() * 1e9);
 Volver.leer = () => {
   let best = null, mia = ''; const now = Date.now(), rec = performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload'; try { mia = sessionStorage.getItem(GAME.id + '.tab') || ''; } catch { }
   try {
-    for (const k of Object.keys(localStorage)) { if (!k.startsWith(GAME.id + '.r.')) continue; let r = null; try { r = JSON.parse(localStorage.getItem(k)); } catch { } const age = now - fin(r?.at); if (!r || !(age < VOL_T) || r.v !== 7) { localStorage.removeItem(k); continue; }
+    for (const k of Object.keys(localStorage)) { if (!k.startsWith(GAME.id + '.r.')) continue; let r = null; try { r = JSON.parse(localStorage.getItem(k)); } catch { } const age = now - fin(r?.at); if (!r || !(age < VOL_T) || r.v !== 8) { localStorage.removeItem(k); continue; }
       if (!k.startsWith(Volver.pre) || !/^[a-z0-9]{6}$/.test(r.u)) continue; const m = r.u === mia; if (!(r.fin || age > 4000 || m && rec)) continue; if (!best || m || r.at > best.at && best.u !== mia) best = r; }
   } catch { } return best;
 };
@@ -21,7 +21,7 @@ const FOTO = ['x', 'y', 'z', 'h', 'vx', 'vy', 'vz', 'hp', 'sh', 'turbo', 'meter'
 Volver.guarda = cierra => {
   if (Volver.on || !G.in || G.phase !== 'fight' && G.phase !== 'count' || !G.ro.includes(Net.uid) || !G.me) return; const now = performance.now(); Volver.sT = now; Volver.sv = 1;
   const hum = G.ro.filter(id => !isBot(id) && id !== Net.uid && Net.P.has(id)), B = []; for (const id of G.ro) { const b = bike(id); if (b && b !== G.me) B.push({ ...foto1(b), c: b.ch, n: b.name }); }
-  const r = { v: 7, at: Date.now(), fin: cierra ? 1 : 0, u: Net.uid, n: G.nick, c: G.ch, hum, m: Game.matchState(), el: Math.round(now - G.fightAt), yo: foto1(G.me), B, dr: [...G.drops.values()].map(d => [d.id, d.k, d.n, d.x, d.y, d.z]), sc: Volver.mapa(), st: [G.kills, G.downs, G.revs, Math.round(G.dealt), G.place, G.out ? 1 : 0, G.deadAt ? 1 : 0, G.killer || ''] };
+  const r = { v: 8, at: Date.now(), fin: cierra ? 1 : 0, u: Net.uid, n: G.nick, c: G.ch, hum, m: Game.matchState(), el: Math.round(now - G.fightAt), yo: foto1(G.me), B, dr: [...G.drops.values()].map(d => [d.id, d.k, d.n, d.x, d.y, d.z]), sc: Volver.mapa(), st: [G.kills, G.downs, G.revs, Math.round(G.dealt), G.place, G.out ? 1 : 0, G.deadAt ? 1 : 0, G.killer || ''] };
   try { localStorage.setItem(Volver.pre + Net.uid, JSON.stringify(r)); sessionStorage.setItem(GAME.id + '.tab', Net.uid); } catch { }
 };
 /* Todo lo quemado y roto, venga de quien venga */
