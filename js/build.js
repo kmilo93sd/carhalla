@@ -86,12 +86,14 @@ function buildAtlas() {
     cell('blanco', 1160, 388, 60, 60, (w, h) => { g.fillStyle = '#efe6d3'; g.fillRect(0, 0, w, h); });
     // Símbolos de las cajas
     Object.keys(ITEMS).forEach((k, i) => cell('x' + k, 4 + (i % 12) * 168, 520 + Math.floor(i / 12) * 168, 160, 160, w => icon(g, k, w, true)));
+    // Los mismos, sueltos sobre un disco oscuro: van flotando encima de cada caja
+    Object.keys(ITEMS).forEach((k, i) => cell('y' + k, 4 + (i % 12) * 168, 692, 160, 160, w => { g.fillStyle = '#171214'; g.beginPath(); g.arc(80, 80, 76, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = ITEMS[k].css; g.stroke(); g.save(); g.translate(30, 30); g.fillStyle = g.strokeStyle = ITEMS[k].css; icon(g, k, 100); g.restore(); }));
   }, false);
   AT.mat = new THREE[LITE ? 'MeshLambertMaterial' : 'MeshStandardMaterial']({ map: AT.tex, transparent: true, ...(LITE ? {} : { roughness: .75, metalness: 0 }), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, alphaTest: .04 }); // calcomanías pegadas al muro
 }
 /* Dibuja el símbolo de un arma o poder; se usa en las cajas y en la pantalla */
 function icon(g, k, w, bg) {
-  const s = w / 128, I = ITEMS[k] || POWS[k]; g.save(); g.scale(s, s); if (bg) { g.fillStyle = '#231d1f'; g.fillRect(0, 0, 128, 128); g.fillStyle = I.css; g.fillRect(7, 7, 114, 114); g.fillStyle = g.strokeStyle = '#231d1f'; } g.lineCap = g.lineJoin = 'round'; g.lineWidth = 11; const P = (...a) => { g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
+  const s = w / 128, I = ITEMS[k] || POWS[k]; if (typeof Mdl !== 'undefined' && Mdl.ic && k in IC) { g.save(); if (bg) { g.fillStyle = '#231d1f'; g.fillRect(0, 0, w, w); g.fillStyle = I.css; g.fillRect(w * .055, w * .055, w * .89, w * .89); g.translate(w * .1, w * .1); Mdl.icon(g, k, w * .8, '#231d1f'); } else Mdl.icon(g, k, w, g.fillStyle); g.restore(); return; } g.save(); g.scale(s, s); if (bg) { g.fillStyle = '#231d1f'; g.fillRect(0, 0, 128, 128); g.fillStyle = I.css; g.fillRect(7, 7, 114, 114); g.fillStyle = g.strokeStyle = '#231d1f'; } g.lineCap = g.lineJoin = 'round'; g.lineWidth = 11; const P = (...a) => { g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
   if (k === 'v') { g.fillRect(52, 26, 24, 76); g.fillRect(26, 52, 76, 24); }
   if (k === 'c') { P([64, 22], [98, 34], [94, 74], [64, 106], [34, 74], [30, 34]); g.closePath(); g.fill(); }
   if (k === 't') { P([34, 30], [64, 64], [34, 98]); g.stroke(); P([66, 30], [96, 64], [66, 98]); g.stroke(); }

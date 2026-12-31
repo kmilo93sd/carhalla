@@ -19,9 +19,9 @@ const isArr = Array.isArray, str = (s, n) => typeof s === 'string' ? s.replace(/
 Net.read = peers => {
   const now = performance.now(), seen = new Set();
   for (const q of peers) {
-    const d = q.presence; if (q.sameTab || q.kind === 'agent' || !d ) continue; if (d.v !== 4) { if (d.v < 4 && !Net.vieja) { Net.vieja = true; UI.toast('Alguien de la sala tiene la versión anterior: que recargue la página'); } continue; } const u = str(d.u, 6); if (!u || u === Net.uid || seen.has(u)) continue; seen.add(u);
+    const d = q.presence; if (q.sameTab || q.kind === 'agent' || !d ) continue; if (d.v !== 5) { if (d.v < 5 && !Net.vieja) { Net.vieja = true; UI.toast('Alguien de la sala tiene la versión anterior: que recargue la página'); } continue; } const u = str(d.u, 6); if (!u || u === Net.uid || seen.has(u)) continue; seen.add(u);
     let p = Net.P.get(u); if (!p) Net.P.set(u, p = { u, last: null, off: Infinity, jit: 30, seq: -1, at: now });
-    p.gone = 0; if (p.last === d) continue; p.last = d; p.at = now; p.in = d.in === 1; p.hid = d.hid === 1; p.n = str(d.n, 14); p.tp = clamp(Math.floor(fin(d.tp)), 0, 8); p.c = clamp(Math.floor(fin(d.c)), 0, CHARS.length - 1); p.m = d.m && typeof d.m === 'object' ? d.m : null;
+    p.gone = 0; if (p.last === d) continue; p.last = d; p.at = now; p.in = d.in === 1; p.hid = d.hid === 1; p.n = str(d.n, 14); p.tp = clamp(Math.floor(fin(d.tp)), 0, 8); p.c = clamp(Math.floor(fin(d.c)), 0, CHARS.length - 1); p.tn = d.tn === 1 ? 1 : 0; p.m = d.m && typeof d.m === 'object' ? d.m : null;
     const o = now - fin(d.t, now); if (Math.abs(o - p.off) > 4000) p.off = o; p.off = Math.min(p.off + .6, o); p.jit = lerp(p.jit, o - p.off, .06);
     const ev = isArr(d.e) ? d.e : []; let top = p.seq;
     if (p.m && Game.hostOf() === u) Game.follow(p.m, p);
@@ -35,7 +35,7 @@ Net.push = (type, ...data) => { Net.ev.push({ at: performance.now(), d: [++Net.s
 Net.send = now => {
   if (!Net.room || now - Net.sentAt < 48) return; Net.sentAt = now;
   Net.ev = Net.ev.filter(e => now - e.at < 1600).slice(-44);
-  const pr = { v: 4, u: Net.uid, n: G.nick || CHARS[G.ch].name, c: G.ch, tp: G.tp, in: G.in ? 1 : 0, hid: document.hidden ? 1 : 0, t: Math.round(now), b: Game.pack(), e: Net.ev.map(e => e.d), s: Scn.pack(), m: G.host ? Game.matchState() : null };
+  const pr = { v: 5, u: Net.uid, n: G.nick || CHARS[G.ch].name, c: G.ch, tn: G.tn ? 1 : 0, tp: G.tp, in: G.in ? 1 : 0, hid: document.hidden ? 1 : 0, t: Math.round(now), b: Game.pack(), e: Net.ev.map(e => e.d), s: Scn.pack(), m: G.host ? Game.matchState() : null };
   let s = JSON.stringify(pr); while (s.length > 3800 && pr.e.length) { pr.e = pr.e.slice(Math.ceil(pr.e.length / 4)); s = JSON.stringify(pr); } Net.bytes = s.length;
   Net.room.presence(pr).catch(() => { });
 };

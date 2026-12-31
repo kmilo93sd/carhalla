@@ -142,3 +142,9 @@ body.low #pick{gap:5px}body.low #pick button{height:40px;font-size:14px;padding:
 
 .lsala{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:8px 0}.lsala .sala{font-weight:700;letter-spacing:.04em}.lsala button{padding:8px 14px;font-size:17px;max-width:100%;overflow-wrap:anywhere;white-space:normal}#go .lsala{margin:4px 0 0}#go .copiar,#lobby .copiar{background:#ffffff22;color:var(--foam)}body.tch.low #go .lsala{position:fixed;top:9px;right:max(16px,var(--sr));margin:0}body.tch.low #go .sala{display:none}body.tch.low #go .copiar{padding:9px 12px;background:#0b3d45d9;font-size:16px}
 #aviso{margin-top:12px;max-width:60ch}.ip{font-size:15px;opacity:.85;margin:4px 0 0}body.tch.low .ip{display:none}
+
+/* Logo, tono del vehículo y marcas de equipo */
+h1.logo{line-height:0}h1.logo img{width:clamp(230px,31vw,430px);height:auto;filter:drop-shadow(0 4px 10px #000a)}body.low h1.logo img{width:190px}body.nar h1.logo img{width:min(62vw,300px)}body.mid h1.logo img{width:300px}
+#tono{display:flex;gap:8px;margin:0 0 12px}#tono[hidden]{display:none}#tono button{padding:7px 18px;font:400 20px/1 var(--st);background:#ffffff1f;color:var(--foam)}#tono button[aria-pressed=true]{background:var(--c);color:#fff;outline:3px solid var(--foam);outline-offset:1px;text-shadow:0 1px 2px #000a}body.low #tono,body.nar #tono{margin-bottom:6px}body.low #tono button,body.nar #tono button{padding:5px 12px;font-size:16px}
+#carga{font-size:17px!important;opacity:.9}
+#plates span::before,#lp li span::before,#tps button::before{content:"";display:inline-block;width:20px;height:20px;margin-right:4px;vertical-align:-.25em;background:var(--m,none) center/contain no-repeat}#plates div:not([style*="--eq"]) span::before,#lp li:not([style*="--eq"]) span::before,#tps button:not([style*="--eq"])::before{display:none}
