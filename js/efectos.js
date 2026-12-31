@@ -117,7 +117,7 @@ Game.zapFx = (b, L) => {
   const o = Sal.de(b, 's').p; Snd.zap(dCam(b)); for (const q of [b, ...L]) if (q.flags & F.wet || q.wet > 0) for (let i = 0; i < 5; i++) { const a = rnd(TAU), r = rnd(4, 12); FX.arco([q.x, WATER + .1, q.z], [q.x + Math.cos(a) * r, WATER + .1, q.z + Math.sin(a) * r], 0x9fe0ff, .5, .04); }
   if (!L.length) for (let i = 0; i < 5; i++) { const x = b.x + rnd(-8, 8), z = b.z + rnd(-8, 8); FX.arco(o, [x, groundAt(x, z, b.y + 1), z], 0x8fd8ff, .35, .045); }
   let p = o; for (const q of L) { const e = [q.x, q.y + 1.1, q.z]; FX.arco(p, e, 0x8fd8ff, .55, .085); FX.arco(p, e, 0x6fb8ff, .4, .045, 1.6); FX.sparks(...e, 22, 0xbfe8ff, 10); FX.fb(1, ...e, 0, 1, 0, .5, .6, 1.4, 0x3a3634, 1, { tin: 1 }); FX.smoke(...e, 3, NEGRO, 1); FX.light(...e, 0x9fd8ff, 260, .35); q.zapT = G.simT + 1.3; p = e; }
-  FX.fb(5, ...o, b.vx, 0, b.vz, .12, 1.1, 1.6, 0xffffff, 1, { tin: 1 }); FX.light(...o, 0x9fd8ff, 190, .4); b.zapT = G.simT + .6; if (b === G.me || L.includes(G.me)) FX.shake = Math.max(FX.shake, .4);
+  FX.fb(5, ...o, b.vx, 0, b.vz, .12, 1.1, 1.6, 0xffffff, 1, { tin: 1 }); FX.light(...o, 0x9fd8ff, 80, .4); b.zapT = G.simT + .6; if (b === G.me || L.includes(G.me)) FX.shake = Math.max(FX.shake, .4);
 };
 /* Electroimán: arcos desde el imán hasta cada rival, y la chatarra del suelo que se va volando hacia él */
 Game.pullFx = b => {
