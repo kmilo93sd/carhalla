@@ -132,11 +132,11 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !TOUCH) 
 const fullscreen = () => { const d = document.documentElement; try { (d.requestFullscreen?.({ navigationUI: 'hide' }) || Promise.resolve()).then(() => screen.orientation?.lock?.('landscape')).catch(() => { }); } catch { } };
 const readInput = b => {
   const I = b.inp; I.thr = Tch.y || Tch.x ? (Tch.y > .55 ? -clamp((Tch.y - .4) * 1.7, 0, 1) : clamp(hyp(Tch.x, Tch.y) * 1.25 - .1, 0, 1)) : (K.up ? 1 : 0) - (K.dn ? 1 : 0); const st = Tch.x ? clamp(-Math.sign(Tch.x) * Math.abs(Tch.x) ** 1.25 * 1.22, -1, 1) : (K.lf ? 1 : 0) - (K.rt ? 1 : 0); I.st = Tch.x ? st : damp(I.st, st, st ? 9 : 16, 1 / 60);
-  for (const k of ['jump', 'turbo', 'gun', 'wp', 'sp', 'kick', 'horn', 'pow', 'rev']) I[k] = K[k] || K1[k] ? 1 : 0; if (Tch.run) I.turbo = 1; Cam.k1 = true; aimPoint(b); if (TOUCH) { I.fat = Opt.ay ? .024 : .036; I.pad = Opt.ay ? .36 : .5; if (Opt.au && Fijo.dispara(b)) I.gun = 1; } else { I.fat = .021; I.pad = .3; }
+  for (const k of ['jump', 'turbo', 'gun', 'wp', 'sp', 'kick', 'horn', 'pow', 'rev']) I[k] = K[k] || K1[k] ? 1 : 0; if (Tch.run) I.turbo = 1; Cam.k1 = true; aimPoint(b); if (TOUCH) { I.fat = Opt.ay ? Fijo.fat : .036; I.pad = Opt.ay ? Fijo.pad : .5; if (Opt.au && Fijo.dispara(b)) I.gun = 1; } else { I.fat = .021; I.pad = .3; }
 };
 /* Celular: el arma se fija sola en el rival que tengas cerca del centro, y lo sigue mientras no se vaya muy a un lado. Tú eliges a cuál mirando: el dedo siempre manda.
    entra y sale: ángulos para fijarlo y para soltarlo. Entre varios gana el más centrado, con ventaja para el que ya estaba mientras no muevas el dedo */
-const Fijo = { q: null, t: 0, ver: 0, ok: false, au: true, entra: .27, sale: .46, R: 78,
+const Fijo = { q: null, t: 0, ver: 0, ok: false, au: true, entra: .27, sale: .46, R: 78, mece: .045, fat: .018, pad: .25,
   busca(b) {
     let q = null, m = 9; const libre = Dedo.v > 130, h = Math.atan2(AR.x, AR.z), p = Math.asin(clamp(AR.y, -1, 1));
     for (const o of foes(b)) { if (!o.see || o.hid) continue; const x = o.x - AO.x, y = o.y + .95 - AO.y, z = o.z - AO.z, r = hyp(x, z), d = hyp(o.x - b.x, o.z - b.z); if (d > Fijo.R || d < 1.5) continue; const ya = o === Fijo.q, ex = Math.abs(wrapA(Math.atan2(x, z) - h)), ey = Math.abs(Math.atan2(y, r) - p), L = ya ? Fijo.sale : Fijo.entra; if (ex > L + 1.2 / r || ey > .42) continue; const s = ex + ey * .35 + d / Fijo.R * .07 + (o.down ? .16 : 0) - (ya && !libre ? .12 : 0); if (s < m) { m = s; q = o; } }
@@ -151,7 +151,7 @@ function aimPoint(b) {
   if (fijo) as = Fijo.busca(b); else Fijo.q = null; let px = AO.x + AR.x * t, py = AO.y + AR.y * t, pz = AO.z + AR.z * t;
   if (as) {
     const w = wrapA(Math.atan2(as.x - AO.x, as.z - AO.z) - I.dh), d = hyp(as.x - b.x, as.z - b.z);
-    if (fijo) { /* no clava: llega un poco tarde y se mece, más mientras más lejos del centro lo tengas */ const T = G.simT, k = .55 + clamp(Math.abs(w) / .3, 0, 1) * .75, n = d * .03 * k, c = Math.cos(I.dh), s = Math.sin(I.dh), e = (Math.sin(T * 2.9) + Math.sin(T * 5.3 + 1.7) * .7) * n; px = as.x - as.vx * .035 * k + c * e; pz = as.z - as.vz * .035 * k - s * e; py = as.y + .95 + Math.sin(T * 3.7 + .6) * n * .35; }
+    if (fijo) { /* no clava: llega un poco tarde y se mece, más mientras más lejos del centro lo tengas */ const T = G.simT, k = .55 + clamp(Math.abs(w) / .3, 0, 1) * .75, n = d * Fijo.mece * k, c = Math.cos(I.dh), s = Math.sin(I.dh), e = (Math.sin(T * 2.9) + Math.sin(T * 5.3 + 1.7) * .7) * n; px = as.x - as.vx * .035 * k + c * e; pz = as.z - as.vz * .035 * k - s * e; py = as.y + .95 + Math.sin(T * 3.7 + .6) * n * .35; }
     else { const k = TOUCH ? .85 : .7; px = lerp(px, as.x + as.vx * .02, k); py = lerp(py, as.y + .95, k); pz = lerp(pz, as.z + as.vz * .02, k); if (!TOUCH && d < 80 && I.gun && Cam.lock) Cam.yaw += clamp(w * .12, -.0045, .0045); /* con mouse, un empujón muy leve mientras disparas */ }
     Cam.ex = w; Cam.ey = Math.atan2(as.y + 1 - AO.y, hyp(as.x - AO.x, as.z - AO.z)) - I.dp;
   } Cam.as = as;
