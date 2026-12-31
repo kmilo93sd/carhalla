@@ -132,11 +132,11 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !TOUCH) 
 const fullscreen = () => { const d = document.documentElement; try { (d.requestFullscreen?.({ navigationUI: 'hide' }) || Promise.resolve()).then(() => screen.orientation?.lock?.('landscape')).catch(() => { }); } catch { } };
 const readInput = b => {
   const I = b.inp; I.thr = Tch.y || Tch.x ? (Tch.y > .55 ? -clamp((Tch.y - .4) * 1.7, 0, 1) : clamp(hyp(Tch.x, Tch.y) * 1.25 - .1, 0, 1)) : (K.up ? 1 : 0) - (K.dn ? 1 : 0); const st = Tch.x ? clamp(-Math.sign(Tch.x) * Math.abs(Tch.x) ** 1.25 * 1.22, -1, 1) : (K.lf ? 1 : 0) - (K.rt ? 1 : 0); I.st = Tch.x ? st : damp(I.st, st, st ? 9 : 16, 1 / 60);
-  for (const k of ['jump', 'turbo', 'gun', 'wp', 'sp', 'kick', 'horn', 'pow', 'rev']) I[k] = K[k] || K1[k] ? 1 : 0; if (Tch.run) I.turbo = 1; Cam.k1 = true; aimPoint(b); if (TOUCH) { I.fat = Opt.ay ? Fijo.fat : .036; I.pad = Opt.ay ? Fijo.pad : .5; if (Opt.au && Fijo.dispara(b)) I.gun = 1; } else { I.fat = .021; I.pad = .3; }
+  for (const k of ['jump', 'turbo', 'gun', 'wp', 'sp', 'kick', 'horn', 'pow', 'rev']) I[k] = K[k] || K1[k] ? 1 : 0; if (Tch.run) I.turbo = 1; Cam.k1 = true; aimPoint(b); if (TOUCH) { I.fat = Opt.ay ? Fijo.fat : .036; I.pad = Opt.ay ? Fijo.pad : .5; /* con ayuda las balas se abren, y menos si tú lo tienes bien centrado: apuntar bien sigue valiendo */ I.disp = Fijo.q ? lerp(...Fijo.abre, smooth(.03, .2, Math.abs(Cam.ex))) : 0; if (Opt.au && Fijo.dispara(b)) I.gun = 1; } else { I.fat = .021; I.pad = .3; }
 };
 /* Celular: el arma se fija sola en el rival que tengas cerca del centro, y lo sigue mientras no se vaya muy a un lado. Tú eliges a cuál mirando: el dedo siempre manda.
    entra y sale: ángulos para fijarlo y para soltarlo. Entre varios gana el más centrado, con ventaja para el que ya estaba mientras no muevas el dedo */
-const Fijo = { q: null, t: 0, ver: 0, ok: false, au: true, entra: .27, sale: .46, R: 78, mece: .045, fat: .018, pad: .25,
+const Fijo = { q: null, t: 0, ver: 0, ok: false, au: true, entra: .27, sale: .46, R: 78, mece: .03, fat: .018, pad: .25, abre: [.03, .085],
   busca(b) {
     let q = null, m = 9; const libre = Dedo.v > 130, h = Math.atan2(AR.x, AR.z), p = Math.asin(clamp(AR.y, -1, 1));
     for (const o of foes(b)) { if (!o.see || o.hid) continue; const x = o.x - AO.x, y = o.y + .95 - AO.y, z = o.z - AO.z, r = hyp(x, z), d = hyp(o.x - b.x, o.z - b.z); if (d > Fijo.R || d < 1.5) continue; const ya = o === Fijo.q, ex = Math.abs(wrapA(Math.atan2(x, z) - h)), ey = Math.abs(Math.atan2(y, r) - p), L = ya ? Fijo.sale : Fijo.entra; if (ex > L + 1.2 / r || ey > .42) continue; const s = ex + ey * .35 + d / Fijo.R * .07 + (o.down ? .16 : 0) - (ya && !libre ? .12 : 0); if (s < m) { m = s; q = o; } }
