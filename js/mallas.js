@@ -36,10 +36,10 @@ Mdl.geo = (p, B) => {
 /* Un material por modelo. ec: brillo propio en rgb; en a, si esa parte se tiñe */
 Mdl.mat = (e, { tint = null, ghost = false, hoja = false } = {}) => {
   const [c, n, o] = e.T, mask = e.J.mask, M = LITE ? new THREE.MeshLambertMaterial({ map: c }) : new THREE.MeshStandardMaterial({ map: c, normalMap: n, roughnessMap: o, metalnessMap: o, aoMap: o, roughness: o ? 1 : .92, metalness: o ? 1 : 0, envMapIntensity: 1.15 }); if (mask) M.alphaTest = .42; if (ghost) Object.assign(M, { transparent: true, opacity: .3, depthWrite: false });
-  const u = M.userData.tint = TINT(); if (tint !== null) u.value.set(tint); hoja ||= /arbol/.test(e.n);
+  const u = M.userData.tint = TINT(); if (tint !== null) u.value.set(tint); hoja ||= /arbol/.test(e.n); const auto = e.n[0] === 'v';
   M.onBeforeCompile = s => { s.uniforms.tint = u; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ec;varying vec4 vEc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEc=ec;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vEc;uniform vec3 tint;').replace('#include <map_fragment>', `#include <map_fragment>\n${hoja ? '{float vd=length(vViewPosition);if(vd<11.&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))>smoothstep(5.5,11.,vd))discard;}' : ''}diffuseColor.rgb*=mix(vec3(1.),tint,step(.5,vEc.a));`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vEc.rgb*mix(vec3(1.),tint,step(.5,vEc.a))*7.;'); };
-  M.customProgramCacheKey = () => 'mdl' + !!hoja; return M;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vEc;uniform vec3 tint;').replace('#include <map_fragment>', `#include <map_fragment>\n${hoja ? '{float vd=length(vViewPosition);if(vd<11.&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))>smoothstep(5.5,11.,vd))discard;}' : ''}diffuseColor.rgb${LITE ? (auto ? '=pow(diffuseColor.rgb,vec3(.7))*1.35;' : '=pow(diffuseColor.rgb,vec3(.86))*1.12;') : auto ? '*=1.18;' : '*=1.;'}diffuseColor.rgb*=mix(vec3(1.),tint,step(.5,vEc.a));`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vEc.rgb*mix(vec3(1.),tint,step(.5,vEc.a))*7.;'); };
+  M.customProgramCacheKey = () => 'mdl' + !!hoja + auto; return M;
 };
 /* Une las piezas de un nivel en una sola malla. f(pieza) puede dar otra matriz, o false para saltarla */
 Mdl.join = (ps, f) => {
