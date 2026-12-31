@@ -9,7 +9,7 @@ FX.init = scene => {
   }); tex.premultiplyAlpha = false; tex.colorSpace = THREE.NoColorSpace;
   const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]); const at = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * k), k); a.setUsage(THREE.DynamicDrawUsage); q.setAttribute(n, a); return a; }; FX.A = { p: at('ip', 3), c: at('ic', 4), k: at('ik', 4), v: at('iv', 3), e: at('ie', 4) }; q.instanceCount = 0;
   const blend = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation };
-  FX.mesh = new THREE.Mesh(q, new THREE.ShaderMaterial({ ...blend, uniforms: { m: { value: tex }, h: { value: tex }, sv: { value: new V3() }, fd: { value: .00165 }, fc: { value: new THREE.Color(0xd99a83) } }, vertexShader: `attribute vec3 ip,iv;attribute vec4 ic,ik,ie;varying vec4 c;varying vec2 u,w,u2;varying float ad,kd,fz,mz;void main(){c=ic;ad=ik.w;kd=ik.y;w=position.xy;vec4 v=modelViewMatrix*vec4(ip,1.);vec2 o;
+  FX.mesh = new THREE.Mesh(q, new THREE.ShaderMaterial({ ...blend, side: THREE.DoubleSide, uniforms: { m: { value: tex }, h: { value: tex }, sv: { value: new V3() }, fd: { value: .00165 }, fc: { value: new THREE.Color(0xd99a83) } }, vertexShader: `attribute vec3 ip,iv;attribute vec4 ic,ik,ie;varying vec4 c;varying vec2 u,w,u2;varying float ad,kd,fz,mz;void main(){c=ic;ad=ik.w;kd=ik.y;w=position.xy;vec4 v=modelViewMatrix*vec4(ip,1.);vec2 o;
       if(kd>9.5){float t=kd-9.;vec2 q=position.xy*.5+.5;if(t>2.5&&t<4.5){vec3 d=(modelViewMatrix*vec4(iv,0.)).xyz,n=cross(d,v.xyz);n/=max(length(n),1e-3);vec2 a=t<3.5?vec2(q.y-.05,position.x*.5):vec2(q.x-.02,position.y*.5);v.xyz+=d*a.x*2.*ik.x+n*a.y*2.*ik.x;}
         else{float s=sin(ik.z),k=cos(ik.z);v.xy+=mat2(k,s,-s,k)*position.xy*ik.x+(t>5.5?vec2(0.,ik.x*.86):vec2(0.));v.z+=ik.x*(t<2.5?.35:.2);}
         fz=-v.z;q=q*.976+.012;float f0=floor(ie.x),f1=floor(ie.y);u=(vec2(mod(f0,8.),8.-floor(f0/8.))+q)/vec2(8.,9.);u2=(vec2(mod(f1,8.),8.-floor(f1/8.))+q)/vec2(8.,9.);mz=ie.z;gl_Position=projectionMatrix*v;return;}
@@ -17,7 +17,7 @@ FX.init = scene => {
       v.xy+=o;v.z+=ik.x*.35*step(ik.y,2.5);fz=-v.z;u=vec2((ik.y+position.x*.5+.5)*.25,position.y*.5+.5);gl_Position=projectionMatrix*v;}`,
     fragmentShader: `uniform sampler2D m,h;uniform vec3 sv,fc;uniform float fd;varying vec4 c;varying vec2 u,w,u2;varying float ad,kd,fz,mz;void main(){
       if(kd>9.5){vec4 t=mix(texture2D(h,u),texture2D(h,u2),mz);float T=kd-9.,a=t.a*c.a*smoothstep(.3,T<2.5?4.5:1.1,fz);if(a<.004)discard;float e=t.r*t.r*step(.03,t.r),l=t.g;vec3 n=normalize(vec3(w,.8)),k=c.rgb*(l*.9+.12)*(.62+.8*clamp(dot(n,sv)*.5+.5,0.,1.));
-        vec3 f=vec3(5.2*e,2.5*e*e*(.6+.4*e),.9*e*e*e);if(ad>2.5)f=vec3(.5*e*e,3.4*e,1.4*e*e);else if(ad>1.5)f=vec3(2.6*e*e,.9*e*e*e,5.*e);else if(ad>.5)f=vec3(.8*e*e*e,2.2*e*e,5.6*e);
+        vec3 f=vec3(4.4*e,1.75*e*e*(.45+.55*e),.42*e*e*e*e);if(ad>2.5)f=vec3(.5*e*e,3.4*e,1.4*e*e);else if(ad>1.5)f=vec3(2.6*e*e,.9*e*e*e,5.*e);else if(ad>.5)f=vec3(.8*e*e*e,2.2*e*e,5.6*e);
         float q=1.-exp(-fd*fd*fz*fz);k=mix(k*(1.-min(e*1.6,.9)),fc,q)+f*(1.-q*.6);gl_FragColor=vec4(clamp(k,0.,24.)*a,a*(1.-min(e*1.2,.8)));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
