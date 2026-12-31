@@ -14,7 +14,8 @@ body.ma #menu{grid-template:"head vit ." auto "head vit go" minmax(0,1fr) "quees
 #menu .cam{position:absolute;top:50%;width:calc(52px*var(--u));height:calc(84px*var(--u));min-width:44px;min-height:60px;padding:0;margin-top:calc(-60px*var(--u));background:none;opacity:.75}
 .cam::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:solid var(--hue);border-width:5px 5px 0 0;transform:rotate(45deg);filter:drop-shadow(0 1px 3px #000)}
 #ant{left:0}#sig{right:0}#ant::before{transform:rotate(-135deg);translate:5px}#sig::before{translate:-5px}.cam:hover{opacity:1!important}
-#espera{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:400 calc(22px*var(--u) + 4px) var(--st);text-align:center;width:80%;pointer-events:none;text-shadow:0 2px 8px #000}#espera[hidden]{display:none}#espera .cara{height:min(calc(250px*var(--u)),34vh);aspect-ratio:208/256;margin:0 auto 6px;-webkit-mask:linear-gradient(#000 62%,transparent 98%);mask:linear-gradient(#000 62%,transparent 98%)}
+#espera{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 max(16px,calc(24px*var(--u)))/1.1 var(--st);pointer-events:none;text-shadow:0 2px 8px #000}#espera[hidden]{display:none}
+#espera .cara{flex:0 1 calc(260px*var(--u));min-height:0;aspect-ratio:208/256;-webkit-mask:linear-gradient(#000 62%,transparent 98%);mask:linear-gradient(#000 62%,transparent 98%)}
 #tono{align-self:end;justify-self:center;display:flex;margin-bottom:calc(20px*var(--u));background:#140d0ad9;padding:4px;z-index:1}
 #tono button{min-height:max(36px,calc(42px*var(--u)));padding:0 max(14px,calc(24px*var(--u)));background:none;color:var(--hue);font:400 max(16px,calc(20px*var(--u)))/1 var(--st);border-radius:0;opacity:.7}
 #tono button[aria-pressed=true]{background:var(--hue);color:var(--hol);opacity:1}#tono button:hover{opacity:1}
@@ -75,12 +76,13 @@ body.ma.h5 #menu{column-gap:12px;padding-top:max(8px,env(safe-area-inset-top,0px
 body.ma.h5 #irold,body.ma.h5 #icb,body.ma.h5 .gr p,body.ma.h5 .pil b,body.ma.h5 #go label,body.ma.h5 .ip{display:none}
 body.ma.h5 #menu h1.logo img{width:auto;height:max(44px,calc(92px*var(--u)))}body.ma.h5.menu #tools{top:max(8px,env(safe-area-inset-top,0px));right:max(14px,var(--sr))}
 body.ma.h5 #menu .pil{height:clamp(48px,14.5vh,84px)}body.ma.h5 #marco{inset:34px 0 46px}body.ma.h5 #tono{margin-bottom:8px}body.ma.h5 #tono button{min-height:34px}
-body.ma.h5 #iname{margin:4px 0!important}body.ma.h5 #ficha{padding:6px 0 10px}body.ma.h5 #ist{grid-template-columns:1fr 1fr;gap:3px 10px}body.ma.h5 #ist div{grid-template-columns:1fr;gap:1px}body.ma.h5 #ist dt{font-size:12.5px}body.ma.h5 #ist dd{height:6px}
+body.ma.h5 #iname{margin:4px 0!important}body.ma.h5 #ficha{padding:6px 0 10px}body.ma.h5 #ist{grid-template-columns:repeat(3,1fr);gap:3px 9px}body.ma.h5 #ist div{grid-template-columns:1fr;gap:1px}body.ma.h5 #ist dt{font-size:12.5px}body.ma.h5 #ist dd{height:6px}
 body.ma.h5 #isp{gap:8px;margin-top:7px}body.ma.h5 #ispd{font-size:13.5px;line-height:1.15}body.ma.h5 #go{gap:6px;padding-bottom:10px}
+body.ma.h4 #menu h1.logo img{height:36px}body.ma.h4 #irl,body.ma.h5 #irl{min-height:0}body.ma.h4 #ispd{min-height:0}body.ma.h4 #iveh{font-size:14px}
 
 /* pantalla alta: teléfono parado, tablet o ventana angosta */
 body.mb #menu{overflow:auto;gap:0 24px;grid-template:"head head" auto "vit vit" minmax(220px,1fr) "quees go" auto "ficha go" auto "pick pick" auto/minmax(0,1.2fr) minmax(0,1fr);padding-left:max(24px,var(--sl));padding-right:max(24px,var(--sr));background:linear-gradient(0deg,#140d0a 0,#140d0aeb 40%,#140d0a99 55%,transparent 68%),linear-gradient(#140d0ab3,transparent 16%)}
-body.mb:not(.nar6) #menu{--u:.8!important}body.mb #carga{position:static;transform:none;background:none;padding:0!important;font-size:13px;margin-top:4px!important;text-shadow:0 1px 3px #000}body.mb #go{z-index:2}
+body.mb:not(.nar6) #menu{--u:.75!important}body.mb #carga{position:static;transform:none;background:none;padding:0!important;font-size:13px;margin-top:4px!important;text-shadow:0 1px 3px #000}body.mb #go{z-index:2}
 body.mb #menu h1.logo img{width:min(42vw,280px)}body.mb #pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12px*var(--u)) 14px}body.mb.menu #tools{right:max(14px,var(--sr))}
 body.mb #marco{inset:10px 34px 64px}body.mb.nar6 #menu{grid-template:"head" auto "vit" minmax(150px,1fr) "quees" auto "ficha" auto "pick" auto "go" auto/minmax(0,1fr);padding:max(10px,env(safe-area-inset-top,0px)) max(14px,var(--sr)) max(12px,var(--sb)) max(14px,var(--sl))}
 body.mb.nar6 #menu h1.logo img{width:clamp(120px,38vw,190px)}body.mb.nar6 #marco{inset:44px 34px 2px}body.mb.nar6.h7 #marco{inset:12px 84px 0 30px}
@@ -90,9 +92,9 @@ body.mb.nar6 #iname{font-size:34px;margin:4px 0 2px!important}body.mb.nar6 #iveh
 body.mb.nar6 #ficha{padding:9px 0 11px}body.mb.nar6 #ist{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}body.mb.nar6 #ist div{grid-template-columns:1fr;gap:2px}body.mb.nar6 #ist dt{font-size:13px}body.mb.nar6 #ist dd{height:7px;-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 1.5px),transparent calc(10% - 1.5px) 10%);mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 1.5px),transparent calc(10% - 1.5px) 10%)}
 body.mb.nar6 #isp{gap:10px;margin-top:9px;min-height:54px}body.mb.nar6 #ispd{font-size:14.5px;line-height:1.18}
 body.mb.nar6 #menu .pil{height:auto;aspect-ratio:1/1.06}body.mb.nar6 #pick{gap:8px 10px}body.mb.nar6 .gr p{font-size:13.5px;margin-bottom:3px!important}
-body.mb.nar6 #go{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;padding:10px 0 0;position:sticky;bottom:calc(-1*max(12px,var(--sb)));background:linear-gradient(transparent,#140d0a 14%)}body.mb.nar6 #go>.lsala,body.mb.nar6 #go>#quien,body.mb.nar6 #go>#net{grid-column:1/-1}body.mb.nar6 #nick{height:50px}
+body.mb.nar6 #go{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;padding:10px 0 0;position:sticky;bottom:calc(-1*max(12px,var(--sb)));background:linear-gradient(transparent,#140d0a 14%)}body.mb.nar6 #go>.lsala,body.mb.nar6 #go>#quien,body.mb.nar6 #go>#net{grid-column:1/-1}body.mb.nar6 #nick{height:50px}body.mb.nar6 #enter{padding:0 6px}
 body.mb.nar6 #quien{display:flex;flex-wrap:wrap}body.mb.nar6 #quien[hidden]{display:none}body.mb.nar6 #quien li{gap:6px;font-size:14px}body.mb.nar6 #quien .cara{width:28px;height:32px}
 /* teléfono parado con poco alto: lo esencial sin tener que bajar */
-body.mb.nar6.h7 #irold,body.mb.nar6.h7 #net{display:none}body.mb.nar6.h7 #menu .pil{aspect-ratio:1/.86}body.mb.nar6.h7 .gr p{font-size:13px;margin-bottom:2px!important}body.mb.nar6.h7 #menu{grid-template-rows:auto minmax(140px,1fr) auto auto auto auto}
+body.mb.nar6.h7 #irold,body.mb.nar6.h7 #net{display:none}body.mb.nar6.h7 #menu .pil{aspect-ratio:1/.86}body.mb.nar6.h7 .gr p{font-size:13px;margin-bottom:2px!important}body.mb.nar6.h7 #menu{grid-template-rows:auto minmax(128px,1fr) auto auto auto auto}
 body.mb.nar6.h7 #quees{display:grid;grid-template-columns:auto 1fr;align-items:center}body.mb.nar6.h7 #irl{min-height:0}body.mb.nar6.h7 #iname{grid-area:2/1/3/3;font-size:32px}body.mb.nar6.h7 #iveh{grid-area:1/2;text-align:right}body.mb.nar6.h7 #ficha{padding:6px 0 7px}body.mb.nar6.h7 #isp{margin-top:7px;min-height:50px}body.mb.nar6.h7 #pick{gap:5px 10px}body.mb.nar6.h7 #go{padding-top:8px;gap:6px}
 @media(prefers-reduced-motion:reduce){#menu .pil,.pil .cara{transition:none}}
