@@ -36,6 +36,7 @@ Net.push = (type, ...data) => { Net.ev.push({ at: performance.now(), d: [++Net.s
 /* ---- mensajes chicos ----
    Cada mensaje va en binario. Lo que casi no cambia (nombre, ronda, cajas, cosas rotas) viaja aparte: al cambiar, y cada 0,7 s por si se pierde.
    El que recibe guarda lo último y arma el estado completo. Así una partida gasta varias veces menos datos. */
+Net.baja = Net.sub = 0;
 const NV = 9, Cod = { sl: '', sT: 0, sB: 0, nP: 0, mem: new Map(), te: new TextEncoder(), td: new TextDecoder() }, I16 = v => Math.max(-32768, Math.min(32767, v | 0));
 Cod.enc = (pr, now) => {
   const sl = JSON.stringify({ n: pr.n, c: pr.c, tn: pr.tn, tp: pr.tp, mv: pr.mv, s: pr.s, m: pr.m }); if (sl !== Cod.sl) { Cod.sl = sl; Cod.sB = 3; } if (Net.P.size > Cod.nP) Cod.sB = 3; Cod.nP = Net.P.size; if (now - Cod.sT > 700) Cod.sB = Math.max(Cod.sB, 2); /* dos seguidos: por el relevo pasa uno de cada dos */ const con = Cod.sB > 0; if (con) { Cod.sT = now; Cod.sB--; }
@@ -58,6 +59,6 @@ Net.send = now => {
   let visto = Infinity; for (const p of Net.P.values()) if (!p.gone && now - p.at < 3000) visto = Math.min(visto, p.miAck || 0);
   Net.ev = Net.ev.filter(e => now - e.at < 1600 && e.d[0] > visto).slice(-44);
   const pr = { k: Net.k, ak: Volver.ack, vu: Volver.on || Volver.ido ? 1 : 0, u: Net.uid, n: G.nick || CHARS[G.ch].name, c: G.ch, tn: G.tn ? 1 : 0, tp: G.tp, mv: LITE ? 1 : 0, in: G.in ? 1 : 0, hid: document.hidden ? 1 : 0, t: Math.round(now), a: [...Net.P.values()].filter(p => p.seq >= 0).slice(0, 9).map(p => [p.u, p.seq]), b: Game.pack(), e: Net.ev.map(e => e.d), s: Scn.pack(), m: G.host ? Game.matchState() : null };
-  let B = Cod.enc(pr, now); while (B.length > 3800 && pr.e.length) { pr.e = pr.e.slice(0, Math.floor(pr.e.length * .7)); B = Cod.enc(pr, now); } Net.bytes = B.length; Net.sub = (Net.sub || 0) + B.length * Math.max(1, Net.P.size);
+  let B = Cod.enc(pr, now); while (B.length > 3800 && pr.e.length) { pr.e = pr.e.slice(0, Math.floor(pr.e.length * .7)); B = Cod.enc(pr, now); } Net.bytes = B.length;
   Net.room.presence(B, now).catch(() => { });
 };
