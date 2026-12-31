@@ -104,9 +104,10 @@ Si recargas o se te corta la conexión, vuelves a tu mismo vehículo con la vida
 </p>
 
 - **Un pulgar maneja:** la palanca aparece donde lo apoyas. Estírala hacia arriba para el turbo.
-- **El otro apunta y dispara:** arrastra para mirar, también sin soltar Fuego.
+- **El otro mira:** arrastra para mover la cámara, también sin soltar Fuego. Tu dedo siempre manda; la cámara no se mueve sola mientras la tocas.
+- **Apuntar y disparar:** deja al rival cerca del centro y el arma se fija en él y dispara sola. Mientras más centrado, más balas le das. Escondido en el pasto no dispara, para no delatarte.
 - **Tomar, Levantar y Patada:** aparecen cuando tienes algo o a alguien al lado.
-- **Opciones:** tamaño de los botones, sensibilidad, zurdo, disparo solo y vibración.
+- **Opciones:** disparo solo o con el botón, puntería con ayuda o a mano, sensibilidad, tamaño de los botones, zurdo y vibración.
 
 ## Armas y poderes
 
@@ -170,7 +171,7 @@ Después abre `http://localhost:8000`. Con `?tactil` se ve como en celular y con
 - `js/fx.js` y `js/efectos.js`: partículas, y lo que sale de cada arma, escape y especial. La tabla `SALE` dice dónde está cada cañón, tubo y escape de los 24 modelos.
 - `js/sound.js`: los sonidos. Las grabaciones van juntas en `sonidos.pak`, que no está en el repo por su licencia; sin ese archivo el juego usa sonidos generados por código.
 - `js/post.vendor.js`: efectos de pantalla, solo se baja en computador. `letras/`: las tipografías. `_headers`: cuánto guarda el navegador cada archivo.
-- `pruebas/`: carga y pelea como en un celular (`celular.js`), salas de varias personas (`sala.js`), mala señal (`red.js`) y las cámaras con que se sacan las fotos (`director.js`).
+- `pruebas/`: carga y pelea como en un celular (`celular.js`), salas de varias personas (`sala.js`), mala señal (`red.js`), un pulgar simulado para medir la mira táctil (`pulgar.js`) y las cámaras con que se sacan las fotos (`director.js`).
 - `relevo/index.js` y `wrangler.jsonc`: el relevo, un Worker de Cloudflare que pasa los mensajes cuando dos redes no se conectan directo. No guarda nada y cabe en el plan gratis.
 - `redireccion/`: lleva los links de la dirección antigua a carhalla.pages.dev, con el mismo código de sala.
 
