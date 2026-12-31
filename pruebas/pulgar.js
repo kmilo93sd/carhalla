@@ -18,14 +18,14 @@ Game.election = Game.hostTick = Volver.paso = () => { }; Net.send = () => { }; i
   Game.applyHit = (b, ...a) => { if (b === m || R.includes(b)) return; ah(b, ...a); }; const sh0 = Game.shotAt; Game.shotAt = () => { };
   Game.trace = (b, p, d, max, fat) => { const r = tr0(b, p, d, max, fat); if (b === m && r.q !== undefined && max === 90) { E.tiros++; if (r.q === R[obj]) { E.da++; E.dano += m.C.T.bala1 * lerp(1, .6, clamp((r.t - 30) / 60, 0, 1)); if (!visto) { visto = true; E.primer.push(T - tO); } } else if (r.q) E.otro++; } return r; };
   // El pulgar
-  const tz = $('tz'), bf = $('bfire'), rf = bf.getBoundingClientRect(), W = innerWidth, H = innerHeight, id = 77, ev = (el, t, x, y) => el.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true })), casa = modo === 'fuego' ? [rf.left + rf.width / 2, rf.top + rf.height / 2] : [W * .74, H * .5], el = modo === 'fuego' ? bf : tz;
-  let fx = casa[0], fy = casa[1], ab = false, lev = 0, vx = 0, vy = 0; const cola = [], NOM = .0058, max = modo === 'mouse' ? 4200 : 1500;
+  const tz = $('tz'), bf = $('bfire'), rf = bf.getBoundingClientRect(), W = innerWidth, H = innerHeight, id = 77, ev = (el, t, x, y) => { const e = new PointerEvent(t, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }); Object.defineProperty(e, 'timeStamp', { value: V + sT }); el.dispatchEvent(e); }, casa = modo === 'fuego' ? [rf.left + rf.width / 2, rf.top + rf.height / 2] : [W * .74, H * .5], el = modo === 'fuego' ? bf : tz;
+  let fx = casa[0], fy = casa[1], ab = false, lev = 0, vx = 0, vy = 0; let sT = 0; const cola = [], NOM = .0058, max = modo === 'mouse' ? 4200 : 1500;
   const err = () => { const o = R[obj], a = Math.atan2(o.x - cam.position.x, o.z - cam.position.z), d = hyp(o.x - cam.position.x, o.z - cam.position.z), F = Math.atan(Math.tan(cam.fov * PI / 360) * .1); return [wrapA(a - Cam.yaw), Math.atan2(o.y + 1 - cam.position.y, d) - (Cam.pitch + F)]; };
   const dt = 1 / 60, sub = Math.max(1, Math.round(hz / 60)); last = V; acc = 0; if (modo === 'mouse') { Cam.lock = true; press('m0', 'gun'); }
   for (let k = 0; k < seg * 60; k++) {
     T += dt; if (T - tO > cambia) nuevo();
     for (let s = 0; s < sub; s++) {
-      const h = dt / sub, e = err(); cola.push([T + s * h, e]); while (cola.length > 1 && cola[1][0] <= T + s * h - demora) cola.shift(); const q = cola[0][1], kk = NOM * (OSE[Opt.se] || 1), quieto = Math.abs(q[0]) < (modo === 'solo' ? pulgar.zona ?? .1 : .03) ? .25 : 1;
+      const h = dt / sub, e = err(); sT = s * h * 1000; cola.push([T + s * h, e]); while (cola.length > 1 && cola[1][0] <= T + s * h - demora) cola.shift(); const q = cola[0][1], kk = NOM * (OSE[Opt.se] || 1), quieto = Math.abs(q[0]) < (modo === 'solo' ? pulgar.zona ?? .1 : .03) ? .25 : 1;
       let wx = clamp(-q[0] / kk * 5.2 * quieto, -max, max), wy = clamp(-q[1] / kk * 3 * quieto, -max * .5, max * .5); const f = 1 - Math.exp(-h / .05); vx += (wx - vx) * f; vy += (wy - vy) * f; const dx = vx * h + ruido() * .5, dy = vy * h + ruido() * .5 + Math.abs(dx) * .12; // el pulgar gira en arco: al barrer de lado también sube o baja un poco
       if (modo === 'mouse') { const M = new MouseEvent('mousemove', { movementX: dx * kk / .0021, movementY: (dy - Math.abs(dx) * .12) * kk / .0021, bubbles: true }); dispatchEvent(M); continue; }
       if (lev > 0) { lev -= h; if (lev <= 0) { fx = casa[0]; fy = casa[1]; ab = false; } continue; }

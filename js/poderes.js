@@ -10,7 +10,7 @@ Poder.r = b => {
 };
 /* Gancho: se clava donde apuntas y te arrastra hasta allá, techos incluidos */
 Poder.g = b => {
-  const [h, a] = mira(b), p = muzzle(b), c = Math.cos(a), d = [Math.sin(h) * c, Math.sin(a), Math.cos(h) * c], t = castWorld(...p, ...d, GAN_R); if (t > GAN_R - 1.5) return avisa(b, `No alcanza: apunta a algo a menos de ${GAN_R} metros`); if (t < 9) return avisa(b, 'Muy cerca para el gancho');
+  const [h, a] = b === G.me && Fijo.q ? [b.inp.dh, b.inp.dp] : mira(b), p = muzzle(b), c = Math.cos(a), d = [Math.sin(h) * c, Math.sin(a), Math.cos(h) * c], t = castWorld(...p, ...d, GAN_R); if (t > GAN_R - 1.5) return avisa(b, `No alcanza: apunta a algo a menos de ${GAN_R} metros`); if (t < 9) return avisa(b, 'Muy cerca para el gancho');
   const x = r2(p[0] + d[0] * (t - 1)), y = r2(p[1] + d[1] * (t - 1) + .9), z = r2(p[2] + d[2] * (t - 1)); b.gan = { x, y, z, t: 1.9, q: 0, m: 1e9 }; b.chute = false; b.oil = 0; b.pull = null; b.run = RUN_T; Net.push('pw', b.id, 'g', x, y, z); Poder.fx.g(b, x, y, z);
 };
 /* El tirón manda sobre el motor. Si choca con el borde de un techo, sube */
