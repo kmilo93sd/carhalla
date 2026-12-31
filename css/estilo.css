@@ -174,3 +174,8 @@ body.tch:not(.vert) #hydt{top:98px}body.low.nar.fin #big{left:21%;top:40%;bottom
 body:not(.tch).tumbado #cv{filter:saturate(.35) brightness(.86)}body.tumbado #touch,body.fuera #touch{visibility:hidden}
 #downed b{font-size:44px;color:#ff6a4a}#downed{background:#1c0806ee;border-top:4px solid #ff5a3c}#spec b{display:block;font:400 34px/1.05 var(--st);color:#ff6a4a}#spec span{display:block}
 body.tch #downed{left:50%}body.tch #downed b{font-size:28px}body.tch #spec{left:50%}body.tch #spec b{font-size:24px}
+#spec{min-width:min(430px,92vw)}
+/* escondido en el pasto */
+body.oculto #velo{opacity:1;background:radial-gradient(ellipse at 50% 50%,transparent 48%,#1d2a08d9 100%)}body.oculto #hydt{background:#33470ff2;color:#eaf5c4}
+/* aviso de la caja que tienes cerca */
+#tomar{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;background:#0b2f35e6;border-bottom:3px solid var(--w);font-size:18px;white-space:nowrap;opacity:.75;pointer-events:none}#tomar[hidden]{display:none}#tomar kbd{display:grid;place-items:center;width:28px;height:28px;background:#f7ead24d;color:#f7ead2;font:700 18px var(--ui,inherit)}#tomar.ok{opacity:1}#tomar.ok kbd{background:#f7ead2;color:#14282b}#tomar span:empty{display:none}#tomar span{font-size:15px;opacity:.85}body.tch #tomar kbd{display:none}body.tch #tomar{padding-left:12px;font-size:15px}

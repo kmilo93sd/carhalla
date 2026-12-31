@@ -53,7 +53,7 @@ Scn.step = dt => {
 /* ---- dibujo ---- */
 /* Una textura chica dice qué matas están quemadas y cuáles arden */
 Scn.tex = () => { const D = Scn.td; if (!D) return; for (let i = 0; i < Scn.nb; i++) { const t = Scn.bT[i]; D[i * 4] = Scn.burnt[i] ? (t < 0 ? 255 : clamp(t / 2.4, 0, 1) * 255) : 0; D[i * 4 + 1] = t >= 0 ? 255 : 0; } Scn.tt.needsUpdate = true; };
-Scn.uni = () => { Scn.td = new Uint8Array(16 * 16 * 4); Scn.tt = new THREE.DataTexture(Scn.td, 16, 16, THREE.RGBAFormat); Scn.tt.needsUpdate = true; return { uB: { value: Scn.tt }, gb: { value: Scn.gb } }; };
+Scn.uni = () => { Scn.td = new Uint8Array(32 * 16 * 4); Scn.tt = new THREE.DataTexture(Scn.td, 32, 16, THREE.RGBAFormat); Scn.tt.needsUpdate = true; return { uB: { value: Scn.tt }, gb: { value: Scn.gb } }; };
 Scn.build = scene => {
   const G3 = {}; let b = new Build(); b.mt(.85, 0, 0, 2).box(1.84, 1.84, 1.84, 0x9a6d42, 0, 1, 0); b.mt(.8); for (const s of [-1, 1]) for (const t of [-1, 1]) { b.box(2, .22, .22, 0x6d4a2c, 0, 1 + s * .89, t * .89); b.box(.22, 2, .22, 0x6d4a2c, s * .89, 1, t * .89); b.box(.22, .22, 2, 0x6d4a2c, s * .89, 1 + t * .89, 0); } for (const s of [-1, 1]) { b.box(.16, 2.3, .06, 0x7d5836, 0, 1, s * .95, 0, 0, .78); b.box(.06, 2.3, .16, 0x7d5836, s * .95, 1, 0, .78); } G3.caja = b.geo();
   b = new Build(); b.mt(.42, .35).cyl(.5, 1.5, 0xc4321f, 0, .75, 0, 0, 0, 0, 18); for (const y of [.06, .52, .98, 1.46]) b.mt(.4, .5).tor(.505, .035, 0x8d2416, 0, y, 0, PI / 2, 0, 0, 20); b.mt(.5).cyl(.507, .3, 0xffc62b, 0, .75, 0, 0, 0, 0, 18); b.mt(.4, .6).cyl(.09, .08, 0xb4bcbd, .25, 1.53, 0, 0, 0, 0, 8); G3.barril = b.geo();

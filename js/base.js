@@ -76,6 +76,8 @@ const DASH_CD = 11, POWS = {
 /* Clon: qué parte del daño del jugador hace y cuánto vive */
 const CLONE_DMG = .25, CLONE_T = 12;
 const HIDRO_T = 15, RUN_T = 6;
+/* Cajas: cuántas hay a la vez, cuánto demoran en volver y desde qué distancia se toman */
+const LOOT_N = 130, LOOT_T = 25, TOMA = 4.6, LOOT_K = { v: 22, c: 20, t: 8, m: 13, s: 10, i: 9, e: 12, l: 10, j: 10, u: 8, a: 6, h: 6 };
 const ITEMS = {
   ...WEAPS, j: POWS.j, h: POWS.h, u: POWS.u, a: POWS.a, l: POWS.l,
   v: { name: 'Vida', col: 0x58d68d, css: '#58d68d' },

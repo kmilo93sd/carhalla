@@ -1,5 +1,5 @@
 /* Reglas y simulación. Paso fijo de 1/60 s para lo propio; lo ajeno se interpola. */
-const G = { bikes: new Map(), me: null, in: false, nick: '', ch: 0, tp: 0, mode: 3, host: false, T: 0, hostU: '', phase: 'none', r: 0, seed: 1, endAt: 0, fightAt: 0, ro: [], te: [], bo: [], w: {}, x: 0, fill: 16, dif: 1, zc: [[0, 0]], zone: null, proj: new Map(), mines: new Map(), oils: new Map(), smokes: new Map(), trails: new Map(), walls: new Map(), posts: new Map(), kills: 0, downs: 0, revs: 0, place: 0, dealt: 0, pid: 0, noHost: 0, simT: 0 };
+const G = { bikes: new Map(), me: null, in: false, nick: '', ch: 0, tp: 0, mode: 3, host: false, T: 0, hostU: '', phase: 'none', r: 0, seed: 1, endAt: 0, fightAt: 0, ro: [], te: [], bo: [], w: {}, x: 0, fill: 16, dif: 1, zc: [[0, 0]], zone: null, proj: new Map(), mines: new Map(), drops: new Map(), oils: new Map(), smokes: new Map(), trails: new Map(), walls: new Map(), posts: new Map(), kills: 0, downs: 0, revs: 0, place: 0, dealt: 0, pid: 0, noHost: 0, simT: 0 };
 const GRAV = 27, F = { gun: 1, turbo: 2, sp: 4, air: 8, stun: 16, inv: 32, chute: 64, drift: 128, down: 256, rev: 512, hyd: 1024, dash: 2048, wet: 4096, run: 8192, soak: 16384, clk: 32768 };
 const newInp = () => ({ thr: 0, st: 0, jump: 0, turbo: 0, gun: 0, wp: 0, sp: 0, kick: 0, horn: 0, pow: 0, rev: 0, ay: 0, ap: 0, fat: .012 });
 const isBot = id => /^b[0-9a-f]$/.test(id), WK = ['', 'm', 's', 'i', 'e'], isClone = id => id[0] === 'z' && (id.length === 7 || id.length === 3), root = id => isClone(id) ? id.slice(1) : id, newId = () => Net.uid.slice(0, 5) + (G.pid++).toString(36);
@@ -44,13 +44,14 @@ Game.election = now => {
   if (now - G.noHost > 900 && cand[0] === Net.uid && (!document.hidden || cand.length === 1)) { G.host = true; G.T = Math.max(G.T, hp ? fin(hp.m?.T) : 0) + 1; G.hostU = Net.uid; for (const b of G.bo) { const q = bike(b[0]); if (q) { q.local = true; q.owner = Net.uid; q.buf.length = 0; } } if (G.phase === 'none') Game.setPhase('wait'); }
 };
 Game.stepDown = () => { G.host = false; Game.noClones(q => isBot(root(q.id))); for (const q of G.bikes.values()) if (q.bot) { q.local = false; q.buf.length = 0; } };
-Game.matchState = () => ({ T: G.T, p: G.phase, r: G.r, s: G.seed, e: Math.round(G.endAt), a: Math.round(G.fightAt), ro: G.ro, te: G.te, bo: G.bo, w: G.w, x: G.x, f: G.fill, md: G.mode, df: G.dif });
+Game.matchState = () => ({ T: G.T, p: G.phase, r: G.r, s: G.seed, e: Math.round(G.endAt), a: Math.round(G.fightAt), ro: G.ro, te: G.te, bo: G.bo, w: G.w, x: G.x, f: G.fill, md: G.mode, df: G.dif, lt: Game.lootStr() });
 Game.follow = (m, p) => {
   const r = Math.floor(fin(m.r)), ph = ['wait', 'count', 'fight', 'end'].includes(m.p) ? m.p : 'wait', ids = a => isArr(a) ? a.slice(0, 16).map(s => str(s, 6)) : [];
   G.T = Math.max(G.T, fin(m.T)); G.fill = clamp(Math.floor(fin(m.f, 12)), 0, 16); G.dif = clamp(Math.floor(fin(m.df, 1)), 0, 2); G.endAt = fin(m.e) + p.off; G.fightAt = fin(m.a) + p.off; G.x = Math.floor(fin(m.x));
   G.w = {}; if (m.w && typeof m.w === 'object') for (const k of Object.keys(m.w).slice(0, 20)) G.w[str(k, 6)] = Math.floor(fin(m.w[k])); const md = MODES[m.md] ? m.md : 1;
-  if (r !== G.r || fin(m.s, 1) !== G.seed || G.phase === 'none') { G.mode = md; G.ro = ids(m.ro); G.te = (isArr(m.te) ? m.te : []).slice(0, 16).map(v => clamp(Math.floor(fin(v)), 0, 16)); G.bo = (isArr(m.bo) ? m.bo : []).slice(0, 16).filter(b => isArr(b) && isBot(b[0])).map(b => [b[0], clamp(Math.floor(fin(b[1])), 0, CHARS.length - 1), str(b[2], 14)]); G.seed = fin(m.s, 1); G.r = r; G.phase = ph; if (ph !== 'wait') Game.setup(ph !== 'count'); UI.phase(); }
+  if (r !== G.r || fin(m.s, 1) !== G.seed || G.phase === 'none') { G.mode = md; G.ro = ids(m.ro); G.te = (isArr(m.te) ? m.te : []).slice(0, 16).map(v => clamp(Math.floor(fin(v)), 0, 16)); G.bo = (isArr(m.bo) ? m.bo : []).slice(0, 16).filter(b => isArr(b) && isBot(b[0])).map(b => [b[0], clamp(Math.floor(fin(b[1])), 0, CHARS.length - 1), str(b[2], 14)]); G.seed = fin(m.s, 1); G.r = r; G.phase = ph; if (ph !== 'wait') Game.setup(ph !== 'count'); else Game.loot(G.seed); UI.phase(); }
   else { if (ph === 'wait' || ph === 'end') G.nextMode = md; if (ph === 'wait') G.mode = md; if (ph !== G.phase) { G.phase = ph; UI.phase(); } }
+  Game.lootSync(str(m.lt, LOOT_N));
 };
 Game.setPhase = p => { G.phase = p; UI.phase(); };
 /* Reparto de equipos: primero los que eligieron color, después el resto se junta con quien ya esté. */
@@ -71,7 +72,7 @@ Game.newRound = now => {
 };
 Game.noClones = f => { for (const [id, q] of G.bikes) if (q.cl && (!f || f(q))) { q.dispose(); G.bikes.delete(id); } };
 Game.wallOff = w => { gridDel(w.o); w.mesh && scene.remove(w.mesh); G.walls.delete(w.id); };
-Game.clearStuff = () => { for (const w of [...G.walls.values()]) Game.wallOff(w); for (const p of G.posts.values()) p.mesh && scene.remove(p.mesh); G.posts.clear(); for (const m of [G.proj, G.mines, G.oils]) { for (const p of m.values()) FX.put(p.mesh); m.clear(); } G.smokes.clear(); G.trails.clear(); };
+Game.clearStuff = () => { for (const w of [...G.walls.values()]) Game.wallOff(w); for (const p of G.posts.values()) p.mesh && scene.remove(p.mesh); G.posts.clear(); for (const m of [G.proj, G.mines, G.oils]) { for (const p of m.values()) FX.put(p.mesh); m.clear(); } G.smokes.clear(); G.trails.clear(); G.drops.clear(); };
 /* Deja todo listo para la ronda en cada cliente. late: llegué con la pelea andando. */
 /* Nadie repite piloto en su equipo: si dos eligieron el mismo, el segundo recibe otro del mismo rol */
 Game.noRepeat = () => {
@@ -80,7 +81,7 @@ Game.noRepeat = () => {
 };
 Game.setup = late => {
   Game.noClones(); Scn.reset(); Game.noRepeat();
-  G.zc = zoneCenters(G.seed); G.zone = zoneAt(G.zc, 0); Game.clearStuff(); for (const k of PICKS) k.at = 0;
+  G.zc = zoneCenters(G.seed); G.zone = zoneAt(G.zc, 0); Game.clearStuff(); Game.loot(G.seed);
   for (const [id, b] of G.bikes) if (b.bot) { b.dispose(); G.bikes.delete(id); }
   for (const [id, ch, n] of G.bo) { const b = new Bike(id, ch, n, G.host ? Net.uid : G.hostU); b.local = G.host; G.bikes.set(id, b); }
   const R = rng(G.seed + 5), rot = R() * TAU, tl = [...new Set(G.te)]; for (let i = tl.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1));[tl[i], tl[j]] = [tl[j], tl[i]]; }
@@ -171,7 +172,9 @@ Game.event = (p, t, d) => {
   else if (t === 'q') { const q = mine(a); if (q) { q.kickT = .35; Snd.kick(dCam(q)); } }
   else if (t === 'b') { const q = mine(a); if (q) Snd.horn(dCam(q), q.ch); }
   else if (t === 'P') { const q = mine(a); if (q && G.me && mate(q, G.me)) UI.ping(q, fin(b), fin(c), fin(e)); }
-  else if (t === 't') { const k = PICKS[Math.floor(fin(a, -1))]; if (k) k.at = G.simT + 22; }
+  else if (t === 't') { const i = Math.floor(fin(a, -1)), k = PICKS[i]; if (k && fin(b) > k.g && fin(b) < k.g + 30) Game.movePick(i, fin(b), LOOT_T); }
+  else if (t === 'dr') Game.drop(str(a, 9), str(b, 1), fin(c), fin(e), fin(f), fin(g));
+  else if (t === 'tk') G.drops.delete(str(a, 9));
   else if (t === 'g') { if (G.host) Game.newRound(performance.now()); }
   else if (t === 'fl') { if (G.host) G.fill = clamp(Math.floor(fin(a)), 0, 16); }
   else if (t === 'df') { if (G.host) G.dif = clamp(Math.floor(fin(a, 1)), 0, 2); }
@@ -419,11 +422,39 @@ Game.stepProj = dt => {
   for (const b of G.bikes.values()) if (b.C.id === 'zorzal' && b.spT > 0 && b.hp > 0 && !b.hide) { b.trT -= dt; if (b.trT <= 0) { b.trT = .05; let t = G.trails.get(b.id); if (!t) G.trails.set(b.id, t = []); t.push({ x: b.x - Math.sin(b.h) * 1.2, y: b.y, z: b.z - Math.cos(b.h) * 1.2, l: 5.5, brk: !b.tOn }); b.tOn = true; if (b.local) Scn.burnAt(b.x, b.z, .5, b.id); } } else b.tOn = false;
   for (const [id, t] of G.trails) { for (const n of t) n.l -= dt; while (t.length && t[0].l <= 0) t.shift(); if (!t.length) { G.trails.delete(id); continue; } const a = bike(id); for (const b of G.bikes.values()) if (b.local && root(b.id) !== id && b.hp > 0 && !b.hide && b.trCd <= 0 && !(a && mate(a, b))) for (const n of t) if (Math.abs(n.x - b.x) < 1.15 && Math.abs(n.z - b.z) < 1.15 && b.y - n.y < 1.3 && n.y - b.y < 1) { b.trCd = .5; Game.applyHit(b, 18 * (a?.bot ? Bot.D().dm * 1.2 : 1), id, 't'); FX.sparks(b.x, b.y + .6, b.z, 8, 0xff9a4a); if (a?.local) a.meter = Math.min(100, a.meter + 10); break; } }
 };
+/* ================= cajas ================= */
+/* Cada ronda reparte las cajas de nuevo. Todo sale de la semilla, así que en la sala todos ven lo mismo sin mandarlo.
+   Cada caja tiene su propia lista de lugares: al tomarla vuelve en otro. g cuenta cuántas veces la han tomado */
+Game.loot = seed => {
+  const R = rng(seed * 7 + 11), mez = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }, S = mez(SPOTS.map((_, i) => i)), T = [], libre = new Set(S);
+  for (let D = 58; T.length < LOOT_N && D > 8; D -= 5) for (const i of S) { if (T.length >= LOOT_N) break; const p = SPOTS[i]; if (!libre.has(i) || T.some(q => hyp(SPOTS[q].x - p.x, SPOTS[q].z - p.z) < D)) continue; T.push(i); libre.delete(i); }
+  const K = [], sum = Object.values(LOOT_K).reduce((a, v) => a + v, 0); for (const k in LOOT_K) for (let i = 0, n = Math.round(LOOT_K[k] / sum * LOOT_N); i < n; i++) K.push(k); while (K.length < LOOT_N) K.push('v'); K.length = LOOT_N; mez(K); mez(T);
+  // La hidromoto solo a la orilla del agua
+  T.forEach((s, i) => { if (K[i] === 'h' && !SPOTS[s].w) { const j = T.findIndex((q, n) => SPOTS[q].w && K[n] !== 'h'); if (j >= 0) [K[i], K[j]] = [K[j], K[i]]; else K[i] = 'u'; } });
+  PICKS.length = 0; T.forEach((s, i) => { const p = SPOTS[s]; PICKS.push({ x: p.x, y: p.y, z: p.z, k: K[i], L: [s], g: 0, at: 0 }); }); [...libre].forEach((s, i) => PICKS[i % PICKS.length].L.push(s)); Game.lootSeed = seed;
+};
+Game.movePick = (i, g, wait) => { const k = PICKS[i], R = rng(Game.lootSeed * 13 + i * 101 + g * 7919), p = SPOTS[k.L[g % k.L.length]], c = 'msie'.includes(k.k) ? 'mmssiee' : 'juah'.includes(k.k) ? p.w ? 'hhju' : 'jjuua' : k.k; k.g = g; k.x = p.x; k.y = p.y; k.z = p.z; k.k = c[Math.floor(R() * c.length)]; k.at = G.simT + wait; };
+/* El anfitrión manda cuántas veces se tomó cada una, para el que entra tarde o perdió un aviso */
+Game.lootStr = () => PICKS.map(k => (k.g % 36).toString(36)).join('').replace(/0+$/, '');
+Game.lootSync = s => { if (s === Game.lootS || G.host) return; Game.lootS = s; for (let i = 0; i < s.length && i < PICKS.length; i++) { const d = (parseInt(s[i], 36) - PICKS[i].g % 36 + 36) % 36; if (d > 0 && d < 18) Game.movePick(i, PICKS[i].g + d, 6); } };
+Game.drop = (id, k, n, x, y, z) => { if (!WEAPS[k] && !POWS[k] || k === 'd' || G.drops.size > 34) return; G.drops.set(id, { id, k, n: clamp(Math.floor(n), 1, (WEAPS[k] || POWS[k]).n), x, y, z, at: 0, l: 40 }); };
+/* La caja con arma o poder más a mano */
+Game.cerca = (b, R) => { let t = null, m = R; const ve = (q, i) => { if (q.at > G.simT || !WEAPS[q.k] && !POWS[q.k] || Math.abs(q.y - b.y) > 3) return; const d = hyp(q.x - b.x, q.z - b.z); if (d < m) { m = d; t = q; t.i = i; } }; PICKS.forEach(ve); G.drops.forEach(ve); if (t) t.d = m; return t; };
+/* Una sola arma y un solo poder. Si ya llevas otro, queda en el suelo. Devuelve falso si no hay nada que ganar */
+Game.toma = (b, q) => {
+  const w = WEAPS[q.k], I = w || POWS[q.k], s = w ? 'wpn' : 'pw', c = b[s], n = q.n || I.n; if (c && c.k === q.k && c.n >= n) return false;
+  if (q.id) { G.drops.delete(q.id); Net.push('tk', q.id); } else { Net.push('t', q.i, q.g + 1); }
+  FX.sparks(q.x, q.y + 1, q.z, 12, ITEMS[q.k].col, 6); FX.ring(q.x, q.y + .2, q.z, 3, .4, ITEMS[q.k].col, .8); b[s] = { k: q.k, n }; if (b === G.me) { Snd.pick(); UI.got(q.k); }
+  if (c && c.k !== q.k) { const x = b.x - Math.sin(b.h) * 3, z = b.z - Math.cos(b.h) * 3, id = 'd' + b.id.slice(0, 5) + (G.dn = ((G.dn || 0) + 1) % 1000).toString(36), y = Math.max(groundAt(x, z, b.y + 1), WATER); Game.drop(id, c.k, c.n, x, y, z); Net.push('dr', id, c.k, c.n, x, y, z); }
+  if (!q.id) Game.movePick(q.i, q.g + 1, LOOT_T); return true;
+};
 Game.pickup = b => {
-  for (let i = 0; i < PICKS.length; i++) { const k = PICKS[i]; if (k.at > G.simT || Math.abs(k.x - b.x) > 2.3 || Math.abs(k.z - b.z) > 2.3 || Math.abs(k.y - b.y) > 2.6) continue; const w = WEAPS[k.k], p = POWS[k.k];
-    if (k.k === 'v') { if (b.hp >= b.C.vida) continue; b.hp = Math.min(b.C.vida, b.hp + 50); } else if (k.k === 'c') { if (b.sh >= 60) continue; b.sh = Math.min(60, b.sh + 45); } else if (k.k === 't') { b.turbo = 100; b.dashCd = 0; b.meter = Math.min(100, b.meter + 20); }
-    else if (w) { if (b.wpn && b.wpn.k !== k.k && b.wpn.n >= w.n) continue; b.wpn = { k: k.k, n: Math.min(7, w.n + (b.wpn?.k === k.k ? b.wpn.n : 0)) }; } else if (p) { if (b.pw && b.pw.k !== k.k && b.pw.n >= p.n) continue; b.pw = { k: k.k, n: Math.min(3, p.n + (b.pw?.k === k.k ? b.pw.n : 0)) }; }
-    k.at = G.simT + 22; Net.push('t', i); FX.sparks(k.x, k.y + 1, k.z, 12, ITEMS[k.k].col, 6); FX.ring(k.x, k.y + .2, k.z, 3, .4, ITEMS[k.k].col, .8); if (b === G.me) { Snd.pick(); UI.got(k.k); } }
+  // Vida, escudo y turbo se toman al pasar
+  for (let i = 0; i < PICKS.length; i++) { const k = PICKS[i]; if (!'vct'.includes(k.k) || k.at > G.simT || Math.abs(k.x - b.x) > 2.5 || Math.abs(k.z - b.z) > 2.5 || Math.abs(k.y - b.y) > 2.6) continue;
+    if (k.k === 'v') { if (b.hp >= b.C.vida) continue; b.hp = Math.min(b.C.vida, b.hp + 50); } else if (k.k === 'c') { if (b.sh >= 60) continue; b.sh = Math.min(60, b.sh + 45); } else { b.turbo = 100; b.dashCd = 0; b.meter = Math.min(100, b.meter + 20); }
+    Net.push('t', i, k.g + 1); FX.sparks(k.x, k.y + 1, k.z, 12, ITEMS[k.k].col, 6); FX.ring(k.x, k.y + .2, k.z, 3, .4, ITEMS[k.k].col, .8); if (b === G.me) { Snd.pick(); UI.got(k.k); } Game.movePick(i, k.g + 1, LOOT_T); }
+  // Armas y poderes, con la tecla de acción. Sirve apretarla o llegar con ella apretada; levantar a un compañero va primero
+  if (!b.inp.rev) b.tomo = false; if (!b.bot && (!b.inp.rev || b.tomo || b.rvT)) return; const q = Game.cerca(b, b.bot ? 3.4 : TOMA); if (!q || b.bot && (WEAPS[q.k] ? b.wpn : b.pw)) return; if (Game.toma(b, q) || b === G.me) b.tomo = true;
 };
 
 /* ================= paso general ================= */
@@ -431,5 +462,5 @@ Game.step = dt => { Bot.cola--;
   G.simT += dt; const now = performance.now(); if (hot()) G.zone = zoneAt(G.zc, Math.max(0, now - G.fightAt + (G.zSkip || 0)) / 1000);
   if ((G.bT = (G.bT || 0) - dt) <= 0) { G.bT = .08; for (const b of G.bikes.values()) if (b.hp > 0 && !b.hide) { const i = b.bush; b.bush = b.y - Math.max(terrainH(b.x, b.z), WATER - .7) < 1.6 ? i >= 0 && !Scn.burnt[i] && hyp(b.x - REEDS[i].x, b.z - REEDS[i].z) < REEDS[i].r + .5 - b.C.T.mata ? i : bushAt(b.x, b.z, b.C.T.mata) : -1; if (b.flags & F.gun || b.flags & F.sp && b.C.id !== 'sereno') Game.expose(b); } }
   for (const b of [...G.bikes.values()]) if (b.local && b.hp > 0 && !b.hide) { if (b.bot || b.cl) Bot.think(b, dt); Game.stepBike(b, dt); }
-  Game.stepProj(dt); Game.stepPosts(dt); Scn.step(dt); if (G.me && G.phase === 'wait') { G.me.hp = G.me.C.vida; G.me.down = false; if (G.me.meter < 100) G.me.meter = Math.min(100, G.me.meter + 20 * dt); if (G.me.hide) Game.freeSpawn(G.me); }
+  for (const [id, q] of G.drops) if ((q.l -= dt) <= 0) G.drops.delete(id); Game.stepProj(dt); Game.stepPosts(dt); Scn.step(dt); if (G.me && G.phase === 'wait') { G.me.hp = G.me.C.vida; G.me.down = false; if (G.me.meter < 100) G.me.meter = Math.min(100, G.me.meter + 20 * dt); if (G.me.hide) Game.freeSpawn(G.me); }
 };
