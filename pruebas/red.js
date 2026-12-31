@@ -1,0 +1,4 @@
+/* Mala señal: envuelve lo que llega a una página con demora, variación, pérdida y cortes. Se corre dentro de la página: malaRed({ ms: 120, jit: 60, pierde: .05 }) */
+(() => { const D = window.MALA = { ms: 0, jit: 0, pierde: 0, corte: false }; window.malaRed = o => Object.assign(D, o);
+  const hook = P => { const d = Object.getOwnPropertyDescriptor(P, 'onmessage'), add = P.addEventListener; const env = f => function (e) { if (typeof e.data === 'string' && e.data[0] === 'r') return f.call(this, e); if (D.corte || Math.random() < D.pierde) return; const t = D.ms + Math.random() * D.jit; t > 0 ? setTimeout(() => f.call(this, e), t) : f.call(this, e); };
+    Object.defineProperty(P, 'onmessage', { ...d, set(f) { d.set.call(this, f && env(f)); } }); P.addEventListener = function (t, f, o) { return add.call(this, t, t === 'message' && typeof f === 'function' ? env(f) : f, o); }; }; hook(WebSocket.prototype); hook(RTCDataChannel.prototype); })();
