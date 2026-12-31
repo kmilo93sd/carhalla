@@ -59,4 +59,8 @@ Saira Condensed y Saira Stencil One se cargan desde Google Fonts, con SIL Open F
 
 ## Música del tráiler (video/fierrazo-trailer.mp4)
 
-Hecha con Suno, con una cuenta en plan Pro. Solo está en el video; el juego no la usa. Los sonidos del juego se generan por código.
+Hecha con Suno, con una cuenta en plan Pro. Solo está en el video; el juego no la usa. 
+
+## Sonidos del juego (carpeta s/)
+
+Hechos con ElevenLabs para Carhalla, con una cuenta pagada. Son parte del juego publicado y no se pueden usar por separado, así que no están en este repositorio: sin ellos, el juego suena con sonidos generados por código.
