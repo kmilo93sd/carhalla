@@ -102,9 +102,10 @@ Mdl.frame = dt => {
   for (const d of Mdl.deb) { d.l -= dt; if (d.l <= 0) { Stream.scene.remove(d.m); continue; } if (d.q) { if (d.l < 1) d.m.position.y -= dt * .7; continue; } const p = d.m.position; d.v.y -= 21 * dt; p.addScaledVector(d.v, dt); d.m.rotateX(d.w.x * dt); d.m.rotateZ(d.w.z * dt); const g = Math.max(terrainH(p.x, p.z), WATER - 1.2) + d.r; if (p.y < g) { p.y = g; if (d.v.y < -4) { d.v.y *= -.34; d.v.x *= .6; d.v.z *= .6; d.w.multiplyScalar(.55); } else d.q = 1; } } if (Mdl.deb.length) Mdl.deb = Mdl.deb.filter(d => d.l > 0);
 };
 /* Suelta los pedazos de algo que se rompe. f: hacia dónde salen */
-Mdl.burst = (n, m, f = [0, 0, 0], pw = 6, life = 7, cual = null) => {
-  const e = Mdl.ready(eN(n)); if (!e || !Mdl.on) return false; const mx = LITE ? 12 : 46, P = new V3(), Q = new THREE.Quaternion(), S = new V3(); m.decompose(P, Q, S); if (FX.far(P.x, P.y, P.z, 120)) return true;
-  for (const p of e.L[0]) { if (cual && !cual(p)) continue; if (Mdl.deb.length >= mx) { const o = Mdl.deb.shift(); Stream.scene.remove(o.m); } const o = new THREE.Mesh(p.g, e.mat); o.castShadow = !LITE; o.receiveShadow = !LITE; o.position.fromArray(p.t).applyMatrix4(m); o.quaternion.copy(Q); o.scale.copy(S); Stream.scene.add(o); const dx = o.position.x - P.x, dz = o.position.z - P.z, l = hyp(dx, dz) || 1; Mdl.deb.push({ m: o, l: life + rnd(2), r: Math.min(p.hi[0] - p.lo[0], p.hi[1] - p.lo[1], p.hi[2] - p.lo[2]) * S.x * .45, v: new V3(dx / l * rnd(pw) + f[0] + rnd(-2, 2), rnd(pw * .5, pw * 1.3), dz / l * rnd(pw) + f[2] + rnd(-2, 2)), w: new V3(rnd(-7, 7), 0, rnd(-7, 7)) }); } return true;
+Mdl.burst = (n, m, f, pw, life, cual) => { const e = Mdl.on && Mdl.ready(eN(n)); if (e) Mdl.pieces(e, m, f, pw, life, cual, n === 'chatarra' ? .2 : 1); };
+Mdl.pieces = (e, m, f = [0, 0, 0], pw = 6, life = 7, cual = null, jt = 1) => {
+  const mx = LITE ? 12 : 46, P = new V3(), Q = new THREE.Quaternion(), S = new V3(); m.decompose(P, Q, S); if (FX.far(P.x, P.y, P.z, 120)) return;
+  for (const p of e.L[0]) { if (cual && !cual(p)) continue; if (Mdl.deb.length >= mx) { const o = Mdl.deb.shift(); Stream.scene.remove(o.m); } const o = new THREE.Mesh(p.g, e.mat); o.castShadow = !LITE; o.receiveShadow = !LITE; o.position.fromArray(p.t).multiplyScalar(jt).applyMatrix4(m); o.quaternion.copy(Q); o.scale.copy(S); Stream.scene.add(o); const dx = o.position.x - P.x, dz = o.position.z - P.z, l = hyp(dx, dz) || 1; Mdl.deb.push({ m: o, l: life + rnd(2), r: Math.min(p.hi[0] - p.lo[0], p.hi[1] - p.lo[1], p.hi[2] - p.lo[2]) * S.x * .45, v: new V3(dx / l * rnd(pw) + f[0] + rnd(-2, 2), rnd(pw * .5, pw * 1.3), dz / l * rnd(pw) + f[2] + rnd(-2, 2)), w: new V3(rnd(-7, 7), 0, rnd(-7, 7)) }); }
 };
 
 /* ---- cosas sueltas que cambian de malla al llegar su modelo ---- */
@@ -118,9 +119,14 @@ Mdl.quad = k => { const [a0, b0, a1, b1] = AT.r['y' + k] || AT.r['x' + k], g = n
 /* Pasto alto con hojas de verdad; usa el mismo movimiento de antes */
 Mdl.pasto = () => { const e = Mdl.ready(eN('pasto_alto')); if (!e || World.gRn) return; const s = e.L[0][0].g, p = s.attributes.position, n = p.count, P = new Float32Array(n * 3), T = new Float32Array(n), N = new Float32Array(n * 3), H = e.hi[1]; for (let i = 0; i < n; i++) { P[i * 3] = p.getX(i) * 1.55; P[i * 3 + 1] = p.getY(i) / H * 3.05; P[i * 3 + 2] = p.getZ(i) * 1.55; T[i] = p.getY(i) / H; N[i * 3 + 1] = 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('tp', new THREE.BufferAttribute(T, 1)); g.setAttribute('uv', s.attributes.uv); g.setIndex(s.index); g.shared = true; World.gRn = g; World.mRn = World.vm('vec3(.26,.36,.17)', 'vec3(.92,1.18,.6)', true, e.T[0]); for (const ci of Stream.live.keys()) if (CHUNKS[ci].reed) Stream.dirty.add(ci); };
 /* Proyectiles y especiales: [modelo, giro, escala] */
-const MPR = { m: ['misil', 0, 1.55], s: ['sierra', PI / 2, 1.75], i: ['mina', 0, 2.25], c: ['cohete_castillo', 0, 1.35], k: ['carga_tronadura', 0, 2.2] };
-Mdl.proj = k => { const [n, rz, s] = MPR[k], e = Mdl.ready(eN(n)); if (!e) return null; if (!e.pg) { const g = Mdl.join(e.L[0]).clone(); if (rz) g.rotateZ(rz); g.scale(s, s, s); g.shared = true; e.pg = g; } return [e.pg, e.mat]; };
+const MPR = { m: ['misil', 0, 1.55], s: ['sierra', PI / 2, 1.75], i: ['mina', 0, 2.25], c: ['cohete_castillo', 0, 1.35], k: ['carga_tronadura', 0, 2.2], o: 1 };
+/* Lámina de manchas: sangre, aceite, quemado y huellas */
+Mdl.calcos = async () => { if (!Mdl.on) return; try { const t = Mdl.tex(await imgOf('ui/calcos.webp'), true), u = FX.marks.material.uniforms; u.m.value = t; u.on.value = 1; const g = new THREE.PlaneGeometry(2.7, 2.7).rotateX(-PI / 2); g.attributes.uv.array.set([.252, .252, .498, .252, .252, .498, .498, .498]); g.shared = true; Mdl.oil = [g, new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .12, metalness: .2, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })]; if (LITE) Mdl.oil[1] = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); } catch { } };
+Mdl.proj = k => { if (k === 'o') return Mdl.oil; const [n, rz, s] = MPR[k], e = Mdl.ready(eN(n)); if (!e) return null; if (!e.pg) { const g = Mdl.join(e.L[0]).clone(); if (rz) g.rotateZ(rz); g.scale(s, s, s); g.shared = true; e.pg = g; } return [e.pg, e.mat]; };
 Mdl.solo = (n, tint) => { const e = Mdl.ready(eN(n)); if (!e) return null; e.g1 ||= Mdl.join(e.L[0]); let mt = e.mat; if (tint !== undefined) { e.tm ||= {}; mt = e.tm[tint] ||= Mdl.mat(e, { tint }); } const m = new THREE.Mesh(e.g1, mt); m.castShadow = m.receiveShadow = !LITE; return m; };
+
+/* Al reventar salen sus propias ruedas y armas, y chatarra */
+Mdl.wreck = b => { if (!Mdl.on || !b.mdl || FX.far(b.x, b.y, b.z, 120)) return; const m = b.mdl, e = m.nu && Mdl.ready(vKey(b.ch, tonoDe(b)) + Mdl.x), M = MXF(b.x, b.y + .3, b.z, b.h, m.sc || 1, m.sc || 1, m.sc || 1); if (e) Mdl.pieces(e, M, [b.vx * .3, 0, b.vz * .3], 9, 8, p => p.k && p.k !== 'piloto'); Mdl.burst('chatarra', MXF(b.x, b.y + .6, b.z, b.h, .9, .9, .9), [b.vx * .3, 0, b.vz * .3], 9, 8, p => Math.random() < (LITE ? .3 : .6)); };
 
 /* ---- vehículos ---- */
 /* Largo y ancho máximos por tipo, para que calcen con los círculos con que se choca */
@@ -169,5 +175,5 @@ Mdl.iconEl = (k, col, s = 22) => { const c = document.createElement('canvas'); c
 
 /* ---- carga por partes ---- */
 Mdl.boot = async bar => { if (!Mdl.on) return; const L = [Mdl.want('e/taller_menu' + Mdl.x, 0), Mdl.want(vKey(G.ch, G.tn) + Mdl.x, 0)]; let n = 0; for (const e of L) e.p.then(() => bar(++n / L.length)); await Promise.race([Promise.all(L.map(e => e.p)), new Promise(r => setTimeout(r, 14000))]); Mdl.shop(); };
-Mdl.rest = () => { if (!Mdl.on) return; MESC.forEach((n, i) => Mdl.want(eN(n), 3 + i * .01)); if (!LITE) Mdl.want(vKey(G.ch, G.tn) + '.h', 1); CHARS.forEach((_, i) => { for (const t of [0, 1]) Mdl.want(vKey(i, t) + Mdl.x, 6 + (t !== G.tn) * .5); }); };
+Mdl.rest = () => { if (!Mdl.on) return; Mdl.calcos(); MESC.forEach((n, i) => Mdl.want(eN(n), 3 + i * .01)); if (!LITE) Mdl.want(vKey(G.ch, G.tn) + '.h', 1); CHARS.forEach((_, i) => { for (const t of [0, 1]) Mdl.want(vKey(i, t) + Mdl.x, 6 + (t !== G.tn) * .5); }); };
 Mdl.pct = () => Mdl.tot ? Math.floor(Mdl.got / Mdl.tot * 100) : 100;
