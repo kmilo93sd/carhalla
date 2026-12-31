@@ -167,3 +167,4 @@ h1.logo{line-height:0}h1.logo img{width:min(100%,calc(430px*var(--u,1)));height:
 body.low #lobby.min{width:max-content;right:auto;padding:6px 8px}#lobby:not(.min) .row:last-child{position:sticky;bottom:-18px;background:#0b3d45;padding:6px 0 4px}body.tch.low #lobby:not(.min) .row:last-child{bottom:-10px;padding:5px 0 2px}
 body.ma.h5 #menu header #carga{top:52px}body.mb.nar6.h7 #irl,body.mb.nar6.h7 #go .sala{display:none}body.mb.nar6.h7 #go .lsala,body.mb.nar6.h7 #net{grid-column:auto}body.mb.nar6.h7 #net{font-size:13px;line-height:1.15;align-self:center}body.mb.nar6.h7 #menu{grid-template-rows:auto minmax(130px,1fr) auto auto auto}
 #bigmap{grid-template:100%/100%}body.tch.low #bmc{height:calc(100% - 16px);width:auto;aspect-ratio:1}body.tch.vert #squad{top:84px}
+body.tch:not(.vert) #hydt{top:98px}body.low.nar.fin #big{left:21%;top:40%;bottom:auto;max-width:38vw;font-size:38px}
