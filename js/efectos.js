@@ -40,7 +40,7 @@ const HUMO = 0x8a7d74, NEGRO = 0x2a2422, TIERRA = 0xb8936c;
 FX.smoke = (x, y, z, n = 4, col = HUMO, s = 1.4) => { if (FX.far(x, y, z, 150)) return; for (let i = 0; i < n; i++) FX.fb(2, x + rnd(-.3, .3) * s, y, z + rnd(-.3, .3) * s, rnd(-1, 1), rnd(1, 2.4), rnd(-1, 1), rnd(.8, 1.7), s * .55, s * 1.7, col, .62, { g: -1 }); };
 FX.dust = (x, y, z, col = TIERRA, s = 1) => { if (FX.far(x, y, z, 90)) return; FX.fb(2, x + rnd(-.2, .2), y + .2, z + rnd(-.2, .2), rnd(-1, 1), rnd(.4, 1.3), rnd(-1, 1), rnd(.6, 1.2), .4 * s, 1.7 * s, col, .4, { g: -.3, dr: 1.5 }); };
 /* Bala que se ve pasar: un trazo corto que viaja del cañón al golpe */
-FX.bal = []; FX.bala = (a, b, w, v, fin) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = hyp(...d) || 1; if (FX.bal.length < 90) FX.bal.push({ a, d: d.map(q => q / L), L, s: 0, v, w, fin }); else fin?.(); };
+FX.bal = []; FX.bala = (a, b, w, v, fin, G = 4.5) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = hyp(...d) || 1; if (FX.bal.length < 90) FX.bal.push({ a, d: d.map(q => q / L), L, s: 0, v, w, fin, G }); else fin?.(); };
 /* Golpe de bala según dónde pega: 0 fierro, 1 tierra, 2 muro */
 FX.golpe = (x, y, z, k, s = 1) => {
   if (FX.far(x, y, z, 120)) return; Snd.bala(dCam({ x, y, z }), k === 0); if (k === 0) { FX.fb(5, x, y, z, 0, 0, 0, .05, .34 * s, .5 * s, 0xffffff, 1); FX.sparks(x, y, z, 5 * s, 0xffc070, 8); if (Math.random() < .35) FX.fb(2, x, y, z, 0, 1, 0, .5, .2, .7, NEGRO, .5); }
@@ -48,7 +48,7 @@ FX.golpe = (x, y, z, k, s = 1) => {
 };
 const enSuelo = e => e[1] - groundAt(e[0], e[2], e[1] + .6) < .35 ? 1 : 2;
 /* Fogonazo pegado al cañón: se mueve con el vehículo mientras dura */
-FX.fogon = (b, o, d, s, humo = true, w = 'gun') => { const peg = w !== 'x' && b.mdl?.nu && !FX.far(b.x, b.y, b.z, 70) ? { b, w, i: 0 } : null; FX.fb(4, ...o, b.vx, b.vy || 0, b.vz, .05, s, s * 1.1, 0xffffff, 1, { ax: d, dr: 0, peg }); FX.fb(5, ...o, b.vx, b.vy || 0, b.vz, .04, s * .42, s * .5, 0xffffff, 1, { dr: 0, peg: peg && { ...peg, o: d.map(q => q * .1 * s) } }); if (humo) FX.fb(2, o[0] + d[0] * s * .7, o[1] + d[1] * s * .7, o[2] + d[2] * s * .7, b.vx * .6 + d[0] * 3, .8, b.vz * .6 + d[2] * 3, rnd(.35, .7), .16 * s, 1.1 * s, 0xa39a92, .4); };
+FX.fogon = (b, o, d, s, humo = true, w = 'gun') => { const yo = b === G.me; if (yo) s *= 1.35; const peg = w !== 'x' && b.mdl?.nu && !FX.far(b.x, b.y, b.z, 70) ? { b, w, i: 0 } : null; FX.fb(4, ...o, b.vx, b.vy || 0, b.vz, .05, s, s * 1.1, 0xffffff, 1, { ax: d, dr: 0, peg }); FX.fb(5, ...o, b.vx, b.vy || 0, b.vz, .04, s * (yo ? 1 : .42), s * (yo ? 1.15 : .5), 0xffffff, 1, { dr: 0, peg: peg && { ...peg, o: d.map(q => q * .1 * s) } }); if (humo) FX.fb(2, o[0] + d[0] * s * .7, o[1] + d[1] * s * .7, o[2] + d[2] * s * .7, b.vx * .6 + d[0] * 3, .8, b.vz * .6 + d[2] * 3, rnd(.35, .7), .16 * s, 1.1 * s, 0xa39a92, .4); };
 
 /* Arco eléctrico: se rompe distinto en cada cuadro, con ramas */
 FX.arcos = []; FX.arco = (a, b, col = 0x8fd8ff, L = .35, w = .05, am = 1) => { if (FX.arcos.length < (LITE ? 5 : 12)) FX.arcos.push({ a, b, col, l: L, L, w, am, n: 0, P: null }); };
@@ -58,7 +58,7 @@ FX.bolt = (a, b, col = 0x8fd8ff) => FX.arco(a, b, col, .34, .06);
 /* Raya que se dibuja un solo cuadro */
 const raya = (...a) => { const n = FX.ls.length; FX.line(...a); if (FX.ls.length > n) FX.ls[n].u = 1; };
 FX.stepX = dt => {
-  for (const q of FX.bal) { const s0 = q.s; q.s += q.v * dt; const e = Math.min(q.s, q.L), i = Math.max(s0 - 1.5, Math.min(e - 4.5, s0), 0), A = q.a, D = q.d; if (e > i) raya(A[0] + D[0] * i, A[1] + D[1] * i, A[2] + D[2] * i, A[0] + D[0] * e, A[1] + D[1] * e, A[2] + D[2] * e, 0xffa64a, 1, q.w, 7); if (q.s >= q.L) { q.x = 1; q.fin?.(); } } FX.bal = FX.bal.filter(q => !q.x);
+  for (const q of FX.bal) { const s0 = q.s; q.s += q.v * dt; const e = Math.min(q.s, q.L), i = Math.max(s0 - 1.5, Math.min(e - q.G, s0), 0), A = q.a, D = q.d; if (e > i) raya(A[0] + D[0] * i, A[1] + D[1] * i, A[2] + D[2] * i, A[0] + D[0] * e, A[1] + D[1] * e, A[2] + D[2] * e, 0xffa64a, 1, q.w, 7); if (q.s >= q.L) { q.x = 1; q.fin?.(); } } FX.bal = FX.bal.filter(q => !q.x);
   for (const q of FX.arcos) { q.l -= dt; q.n -= dt; if (q.n <= 0) { q.n = .045; const L = hyp(q.b[0] - q.a[0], q.b[1] - q.a[1], q.b[2] - q.a[2]), k = LITE ? 3 : L > 6 ? 4 : 3; q.P = [quiebre(q.a, q.b, q.am, k)]; for (let i = 0; i < (LITE ? 1 : 2); i++) { const M = q.P[0], c = M[1 + Math.floor(Math.random() * (M.length - 2))], r = Math.min(L * .3, 3.2) + .4; q.P.push(quiebre(c, [c[0] + rnd(-r, r), c[1] + rnd(-r, r * .5), c[2] + rnd(-r, r)], 1.3, 2)); } } const f = (.55 + .45 * Math.random()) * clamp(q.l / q.L * 1.6, 0, 1); q.P.forEach((P, k) => { for (let i = 1; i < P.length; i++) { raya(...P[i - 1], ...P[i], k ? q.col : 0xffffff, 1, q.w * (k ? .6 : 1), 7 * f); if (!k) raya(...P[i - 1], ...P[i], q.col, 1, q.w * 5, .9 * f); } }); } FX.arcos = FX.arcos.filter(q => q.l > 0);
   for (const o of FX.olas) { o.t += dt; const t = o.t / o.L; if (t >= 1) { o.m.visible = false; continue; } const u = o.m.material.uniforms, e = 1 - (1 - t) ** 1.7; u.r.value = 2 + o.R * e; u.h.value = 2.9 * Math.sin(Math.min(1, t * 4) * PI / 2) * (1 - t) ** .75; u.a.value = 1 - t ** 3; u.t.value = World.t.value; if (Math.random() < dt * 60 * FX.amt) { const a = rnd(TAU), r = u.r.value; FX.fb(6, o.m.position.x + Math.cos(a) * r, o.m.position.y + .1, o.m.position.z + Math.sin(a) * r, Math.cos(a) * 6, 2, Math.sin(a) * 6, .4, .7, 1.6, 0xe4f2f0, .9, { g: 6 }); } } FX.olas = FX.olas.filter(o => o.m.visible);
 };
@@ -79,9 +79,9 @@ FX.splash = (x, z, v = 1) => { if (FX.far(x, 0, z, 150)) return; for (let i = 0;
 /* ---- armas ---- */
 Game.gunFx = (b, r, p, d) => {
   const e = [p[0] + d[0] * r.t, p[1] + d[1] * r.t, p[2] + d[2] * r.t], q = r.q; Snd.gun(dCam(b), b.C.tipo); if (FX.far(...p, 210) && FX.far(...e, 90)) { return; }
-  const o = Sal.de(b, 'gun').p, dx = e[0] - o[0], dy = e[1] - o[1], dz = e[2] - o[2], L = hyp(dx, dy, dz) || 1, D = [dx / L, dy / L, dz / L], s = { moto: .42, medio: .52, pesado: .72 }[b.C.tipo] || .5; if (b.mdl) b.mdl.rec = 1;
-  if (!b.hid) { FX.fogon(b, o, D, s, (b.tiro = (b.tiro || 0) + 1) % 3 === 0); if (b === G.me || dCam(b) < 45) { const c = Math.cos(b.ay), n = Math.sin(b.ay); FX.part(o[0] - D[0] * .7, o[1] + .05, o[2] - D[2] * .7, b.vx + c * rnd(2, 4), rnd(2, 4), b.vz - n * rnd(2, 4), .6, .05, .045, 0xd8a848, 1, 20, .3, 3, 0, 1.4); } if (b === G.me) FX.light(o[0] + D[0], o[1] + .6, o[2] + D[2], 0xffb060, 34, .06); }
-  FX.bala(o, e, b.C.tipo === 'pesado' ? .05 : .034, 430, () => { if (q) FX.golpe(...e, 0, b.C.tipo === 'pesado' ? 1.3 : 1); else if (r.t < 88) FX.golpe(...e, enSuelo(e)); });
+  const o = Sal.de(b, 'gun').p, dx = e[0] - o[0], dy = e[1] - o[1], dz = e[2] - o[2], L = hyp(dx, dy, dz) || 1, D = [dx / L, dy / L, dz / L], s = { moto: .42, medio: .52, pesado: .72 }[b.C.tipo] || .5, yo = b === G.me, gr = b.C.tipo === 'pesado' ? 1.4 : 1; if (b.mdl) b.mdl.rec = 1;
+  if (!b.hid) { FX.fogon(b, o, D, s, (b.tiro = (b.tiro || 0) + 1) % 3 === 0); if (b === G.me || dCam(b) < 45) { const c = Math.cos(b.ay), n = Math.sin(b.ay); FX.part(o[0] - D[0] * .7, o[1] + .05, o[2] - D[2] * .7, b.vx + c * rnd(2, 4), rnd(2, 4), b.vz - n * rnd(2, 4), .6, .05, .045, 0xd8a848, 1, 20, .3, 3, 0, 1.4); } if (b === G.me) FX.light(o[0] + D[0], o[1] + .6, o[2] + D[2], 0xffb060, 95 * gr, .06); }
+  FX.bala(o, e, (yo ? .06 : .042) * gr, yo ? 300 : 340, () => { if (q) FX.golpe(...e, 0, b.C.tipo === 'pesado' ? 1.3 : 1); else if (r.t < 88) FX.golpe(...e, enSuelo(e)); }, yo ? 10 : 6);
 };
 Game.blastFx = b => {
   Game.expose(b); const D = aimDir(b), o = Sal.de(b, 'alt').p; Snd.shot(dCam(b)); if (FX.far(...o, 170)) return; if (b.mdl) b.mdl.recA = 1; FX.fogon(b, o, D, 1.5, true, 'alt'); FX.fogon(b, o, [D[0], D[1] + .1, D[2]], 1.1, false, 'alt');
