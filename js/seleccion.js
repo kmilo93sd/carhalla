@@ -68,7 +68,7 @@ Sel.gente = now => {
 
 /* ---- luces del taller: una cálida de frente, y dos por detrás, una del color del piloto. Al cambiar de vehículo se corta la luz un instante ---- */
 Sel.luces = () => {
-  const k = Sel.luz, c = CHARS[G.ch].css === '#39406b' ? '#6a78ff' : CHARS[G.ch].css, L = LITE ? [[3.4, 4.6, 5.4, '#ffdcb4', 240]] : [[4.2, 4.6, 5.2, '#ffe2c0', 420], [-4.6, 3, -3.2, c, 150], [4.8, 3.6, -4.4, '#ffb070', 170]];
+  const k = Sel.luz, c = CHARS[G.ch].css === '#39406b' ? '#6a78ff' : CHARS[G.ch].css, L = LITE ? [[3.4, 4.6, 5.4, '#ffdcb4', 240]] : [[4.2, 4.6, 5.2, '#ffe2c0', 300], [-4.6, 3, -3.2, c, 150], [4.8, 3.6, -4.4, '#ffb070', 170]];
   FX.lts.forEach((l, i) => { const q = L[i]; if (!q) return; l.position.set(SHOW.x + q[0], SHOWY + q[1], SHOW.z + q[2]); l.color.set(q[3]); l.intensity = q[4] * k; l.l = 0; });
   const W = World, s = Sel.antes ||= [W.sun.intensity, W.hemi.intensity, scene.environmentIntensity]; W.sun.intensity = s[0] * .42 * (.15 + .85 * k); W.hemi.intensity = s[1] * .7 * (.35 + .65 * k); scene.environmentIntensity = s[2] * .75 * (.3 + .7 * k);
 };
@@ -91,7 +91,7 @@ Sel.camara = (dt, now) => {
   // El vehículo se encuadra en su marco (#marco), del porte que sea la pantalla
   const y0 = showY(), v = $('marco'), o = $('vit'), W = VP.w, H = VP.h;
   if (show && !show.box) { const q = new THREE.Box3(), t = new THREE.Box3(); show.root.updateWorldMatrix(true, true); show.root.traverse(o => { if (o.isMesh && o.geometry && o.visible) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); q.union(t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); const s = q.getSize(new V3()); show.box = q.isEmpty() ? [2.4, 2.2] : [clamp(Math.max(s.x, s.z) * .5, 1.3, 3.6), clamp(q.max.y - show.root.position.y, 1.2, 4)]; }
-  const [R, hh] = show ? show.box : [2.4, 2.2], vw = Math.max(v.offsetWidth, 120), vh = Math.max(v.offsetHeight, 90), cx = o.offsetLeft + v.offsetLeft + vw / 2, cy = o.offsetTop + v.offsetTop + vh / 2 - $('menu').scrollTop, a = .5 + Math.sin(now / 6200) * .1, r = 5.9 + R * .5, s = Math.min(vw / (R * 1.95), vh * .86 / hh);
+  const [R, hh] = show ? show.box : [2.4, 2.2], vw = Math.max(v.offsetWidth, 120), vh = Math.max(v.offsetHeight, 90), cx = o.offsetLeft + v.offsetLeft + vw / 2, cy = o.offsetTop + v.offsetTop + vh / 2 - $('menu').scrollTop, a = .5 + Math.sin(now / 6200) * .1, r = 5.9 + R * .5, s = Math.min(vw / (R * 1.95), vh * .83 / hh);
   cam.fov = clamp(2 * Math.atan(H / (2 * r * s)) * 180 / PI, 22, 92); cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H); const my = y0 + hh * .5; Cam.p.set(SHOW.x + Math.sin(a) * r, my + .45, SHOW.z + Math.cos(a) * r); cam.position.copy(Cam.p); cam.lookAt(SHOW.x, my, SHOW.z);
   if (show) { const g = Math.sin(now / 900); show.root.position.y = y0 + Sel.cae; show.root.rotation.y = a + .62 + Math.sin(now / 5200) * .22 + Sel.giro + Sel.base; for (const o of show.car || show.nu ? show.st : [show.fork]) o.rotation.y = g * (show.nu ? .25 : show.car ? .3 : .2); if (show.nu && Mdl.taller) Mdl.taller.plato.rotation.y = show.root.rotation.y; show.gun.rotation.y = Math.sin(now / 1500) * .5; } Cam.snap = true;
 };
