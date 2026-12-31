@@ -94,6 +94,7 @@ Después abre `http://localhost:8000`.
 - `js/red.js`: la sala. Los navegadores se conectan directo entre ellos con WebRTC. El servicio público de PeerJS solo los presenta.
 - `js/models.js`, `js/build.js`, `js/fx.js` y `js/sound.js`: vehículos, efectos y sonidos, todos generados por código.
 - `relevo/index.js` y `wrangler.jsonc`: el relevo, un Worker de Cloudflare que pasa los mensajes cuando dos redes no se conectan directo. No guarda nada y cabe en el plan gratis.
+- `redireccion/`: lo único publicado en la dirección anterior, fierrazo.pages.dev. Lleva a carhalla.pages.dev con el mismo código de sala.
 
 Al ser una conexión directa, los jugadores de una sala pueden ver la dirección IP de los demás. Comparte el link solo con gente conocida.
 
