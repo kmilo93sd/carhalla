@@ -30,7 +30,7 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5
 const ROLES = {
   tanque: { n: 'Tanque', d: 'Recibe 15% menos de daño.' },
   dano: { n: 'Daño', d: 'Sus armas pegan 16% más.' },
-  apoyo: { n: 'Apoyo', d: 'Levanta compañeros bastante más rápido.' },
+  apoyo: { n: 'Apoyo', d: 'Repara de a poco a los compañeros que tiene cerca y los levanta más rápido.' },
   explora: { n: 'Explorador', d: 'Recarga antes el turbo cohete y el especial, y ve rivales cercanos en el mapa.' },
 };
 /* vel: velocidad máxima, acc: aceleración, giro: rad/s, masa: pesa en los choques, vida */
@@ -38,7 +38,7 @@ const CHARS = [
   { id: 'polvora', rol: 'dano', name: 'Doña Pólvora', who: 'Pirotécnica jubilada. Se aburrió en la casa.', col: 0xd4213d, css: '#d4213d', tipo: 'moto', veh: 'Moto con sidecar', vel: 34, acc: 25, giro: 2.5, masa: 1.15, vida: 130, sp: 'Castillo', spd: 'Ocho cohetes que caen sobre los rivales cercanos y prenden el pasto.', dur: 0, cb: 'Con Tita Imán: ella los junta, tú los revientas.' },
   { id: 'soplete', rol: 'dano', name: 'Soplete', who: 'Soldador de astillero con chopper propia.', col: 0xf2661f, css: '#f2661f', tipo: 'moto', veh: 'Chopper soldada a mano', vel: 35, acc: 25, giro: 2.35, masa: 1.1, vida: 130, sp: 'Llamarada', spd: 'Lanzallamas por casi tres segundos. Quema el pasto y prende el aceite.', dur: 2.7, cb: 'Con El Sereno: llegas invisible hasta tenerlos encima.' },
   { id: 'cata', rol: 'dano', name: 'Cata Tronadura', who: 'Minera del norte. Todo lo arregla con un tiro.', col: 0xb8892b, css: '#b8892b', tipo: 'pesado', veh: 'Camioneta minera', vel: 33.5, acc: 23, giro: 2.2, masa: 2.0, vida: 186, sp: 'Tiro de mina', spd: 'Una carga enorme que cae donde apuntas. Bota muros y puentes.', dur: 0, cb: 'Con Tita Imán: ella los junta, tú los revientas.' },
-  { id: 'congrio', rol: 'apoyo', name: 'El Congrio', who: 'Buzo de escafandra. Habla poco, empuja mucho.', col: 0x0f8f8c, css: '#0f8f8c', tipo: 'medio', veh: 'Anfibio de buzo', vel: 33.5, acc: 24.5, giro: 2.45, masa: 1.5, vida: 138, sp: 'Marejada', spd: 'Una ola que lanza y moja a los rivales, apaga incendios y le da 16 de vida a su equipo.', dur: 0, cb: 'Con Tía Voltio: al que mojas, la corriente le pega mucho más.' },
+  { id: 'congrio', rol: 'apoyo', name: 'El Congrio', who: 'Buzo de escafandra. Habla poco, empuja mucho.', col: 0x0f8f8c, css: '#0f8f8c', tipo: 'medio', veh: 'Anfibio de buzo', vel: 33.5, acc: 24.5, giro: 2.45, masa: 1.5, vida: 138, sp: 'Marejada', spd: 'Una ola que lanza y moja a los rivales, apaga incendios y le da 30 de vida a su equipo.', dur: 0, cb: 'Con Tía Voltio: al que mojas, la corriente le pega mucho más.' },
   { id: 'voltio', rol: 'apoyo', name: 'Tía Voltio', who: 'Electricista. Nunca corta la luz antes.', col: 0xffc62b, css: '#ffc62b', tipo: 'medio', veh: 'Triciclo eléctrico', vel: 35.5, acc: 27.5, giro: 2.6, masa: 1.2, vida: 129, sp: 'Cortocircuito', spd: 'Un rayo apaga tres motores y electrifica el agua. Su equipo gana 22 de escudo.', dur: 0, cb: 'Con El Congrio: mojados, el rayo les pega mucho más.' },
   { id: 'parche', rol: 'apoyo', name: 'Doña Parche', who: 'Enfermera de posta rural. No pierde pacientes.', col: 0xe8eef0, css: '#dfe9ec', tipo: 'pesado', veh: 'Ambulancia rural', vel: 34, acc: 24, giro: 2.3, masa: 1.8, vida: 176, sp: 'Posta', spd: 'Deja un círculo que cura a su equipo y levanta solo a los caídos.', dur: 0, cb: 'Con Maestro Adobe: su muro tapa tu posta.' },
   { id: 'kilo', rol: 'tanque', name: 'Don Kilo', who: 'Carnicero del mercado. Pesa lo que promete.', col: 0x2f62d9, css: '#2f62d9', tipo: 'pesado', veh: 'Camioncito de reparto', vel: 32, acc: 20.5, giro: 2.05, masa: 2.6, vida: 214, sp: 'Aplanadora', spd: 'Tres segundos a fondo: choca al doble, recibe la mitad y atraviesa muros.', dur: 3, cb: 'Con Doña Parche: entra primero, ella te mantiene vivo.' },
@@ -71,22 +71,30 @@ const DASH_CD = 11, POWS = {
   h: { name: 'Hidromoto', n: 1, css: '#35c4c9', col: 0x35c4c9, d: '15 segundos a toda velocidad sobre el agua' },
   u: { name: 'Humo', n: 2, css: '#b9c2c9', col: 0xb9c2c9, d: 'Una nube que te tapa: nadie te ve ni te apunta' },
   a: { name: 'Aceite', n: 2, css: '#8b6fd0', col: 0x8b6fd0, d: 'El que te sigue patina. Con fuego, se prende' },
+  r: { name: 'Taller', n: 1, css: '#7df0a8', col: 0x7df0a8, d: 'Te repara 55 de vida, y 40 a los tuyos que estén cerca' },
+  g: { name: 'Gancho', n: 2, css: '#d8c7a0', col: 0xd8c7a0, d: 'Se clava donde apuntas y te arrastra, también a los techos' },
+  b: { name: 'Barro', n: 2, css: '#c08a4e', col: 0xc08a4e, d: 'Les tapa la vista a los que tengas al frente' },
+  f: { name: 'Disfraz', n: 1, css: '#e6b566', col: 0xe6b566, d: 'Pareces una caja de vida. Quieto y sin disparar, nadie te nota' },
+  k: { name: 'Rebobinar', n: 1, css: '#7fe8e0', col: 0x7fe8e0, d: 'Vuelves 4 segundos atrás, con la vida que tenías' },
+  o: { name: 'Torreta', n: 1, css: '#ff9d4a', col: 0xff9d4a, d: 'La dejas en el suelo y dispara sola 10 segundos' },
   l: { name: 'Clon', n: 1, css: '#c9a6ff', col: 0xc9a6ff, d: 'Sale igual a ti hacia la mira y anda solo. Pega poco' },
 };
 /* Clon: qué parte del daño del jugador hace y cuánto vive */
 const CLONE_DMG = .25, CLONE_T = 12;
 const HIDRO_T = 15, RUN_T = 6;
 /* Cajas: cuántas hay a la vez, cuánto demoran en volver y desde qué distancia se toman */
-const LOOT_N = 180, LOOT_T = 22, TOMA = 4.6, LOOT_K = { v: 26, c: 26, t: 9, m: 21, s: 18, i: 14, e: 18, l: 14, j: 12, u: 10, a: 8, h: 6 };
+const LOOT_N = 180, LOOT_T = 22, TOMA = 4.6, LOOT_K = { v: 27, c: 25, t: 8, m: 19, s: 16, i: 12, e: 16, l: 4, j: 6, u: 5, a: 5, h: 4, r: 9, g: 6, b: 5, f: 5, k: 5, o: 6 };
+/* Lo que puede traer una caja al volver: armas o poderes. La hidromoto, solo a la orilla */
+const CAJA_A = 'mmssiee', CAJA_P = 'juarrgbfko', CAJA_W = 'hhhjurgfko';
 const ITEMS = {
-  ...WEAPS, j: POWS.j, h: POWS.h, u: POWS.u, a: POWS.a, l: POWS.l,
+  ...WEAPS, j: POWS.j, h: POWS.h, u: POWS.u, a: POWS.a, l: POWS.l, r: POWS.r, g: POWS.g, b: POWS.b, f: POWS.f, k: POWS.k, o: POWS.o,
   v: { name: 'Vida', col: 0x58d68d, css: '#58d68d' },
   c: { name: 'Escudo', col: 0x4fb7ff, css: '#4fb7ff' },
   t: { name: 'Turbo lleno', col: 0xffffff, css: '#ffffff' },
 };
 /* Texto del registro de caídas según con qué cayó. */
-const VERB = { g: 'acribilló a', m: 'le mandó un misil a', s: 'rebanó a', i: 'minó a', e: 'escopeteó a', r: 'chocó a', p: 'le cayó encima a', k: 'pateó a', c: 'reventó a', o: 'revolcó a', f: 'asó a', z: 'electrocutó a', t: 'quemó a', d: 'lanzó lejos a', n: 'quedó en la camanchaca', x: 'se reventó solo', q: 'se desconectó', b: 'no alcanzó a ser revivido', G: 'atrajo a su final a', B: 'reventó con un barril a', F: 'quemó en el pasto a', Q: 'prendió en el aceite a', K: 'dinamitó a' };
-const SOLO = 'nxqb';
+const VERB = { g: 'acribilló a', m: 'le mandó un misil a', s: 'rebanó a', i: 'minó a', e: 'escopeteó a', r: 'chocó a', p: 'le cayó encima a', k: 'pateó a', c: 'reventó a', o: 'revolcó a', f: 'asó a', z: 'electrocutó a', t: 'quemó a', d: 'lanzó lejos a', n: 'quedó en la camanchaca', x: 'se reventó solo', q: 'se desconectó', b: 'no alcanzó a ser revivido', G: 'atrajo a su final a', B: 'reventó con un barril a', F: 'quemó en el pasto a', Q: 'prendió en el aceite a', K: 'dinamitó a', T: 'baleó con su torreta a', L: 'tapó de barro a', w: 'se estrelló', y: 'voló con su propio barril' };
+const SOLO = 'nxqbwy';
 /* Modos: tamaño de cada equipo. */
 const MODES = { 1: 'Todos contra todos', 2: 'Duplas', 3: 'Tríos' };
 const TEAMC = ['#4fb7ff', '#ff6b4a', '#ffd24a', '#7ddc6a', '#e07bd0', '#9a8bff', '#ff9f45', '#48d6c0'], TEAMN = ['Azul', 'Rojo', 'Amarillo', 'Verde', 'Rosado', 'Morado', 'Naranjo', 'Turquesa'];
