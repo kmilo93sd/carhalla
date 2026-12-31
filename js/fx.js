@@ -18,7 +18,7 @@ FX.init = scene => {
     fragmentShader: `uniform sampler2D m,h;uniform vec3 sv,fc;uniform float fd;varying vec4 c;varying vec2 u,w,u2;varying float ad,kd,fz,mz;void main(){
       if(kd>9.5){vec4 t=mix(texture2D(h,u),texture2D(h,u2),mz);float T=kd-9.,a=t.a*c.a*smoothstep(.3,T<2.5?4.5:T>5.5?8.:1.1,fz);if(a<.004)discard;float e=t.r*t.r*step(.03,t.r),l=t.g;vec3 n=normalize(vec3(w,.8)),k=c.rgb*(l*.9+.12)*(.62+.8*clamp(dot(n,sv)*.5+.5,0.,1.))${LITE ? '*.74' : ''};
         vec3 f=vec3(4.4*e,1.75*e*e*(.45+.55*e),.42*e*e*e*e);if(ad>2.5)f=vec3(.5*e*e,3.4*e,1.4*e*e);else if(ad>1.5)f=vec3(2.6*e*e,.9*e*e*e,5.*e);else if(ad>.5)f=vec3(.8*e*e*e,2.2*e*e,5.6*e);
-        float q=1.-exp(-fd*fd*fz*fz);k=mix(k*(1.-min(e*1.6,.9)),fc,q)+f*(1.-q*.6);gl_FragColor=vec4(clamp(k,0.,24.),a*(1.-min(e*1.2,.8)));
+        float q=1.-exp(-fd*fd*fz*fz);k=mix(k*(1.-min(e*1.6,.9)),fc,q)+f*(1.-q*.6);gl_FragColor=vec4(clamp(k,0.,24.),a*(1.-min(e*${LITE ? .4 : 1.2},.8)));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
         gl_FragColor.rgb*=a;return;}vec4 t=texture2D(m,u);float a=t.a*c.a*smoothstep(.4,kd>2.5?1.2:4.5,fz);if(a<.004)discard;vec3 k=c.rgb*t.r;if(kd>.5&&kd<1.5){vec3 n=normalize(vec3(w,.75));k*=.55+.75*clamp(dot(n,sv)*.5+.5,0.,1.);}float f=1.-exp(-fd*fd*fz*fz);k=mix(k,fc*(1.-ad),f);gl_FragColor=vec4(clamp(k,0.,24.),a*(1.-ad));
