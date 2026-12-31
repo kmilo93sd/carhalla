@@ -12,11 +12,11 @@ Mdl.fetch = async url => {
 };
 /* Pide un modelo. pr: menor número, antes sale */
 Mdl.want = (n, pr = 5) => {
-  let e = Mdl.E.get(n); if (e) { if (!e.st && pr < e.pr) e.pr = pr; return e; } if (!Mdl.on) return { st: -1 };
+  let e = Mdl.E.get(n); if (e) { if (!e.st && pr < e.pr) { e.pr = pr; if (!pr) Mdl.pump(); } return e; } if (!Mdl.on) return { st: -1 };
   e = { n, st: 0, pr }; e.p = new Promise(r => { e.ok = r; }); Mdl.E.set(n, e); Mdl.q.push(e); Mdl.tot++; Mdl.pump(); return e;
 };
 Mdl.ready = n => { const e = Mdl.E.get(n); return e && e.st === 2 ? e : null; };
-Mdl.pump = () => { while (Mdl.run < (LITE ? 6 : 10) && Mdl.q.length) { let k = 0; for (let i = 1; i < Mdl.q.length; i++) if (Mdl.q[i].pr < Mdl.q[k].pr) k = i; const e = Mdl.q.splice(k, 1)[0]; e.st = 1; Mdl.run++; Mdl.load(e).then(() => { e.st = 2; Mdl.fresh.add(e.n); }, x => { e.st = -1; Mdl.err++; console.warn('modelo', e.n, x?.message || x); }).finally(() => { Mdl.run--; Mdl.got++; e.ok(e); Mdl.pump(); }); } };
+Mdl.pump = () => { while (Mdl.run < (LITE ? 6 : 10) + (Mdl.q.some(e => !e.pr) ? 3 : 0) && Mdl.q.length) { let k = 0; for (let i = 1; i < Mdl.q.length; i++) if (Mdl.q[i].pr < Mdl.q[k].pr) k = i; const e = Mdl.q.splice(k, 1)[0]; e.st = 1; Mdl.run++; Mdl.load(e).then(() => { e.st = 2; Mdl.fresh.add(e.n); }, x => { e.st = -1; Mdl.err++; console.warn('modelo', e.n, x?.message || x); }).finally(() => { Mdl.run--; Mdl.got++; e.ok(e); Mdl.pump(); }); } };
 Mdl.load = async e => {
   const B = await Mdl.fetch(Mdl.base + e.n + '?v=' + MDV), dv = new DataView(B); if (dv.getUint32(0) !== 0x43524831) throw Error('formato'); const jl = dv.getUint32(4, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(B, 8, jl))); let o = 8 + jl;
   const g = await new Response(new Blob([new Uint8Array(B, o, J.g)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); o += J.g; const T = [];
