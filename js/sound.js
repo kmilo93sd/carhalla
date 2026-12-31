@@ -1,6 +1,6 @@
-/* Sonido. Los efectos son grabaciones cortas (carpeta s/) que se bajan después de entrar; encima va un golpe grave sintetizado.
+/* Sonido. Los efectos son grabaciones cortas (sonidos.pak) que se bajan después de entrar; encima va un golpe grave sintetizado.
    Mientras no lleguen, o si no están, suena una versión sintetizada. Lo lejano llega más tarde, más bajo y más opaco */
-const Snd = { on: true, ctx: null, B: {}, laz: new Map(), voz: 0, ult: {}, base: window.PB_S || 's/', src: null };
+const Snd = { on: true, ctx: null, B: {}, laz: new Map(), voz: 0, ult: {}, base: window.PB_S || 'sonidos.pak?v=55', src: null };
 /* Largo exacto de los que se repiten, para que calcen sin saltos */
 const SBUC = { sp_soplete: 2.64, misil_vuelo: 1.64, sierra_vuelo: 1.64, fuego: 3.64, motor_moto: 2.64, motor_buggy: 2.64, motor_camion: 2.64, motor_electrico: 2.64 };
 const SLIS = 'metralleta_liviana metralleta_mediana metralleta_pesada explosion_chica explosion_grande impacto_metal impacto_tierra motor_moto motor_buggy motor_camion motor_electrico escopeta misil_salida choque_fuerte choque_leve turbo_cohete recoger patada explosion_lejos misil_vuelo sierra_salida sierra_vuelo sierra_rebote mina_cae madera_rompe piedra_rompe puente_cae fuego sp_soplete sp_voltio sp_congrio sp_cata sp_polvora sp_parche sp_kilo sp_iman sp_adobe sp_zorzal sp_volantin sp_sereno humo aceite clon agua_entra caido revivir'.split(' ');
@@ -11,7 +11,8 @@ Snd.start = () => {
     const n = c.sampleRate, b = Snd.noise = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; Snd.baja();
   } catch { Snd.ctx = null; }
 };
-Snd.baja = async () => { let mal = 0; const L = SLIS.slice(), uno = async () => { while (L.length && mal < 3) { const k = L.shift(); try { const r = await fetch(Snd.base + k + '.mp3'); if (!r.ok) throw 0; Snd.B[k] = await Snd.ctx.decodeAudioData(await r.arrayBuffer()); } catch { mal++; } } }; await Promise.all([uno(), uno(), uno()]); };
+/* Todos los sonidos vienen juntos en un archivo: "CARH", largo del índice, índice y datos */
+Snd.baja = async () => { try { const r = await fetch(Snd.base); if (!r.ok) return; const a = await r.arrayBuffer(), v = new DataView(a); if (a.byteLength < 9 || v.getUint32(0) !== 0x43415248) return; const n = v.getUint32(4, true), I = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 8, n))), L = SLIS.filter(k => I[k]), uno = async () => { while (L.length) { const k = L.shift(), [o, t] = I[k]; try { Snd.B[k] = await Snd.ctx.decodeAudioData(a.slice(8 + n + o, 8 + n + o + t)); } catch { } } }; await Promise.all([uno(), uno(), uno()]); } catch { } };
 Snd.set = on => { Snd.on = on; if (Snd.ctx) Snd.out.gain.setTargetAtTime(on ? .62 : 0, Snd.ctx.currentTime, .03); };
 const sndOk = () => Snd.ctx && Snd.on && !window.NOREN, vol = d => clamp(1 - d / 130, 0, 1) ** 2;
 /* Hacia qué lado suena, según la cámara. dCam deja anotado de quién es el último sonido */

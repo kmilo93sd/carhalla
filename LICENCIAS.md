@@ -61,6 +61,6 @@ Saira Condensed y Saira Stencil One se cargan desde Google Fonts, con SIL Open F
 
 Hecha con Suno, con una cuenta en plan Pro. Solo está en el video; el juego no la usa. 
 
-## Sonidos del juego (carpeta s/)
+## Sonidos del juego (sonidos.pak)
 
 Hechos con ElevenLabs para Carhalla. Son parte del juego publicado y no se pueden usar por separado, así que no están en este repositorio: sin ellos, el juego suena con sonidos generados por código.
