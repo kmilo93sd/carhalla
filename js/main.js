@@ -136,7 +136,7 @@ const readInput = b => {
 };
 /* Celular: el arma se fija sola en el rival que tengas cerca del centro, y lo sigue mientras no se vaya muy a un lado. Tú eliges a cuál mirando: el dedo siempre manda.
    entra y sale: ángulos para fijarlo y para soltarlo. Entre varios gana el más centrado, con ventaja para el que ya estaba mientras no muevas el dedo */
-const Fijo = { q: null, t: 0, ver: 0, ok: false, au: true, entra: .27, sale: .46, R: 78, mece: .03, fat: .018, pad: .25, abre: [.03, .085],
+const Fijo = { q: null, t: 0, ver: 0, ok: false, au: true, entra: .27, sale: .46, R: 78, mece: .03, fat: .018, pad: .25, abre: [.05, .11],
   busca(b) {
     let q = null, m = 9; const libre = Dedo.v > 130, h = Math.atan2(AR.x, AR.z), p = Math.asin(clamp(AR.y, -1, 1));
     for (const o of foes(b)) { if (!o.see || o.hid) continue; const x = o.x - AO.x, y = o.y + .95 - AO.y, z = o.z - AO.z, r = hyp(x, z), d = hyp(o.x - b.x, o.z - b.z); if (d > Fijo.R || d < 1.5) continue; const ya = o === Fijo.q, ex = Math.abs(wrapA(Math.atan2(x, z) - h)), ey = Math.abs(Math.atan2(y, r) - p), L = ya ? Fijo.sale : Fijo.entra; if (ex > L + 1.2 / r || ey > .42) continue; const s = ex + ey * .35 + d / Fijo.R * .07 + (o.down ? .16 : 0) - (ya && !libre ? .12 : 0); if (s < m) { m = s; q = o; } }
