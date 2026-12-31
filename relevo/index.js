@@ -1,13 +1,13 @@
-/* Relevo de Fierrazo. Una sala por link; cada mensaje de un jugador se pasa a los demás de su sala y se olvida.
+/* Relevo de Carhalla. Una sala por link; cada mensaje de un jugador se pasa a los demás de su sala y se olvida.
    Solo acepta páginas del juego, con tope de personas, de tamaño y de ritmo. */
 import { DurableObject } from 'cloudflare:workers';
-const PAGINAS = [/^https:\/\/([a-z0-9-]+\.)?fierrazo\.pages\.dev$/, /^https:\/\/kmilo93sd\.github\.io$/];
+const PAGINAS = [/^https:\/\/([a-z0-9-]+\.)?(carhalla|fierrazo)\.pages\.dev$/, /^https:\/\/kmilo93sd\.github\.io$/];
 const GENTE = 8, LARGO = 9000, RITMO = 20, RAFAGA = 40, TOPE = 1200000; // por sala: personas, letras por mensaje, mensajes por segundo de cada uno, mensajes en total mientras esté despierta
 
 export default {
   async fetch(q, env) {
     const u = new URL(q.url), m = /^\/s\/([a-z0-9-]{3,40})$/.exec(u.pathname), o = q.headers.get('Origin') || '';
-    if (!m) return Response.redirect('https://fierrazo.pages.dev/', 302); // aquí no vive el juego, solo el relevo
+    if (!m) return Response.redirect('https://carhalla.pages.dev/', 302); // aquí no vive el juego, solo el relevo
     if (!PAGINAS.some(r => r.test(o)) && !(env.LOCAL && /^http:\/\/localhost(:\d+)?$/.test(o))) return new Response('No', { status: 403 });
     if (q.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket', { status: 426 });
     return env.SALAS.get(env.SALAS.idFromName(m[1])).fetch(q);

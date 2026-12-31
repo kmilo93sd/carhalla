@@ -16,7 +16,7 @@ const FORD = [-464, -170, 150, 540]; // vados del río grande
 const LAG = { x: 17, z: 410, r: 92 };
 const PLZ = { x: -355, z: 300 }, CAN = { x: 205, z: 212, r: 96 }, CER = { x: -372, z: -372 }, DUN = { x: 425, z: 433, r: 200 }, FAR = { x: 0, z: 70 };
 const LAND = [ // sitios con nombre: x, z, radio, altura del piso, cuánto se aplana
-  { n: 'Puerto', x: 407, z: -330, hx: 215, hz: 190, h: .5, ic: 1 }, { n: 'Cerro Bravo', ...CER, r: 215 }, { n: 'Centro', ...PLZ, hx: 170, hz: 150, h: .9, ic: 1 },
+  { n: 'Puerto', x: 407, z: -330, hx: 215, hz: 190, h: .5, ic: 1 }, { n: 'Cerro Alto', ...CER, r: 215 }, { n: 'Centro', ...PLZ, hx: 170, hz: 150, h: .9, ic: 1 },
   { n: 'El Faro', ...FAR, hx: 72, hz: 70, h: 3.2, ic: 1 }, { n: 'Dunas', ...DUN }, { n: 'Laguna', x: 17, z: 410, r: 128 }, { n: 'Fundición', x: 0, z: -425, hx: 145, hz: 108, h: .8, ic: 1 },
   { n: 'El Bosque', x: -520, z: -20, r: 135 }, { n: 'Aeródromo', x: 440, z: 107, hx: 150, hz: 72, h: 1.4, ic: 1 }, { n: 'La Cantera', ...CAN }, { n: 'El Salar', x: -220, z: 60, r: 88 }];
 /* Canchas: lugares abiertos para pelear en círculos. Acá no va ningún obstáculo suelto; la cobertura queda en el borde */
@@ -160,7 +160,7 @@ function* planWorld() {
   /* Centro: manzanas grandes, avenidas de más de quince metros, la medialuna y dos plazas */
   { const L = LAND[2]; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const cx = L.x + i * 66, cz = L.z + j * 60; if (cancha(cx, cz, 14)) continue; const lots = R() < .5 ? [[-11.5, 0, 17, 26], [11, -7.5, 18, 11], [11, 7.5, 18, 11]] : [[0, -9.5, 40, 12], [-11.5, 8, 17, 14], [11.5, 8, 17, 14]]; for (const [dx, dz, w, d] of lots) { const x = cx + dx, z = cz + dz, g = fits(x, z, w / 2, d / 2, { pad: .5, road: 1.5, slope: 1.5 }); if (g === null) continue; const fl = 1 + Math.floor(R() * 2.8), h = fl * 3.5; block('edificio', x, z, w, d, g, g + h, { fl, c: Math.floor(R() * 8), s: Math.floor(R() * 99) }); if (fl === 1 && R() < .7) { const s = R() < .5 ? 1 : 3, rx = x + (s === 1 ? -1 : 1) * (w / 2 + 5.4); if (clear(rx, z, 5.4, 2.5, .1) && roadD(rx, z) > 1) ramp(rx, z, 4.8, 10.6, h, s, g); } } }
     ramp(-355, 354, 12, 11, 4, 2); ramp(-409, 300, 12, 11, 4, 1); for (const [x, z] of [[-238, 246], [-286, 246], [-430, 360], [-474, 360], [-482, 424]]) if (fits(x, z, 2.4, 2.2, { road: 1.5 }) !== null) puesto(x, z, -1); }
-  /* Cerro Bravo: casas de colores en las terrazas y mirador */
+  /* Cerro Alto: casas de colores en las terrazas y mirador */
   { let n = 0; for (let t = 0; t < 6000 && n < 70; t++) { const a = R() * TAU, d = Math.sqrt(R()) * 205, x = CER.x + Math.cos(a) * d, z = CER.z + Math.sin(a) * d, w = RR(7, 10.5), dd = RR(6.5, 9); if (d < 34) continue; const g = fits(x, z, w / 2, dd / 2, { pad: 9, slope: .85, road: 4 }); if (g === null) continue; const h = 3.5 + (R() > .55 ? 3 : 0); block('casa', x, z, w, dd, g, g + h, { c: Math.floor(R() * 8), s: Math.floor(R() * 99) }); n++; } put('mirador', CER.x, CER.z, { y: terrainH(CER.x, CER.z) }); addOb({ x: CER.x, z: CER.z, hw: 3, hd: 3, y0: 30, y1: terrainH(CER.x, CER.z) + 6 }); }
   yield .84;
   /* El Faro */

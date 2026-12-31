@@ -1,8 +1,8 @@
-# Fierrazo
+# Carhalla
 
 Combate de vehículos en 3D para el navegador: motos, buggies y camiones. Caes en paracaídas en una isla de 1,3 km de lado, recoges armas y poderes, te escondes en el pasto alto, engañas con clones, levantas a tus compañeros y queda en pie un solo equipo. Se juega en línea o contra bots, en computador y en celular, sin crear cuenta.
 
-**[Jugar ahora](https://fierrazo.pages.dev/)** (si no abre, está también [aquí](https://kmilo93sd.github.io/fierrazo/))
+**[Jugar ahora](https://carhalla.pages.dev/)** (si no abre, está también [aquí](https://kmilo93sd.github.io/carhalla/))
 
 ![Los doce vehículos](imagenes/vehiculos.jpg)
 
@@ -11,9 +11,9 @@ Combate de vehículos en 3D para el navegador: motos, buggies y camiones. Caes e
 | ![Pelea en El Salar con el buggy de El Volantín](imagenes/salar.jpg) | ![Don Kilo en La Cantera](imagenes/cantera.jpg) |
 | ![Tía Voltio y El Congrio cerca de El Faro](imagenes/faro.jpg) | ![La betonera de Maestro Adobe en el Centro](imagenes/centro.jpg) |
 
-[![Tráiler de Fierrazo. Toca para verlo con sonido](video/fierrazo.gif)](https://kmilo93sd.github.io/fierrazo/video/fierrazo-trailer.mp4)
+[![Tráiler del juego. Toca para verlo con sonido](video/fierrazo.gif)](https://kmilo93sd.github.io/carhalla/video/fierrazo-trailer.mp4)
 
-El tráiler muestra la versión anterior, cuando todos andaban en moto. Con sonido se abre al tocar la imagen.
+El tráiler es de la versión anterior, cuando el juego se llamaba Fierrazo y todos andaban en moto. Con sonido se abre al tocar la imagen.
 
 ## Jugar con amigos
 

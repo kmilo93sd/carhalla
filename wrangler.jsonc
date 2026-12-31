@@ -1,7 +1,7 @@
 {
-  // Relevo de Fierrazo: pasa los mensajes entre jugadores cuando sus redes no los dejan conectarse directo.
+  // Relevo de Carhalla: pasa los mensajes entre jugadores cuando sus redes no los dejan conectarse directo.
   // Cloudflare lo sube solo con cada cambio de este repo. Cabe en el plan gratis y no guarda nada.
-  "name": "fierrazo",
+  "name": "fierrazo", // el nombre del Worker es parte de su dirección (PB_RELE en index.html): no cambiarlo solo aquí
   "main": "relevo/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,

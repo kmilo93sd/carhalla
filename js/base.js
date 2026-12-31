@@ -2,7 +2,7 @@
 /* El nombre del juego vive solo aquí. id: para lo guardado y los códigos de sala */
 /* ?sin3d: corre el juego sin dibujar, para probar la conexión de una sala */
 if (/[?&]sin3d/.test(location.search)) window.NOREN = 1;
-const GAME = { n: 'Fierrazo', id: 'fierrazo' };
+const GAME = { n: 'Carhalla', id: 'fierrazo' }; // id: clave interna de salas y ajustes guardados; se queda con el nombre antiguo para no cortar nada
 /* Celular o tablet: algunos teléfonos con lápiz dicen tener mouse, por eso también se mira el sistema. LITE: versión liviana del dibujo. */
 const QS = location.search, MOVIL = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || navigator.userAgentData?.mobile === true, COARSE = matchMedia('(pointer:coarse)').matches, FINE = matchMedia('(any-pointer:fine)').matches;
 let TOUCH = /[?&]tactil/.test(QS) || COARSE && !FINE || MOVIL && navigator.maxTouchPoints > 0;
