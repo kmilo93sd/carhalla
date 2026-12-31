@@ -1,19 +1,19 @@
 # Fierrazo
 
-Juego de motos con combate en 3D para el navegador. Caes en paracaídas en una isla, recoges armas y poderes, te escondes en el pasto alto, engañas con clones, levantas a tus compañeros y queda en pie un solo equipo. Se juega en línea o contra bots, en computador y en celular, sin crear cuenta.
+Combate de vehículos en 3D para el navegador: motos, buggies y camiones. Caes en paracaídas en una isla de 1,3 km de lado, recoges armas y poderes, te escondes en el pasto alto, engañas con clones, levantas a tus compañeros y queda en pie un solo equipo. Se juega en línea o contra bots, en computador y en celular, sin crear cuenta.
 
 **[Jugar ahora](https://fierrazo.pages.dev/)** (si no abre, está también [aquí](https://kmilo93sd.github.io/fierrazo/))
 
-[![Tráiler de Fierrazo. Toca para verlo con sonido](video/fierrazo.gif)](https://kmilo93sd.github.io/fierrazo/video/fierrazo-trailer.mp4)
-
-El tráiler completo, con sonido, se abre al tocar la imagen.
+![Los doce vehículos](imagenes/vehiculos.jpg)
 
 | | |
 | --- | --- |
-| ![Doña Pólvora entre explosiones](imagenes/explosiones.jpg) | ![El Congrio levanta a una compañera caída](imagenes/levantar.jpg) |
-| ![Marejada, el especial de El Congrio](imagenes/marejada.jpg) | ![Salto explosivo sobre los contenedores](imagenes/salto.jpg) |
-| ![Cayendo en paracaídas sobre la isla](imagenes/caida.jpg) | ![Pelea junto a El Faro](imagenes/faro.jpg) |
-| ![Menú para elegir piloto](imagenes/menu.jpg) | ![Los controles en un celular](imagenes/celular.jpg) |
+| ![Pelea en El Salar con el buggy de El Volantín](imagenes/salar.jpg) | ![Don Kilo en La Cantera](imagenes/cantera.jpg) |
+| ![Tía Voltio y El Congrio cerca de El Faro](imagenes/faro.jpg) | ![La betonera de Maestro Adobe en el Centro](imagenes/centro.jpg) |
+
+[![Tráiler de Fierrazo. Toca para verlo con sonido](video/fierrazo.gif)](https://kmilo93sd.github.io/fierrazo/video/fierrazo-trailer.mp4)
+
+El tráiler muestra la versión anterior, cuando todos andaban en moto. Con sonido se abre al tocar la imagen.
 
 ## Jugar con amigos
 
@@ -41,22 +41,30 @@ En celular aparecen la palanca y los botones en pantalla.
 
 ## Pilotos
 
-| Piloto | Rol | Especial |
-| --- | --- | --- |
-| Doña Pólvora | Daño | **Castillo:** ocho cohetes que caen sobre los rivales cercanos y prenden el pasto. |
-| Soplete | Daño | **Llamarada:** lanzallamas por casi tres segundos. Quema el pasto y prende el aceite. |
-| Cata Tronadura | Daño | **Tiro de mina:** una carga enorme que cae donde apuntas. Bota muros y puentes. |
-| El Congrio | Apoyo | **Marejada:** una ola que lanza y moja a los rivales, apaga incendios y le da 16 de vida a su equipo. |
-| Tía Voltio | Apoyo | **Cortocircuito:** un rayo apaga tres motores y electrifica el agua. Su equipo gana 22 de escudo. |
-| Doña Parche | Apoyo | **Posta:** deja un círculo que cura a su equipo y levanta solo a los caídos. |
-| Don Kilo | Tanque | **Aplanadora:** tres segundos a fondo: choca al doble, recibe la mitad y atraviesa muros. |
-| Tita Imán | Tanque | **Electroimán:** atrae a los rivales cercanos y no los deja arrancar. |
-| Maestro Adobe | Tanque | **Muro:** un muro que tapa tiros por nueve segundos, y escudo para su equipo. |
-| Zorzal | Explorador | **Estela:** turbo que deja una pared de fuego. Prende el pasto y el aceite. |
-| El Volantín | Explorador | **Vista aérea:** tu equipo ve a los rivales aunque se escondan, y les pega 20% más. |
-| El Sereno | Explorador | **Ronda nocturna:** tú y los tuyos se vuelven invisibles. El primer ataque pega más. |
+| Piloto | Vehículo | Rol | Especial |
+| --- | --- | --- | --- |
+| Doña Pólvora | Moto con sidecar, liviano | Daño | **Castillo:** ocho cohetes que caen sobre los rivales cercanos y prenden el pasto. |
+| Soplete | Chopper soldada a mano, liviano | Daño | **Llamarada:** lanzallamas por casi tres segundos. Quema el pasto y prende el aceite. |
+| Cata Tronadura | Camioneta minera, pesado | Daño | **Tiro de mina:** una carga enorme que cae donde apuntas. Bota muros y puentes. |
+| El Congrio | Anfibio de buzo, mediano | Apoyo | **Marejada:** una ola que lanza y moja a los rivales, apaga incendios y le da 16 de vida a su equipo. |
+| Tía Voltio | Triciclo eléctrico, mediano | Apoyo | **Cortocircuito:** un rayo apaga tres motores y electrifica el agua. Su equipo gana 22 de escudo. |
+| Doña Parche | Ambulancia rural, pesado | Apoyo | **Posta:** deja un círculo que cura a su equipo y levanta solo a los caídos. |
+| Don Kilo | Camioncito de reparto, pesado | Tanque | **Aplanadora:** tres segundos a fondo: choca al doble, recibe la mitad y atraviesa muros. |
+| Tita Imán | Camión grúa, pesado | Tanque | **Electroimán:** atrae a los rivales cercanos y no los deja arrancar. |
+| Maestro Adobe | Betonera de obra, pesado | Tanque | **Muro:** un muro que tapa tiros por nueve segundos, y escudo para su equipo. |
+| Zorzal | Moto de mensajero, liviano | Explorador | **Estela:** turbo que deja una pared de fuego. Prende el pasto y el aceite. |
+| El Volantín | Buggy de tubos, mediano | Explorador | **Vista aérea:** tu equipo ve a los rivales aunque se escondan, y les pega 20% más. |
+| El Sereno | Auto antiguo, mediano | Explorador | **Ronda nocturna:** tú y los tuyos se vuelven invisibles. El primer ataque pega más. |
+
+- **Livianos:** los más rápidos y los que mejor saltan, con poca vida.
+- **Medianos:** un punto entre los otros dos. Derrapan largo.
+- **Pesados:** mucha vida y buen choque, pero son lentos y disparan más pausado, con balas que pegan más.
 
 En un equipo nadie repite piloto. El menú dice con quién combina cada uno.
+
+## Bots
+
+La dificultad se elige en la sala: fácil, normal o difícil. Ven con un cono de visión, demoran en reaccionar, recuerdan el último lugar donde te vieron, buscan ahí unos segundos y después te sueltan. A una misma persona la presionan pocos a la vez.
 
 ## Lo que cambia la pelea
 
@@ -80,10 +88,11 @@ Después abre `http://localhost:8000`.
 
 - `js/world.js` y `js/terreno.js`: la isla, que sale de una semilla y se dibuja por trozos.
 - `js/game.js` y `js/bots.js`: reglas, física y bots.
+- `js/carros.js`: los nueve vehículos que no son motos.
 - `js/entorno.js`: pasto, fuego y cosas que se rompen.
 - `js/net.js`: estado compartido, anfitrión y sucesos.
 - `js/red.js`: la sala. Los navegadores se conectan directo entre ellos con WebRTC. El servicio público de PeerJS solo los presenta.
-- `js/models.js`, `js/build.js`, `js/fx.js` y `js/sound.js`: motos, efectos y sonidos, todos generados por código.
+- `js/models.js`, `js/build.js`, `js/fx.js` y `js/sound.js`: vehículos, efectos y sonidos, todos generados por código.
 - `relevo/index.js` y `wrangler.jsonc`: el relevo, un Worker de Cloudflare que pasa los mensajes cuando dos redes no se conectan directo. No guarda nada y cabe en el plan gratis.
 
 Al ser una conexión directa, los jugadores de una sala pueden ver la dirección IP de los demás. Comparte el link solo con gente conocida.

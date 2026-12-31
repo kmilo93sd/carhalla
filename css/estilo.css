@@ -138,6 +138,7 @@ body.tch.menu.low #tools .tool:not(#bhelp):not(#bmute){display:none}body.tch.men
 body.fin #bopt{display:none!important}
 /* 12 pilotos */
 body.low #pick{gap:5px}body.low #pick button{height:40px;font-size:14px;padding:3px}body.low #pick small,body.low #icb{display:none}body.nar #pick button{height:42px;font-size:15px;padding:3px}body.nar #pick small{font-size:12px;margin-top:1px}body.nar.low #pick{grid-template-columns:repeat(6,minmax(0,1fr))}body.nar.low #pick button{height:36px;font-size:13px;line-height:1}body.low #irl,body.nar #icb,body.nar #iwho{display:none}
+#plates b{display:block;height:3px;width:0;margin-top:1px;background:#4fb7ff}#plates .gol i{outline:2px solid #fff}#plates .gol span{color:#fff3c4}.pop.esc{color:#8fd0ff}.pop.prac{color:#d5d8d6;opacity:.7}
 
 .lsala{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:8px 0}.lsala .sala{font-weight:700;letter-spacing:.04em}.lsala button{padding:8px 14px;font-size:17px;max-width:100%;overflow-wrap:anywhere;white-space:normal}#go .lsala{margin:4px 0 0}#go .copiar,#lobby .copiar{background:#ffffff22;color:var(--foam)}body.tch.low #go .lsala{position:fixed;top:9px;right:max(16px,var(--sr));margin:0}body.tch.low #go .sala{display:none}body.tch.low #go .copiar{padding:9px 12px;background:#0b3d45d9;font-size:16px}
 #aviso{margin-top:12px;max-width:60ch}.ip{font-size:15px;opacity:.85;margin:4px 0 0}body.tch.low .ip{display:none}

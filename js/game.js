@@ -1,5 +1,5 @@
 /* Reglas y simulación. Paso fijo de 1/60 s para lo propio; lo ajeno se interpola. */
-const G = { bikes: new Map(), me: null, in: false, nick: '', ch: 0, tp: 0, mode: 3, host: false, T: 0, hostU: '', phase: 'none', r: 0, seed: 1, endAt: 0, fightAt: 0, ro: [], te: [], bo: [], w: {}, x: 0, fill: 12, zc: [[0, 0]], zone: null, proj: new Map(), mines: new Map(), oils: new Map(), smokes: new Map(), trails: new Map(), walls: new Map(), posts: new Map(), kills: 0, downs: 0, revs: 0, place: 0, dealt: 0, pid: 0, noHost: 0, simT: 0 };
+const G = { bikes: new Map(), me: null, in: false, nick: '', ch: 0, tp: 0, mode: 3, host: false, T: 0, hostU: '', phase: 'none', r: 0, seed: 1, endAt: 0, fightAt: 0, ro: [], te: [], bo: [], w: {}, x: 0, fill: 16, dif: 1, zc: [[0, 0]], zone: null, proj: new Map(), mines: new Map(), oils: new Map(), smokes: new Map(), trails: new Map(), walls: new Map(), posts: new Map(), kills: 0, downs: 0, revs: 0, place: 0, dealt: 0, pid: 0, noHost: 0, simT: 0 };
 const GRAV = 27, F = { gun: 1, turbo: 2, sp: 4, air: 8, stun: 16, inv: 32, chute: 64, drift: 128, down: 256, rev: 512, hyd: 1024, dash: 2048, wet: 4096, run: 8192, soak: 16384, clk: 32768 };
 const newInp = () => ({ thr: 0, st: 0, jump: 0, turbo: 0, gun: 0, wp: 0, sp: 0, kick: 0, horn: 0, pow: 0, rev: 0, ay: 0, ap: 0, fat: .012 });
 const isBot = id => /^b[0-9a-f]$/.test(id), WK = ['', 'm', 's', 'i', 'e'], isClone = id => id[0] === 'z' && (id.length === 7 || id.length === 3), root = id => isClone(id) ? id.slice(1) : id, newId = () => Net.uid.slice(0, 5) + (G.pid++).toString(36);
@@ -44,10 +44,10 @@ Game.election = now => {
   if (now - G.noHost > 900 && cand[0] === Net.uid && (!document.hidden || cand.length === 1)) { G.host = true; G.T = Math.max(G.T, hp ? fin(hp.m?.T) : 0) + 1; G.hostU = Net.uid; for (const b of G.bo) { const q = bike(b[0]); if (q) { q.local = true; q.owner = Net.uid; q.buf.length = 0; } } if (G.phase === 'none') Game.setPhase('wait'); }
 };
 Game.stepDown = () => { G.host = false; Game.noClones(q => isBot(root(q.id))); for (const q of G.bikes.values()) if (q.bot) { q.local = false; q.buf.length = 0; } };
-Game.matchState = () => ({ T: G.T, p: G.phase, r: G.r, s: G.seed, e: Math.round(G.endAt), a: Math.round(G.fightAt), ro: G.ro, te: G.te, bo: G.bo, w: G.w, x: G.x, f: G.fill, md: G.mode });
+Game.matchState = () => ({ T: G.T, p: G.phase, r: G.r, s: G.seed, e: Math.round(G.endAt), a: Math.round(G.fightAt), ro: G.ro, te: G.te, bo: G.bo, w: G.w, x: G.x, f: G.fill, md: G.mode, df: G.dif });
 Game.follow = (m, p) => {
   const r = Math.floor(fin(m.r)), ph = ['wait', 'count', 'fight', 'end'].includes(m.p) ? m.p : 'wait', ids = a => isArr(a) ? a.slice(0, 16).map(s => str(s, 6)) : [];
-  G.T = Math.max(G.T, fin(m.T)); G.fill = clamp(Math.floor(fin(m.f, 12)), 0, 16); G.endAt = fin(m.e) + p.off; G.fightAt = fin(m.a) + p.off; G.x = Math.floor(fin(m.x));
+  G.T = Math.max(G.T, fin(m.T)); G.fill = clamp(Math.floor(fin(m.f, 12)), 0, 16); G.dif = clamp(Math.floor(fin(m.df, 1)), 0, 2); G.endAt = fin(m.e) + p.off; G.fightAt = fin(m.a) + p.off; G.x = Math.floor(fin(m.x));
   G.w = {}; if (m.w && typeof m.w === 'object') for (const k of Object.keys(m.w).slice(0, 20)) G.w[str(k, 6)] = Math.floor(fin(m.w[k])); const md = MODES[m.md] ? m.md : 1;
   if (r !== G.r || fin(m.s, 1) !== G.seed || G.phase === 'none') { G.mode = md; G.ro = ids(m.ro); G.te = (isArr(m.te) ? m.te : []).slice(0, 16).map(v => clamp(Math.floor(fin(v)), 0, 16)); G.bo = (isArr(m.bo) ? m.bo : []).slice(0, 16).filter(b => isArr(b) && isBot(b[0])).map(b => [b[0], clamp(Math.floor(fin(b[1])), 0, CHARS.length - 1), str(b[2], 14)]); G.seed = fin(m.s, 1); G.r = r; G.phase = ph; if (ph !== 'wait') Game.setup(ph !== 'count'); UI.phase(); }
   else { if (ph === 'wait' || ph === 'end') G.nextMode = md; if (ph === 'wait') G.mode = md; if (ph !== G.phase) { G.phase = ph; UI.phase(); } }
@@ -85,13 +85,14 @@ Game.setup = late => {
   for (const [id, ch, n] of G.bo) { const b = new Bike(id, ch, n, G.host ? Net.uid : G.hostU); b.local = G.host; G.bikes.set(id, b); }
   const R = rng(G.seed + 5), rot = R() * TAU, tl = [...new Set(G.te)]; for (let i = tl.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1));[tl[i], tl[j]] = [tl[j], tl[i]]; }
   G.names = {}; const cnt = {}; G.ro.forEach((id, i) => {
-    const t = G.te[i] || 0, k = cnt[t] = (cnt[t] || 0) + 1, b = bike(id); if (!b) return; b.tm = t; G.names[id] = b.name; const a = rot + tl.indexOf(t) / tl.length * TAU, rr = 205, x = Math.cos(a) * rr + Math.cos(a + PI / 2) * (k - 1) * 8, z = Math.sin(a) * rr + Math.sin(a + PI / 2) * (k - 1) * 8;
-    if (b.local || !late) b.reset(x, 92, z, Math.atan2(-x, -z)); b.chute = true; b.frozen = true; b.hide = false;
+    const t = G.te[i] || 0, k = cnt[t] = (cnt[t] || 0) + 1, b = bike(id); if (!b) return; b.tm = t; G.names[id] = b.name; const a = rot + tl.indexOf(t) / tl.length * TAU, rr = 330, x = Math.cos(a) * rr + Math.cos(a + PI / 2) * (k - 1) * 8, z = Math.sin(a) * rr + Math.sin(a + PI / 2) * (k - 1) * 8;
+    if (b.local || !late) b.reset(x, 118, z, Math.atan2(-x, -z)); b.chute = true; b.frozen = true; b.hide = false;
   });
   G.kills = G.dealt = G.place = G.downs = G.revs = 0; G.out = !G.ro.includes(Net.uid); if (G.me) { if (G.out) { G.me.hp = 0; G.me.hide = true; G.me.tm = 0; } G.deadAt = 0; Cam.yaw = G.me.h; Cam.pitch = -.35; } Cam.snap = true; Cam.tgt = '';
 };
 Game.go = () => { if (G.host) Game.newRound(performance.now()); else Net.push('g'); };
 Game.setFill = n => { if (G.host) G.fill = n; else Net.push('fl', n); };
+Game.setDif = n => { if (G.host) G.dif = n; else Net.push('df', n); };
 Game.setMode = n => { if (G.host) { if (G.phase === 'end') G.nextMode = n; else G.mode = n; } else Net.push('md', n); };
 const standing = t => { let n = 0; for (const q of G.bikes.values()) if (q.tm === t && q.up && !q.cl) n++; return n; };
 Game.teamsUp = now => { const s = new Set(); G.ro.forEach((id, i) => { const b = bike(id); if (!b) return; if (!b.local && b.sr !== G.r ? now - G.fightAt < 6000 : b.up) s.add(G.te[i]); }); return s; };
@@ -106,7 +107,7 @@ Game.hostTick = now => {
 };
 Game.join = () => { G.in = true; if (G.me) { G.me.dispose(); G.bikes.delete(Net.uid); } G.me = new Bike(Net.uid, G.ch, G.nick || CHARS[G.ch].name, Net.uid); G.bikes.set(Net.uid, G.me); Game.freeSpawn(G.me); if (G.phase === 'count' || G.phase === 'fight') { G.me.hp = 0; G.me.hide = true; G.out = true; } UI.phase(); };
 Game.leave = () => { G.in = false; Game.noClones(q => q.local); if (G.host) Game.stepDown(); if (G.me) { G.me.dispose(); G.bikes.delete(Net.uid); G.me = null; } if (!Net.P.size) { G.phase = 'none'; Game.clearStuff(); for (const [id, b] of G.bikes) { b.dispose(); G.bikes.delete(id); } } UI.phase(); };
-Game.freeSpawn = b => { const a = Math.random() * TAU, [x, y, z] = landNear(Math.cos(a) * 30, 40 + Math.sin(a) * 27); b.reset(x, y + .2, z, Math.atan2(-x, 40 - z)); b.inv = 1; b.hide = false; if (b === G.me) { Cam.yaw = b.h; Cam.snap = true; } };
+Game.freeSpawn = b => { const a = Math.random() * TAU, [x, y, z] = landNear(Math.cos(a) * 44, 70 + Math.sin(a) * 44); b.reset(x, y + .2, z, Math.atan2(-x, 70 - z)); b.inv = 1; b.hide = false; if (b === G.me) { Cam.yaw = b.h; Cam.snap = true; } };
 Game.dropPeer = u => { Game.noClones(q => q.owner === u); const b = bike(u); if (!b) return; if (hot() && b.hp > 0 && G.ro.includes(u)) UI.kill(u, u, 'q'); b.dispose(); G.bikes.delete(u); };
 
 /* ================= red: empaquetar, recibir, interpolar ================= */
@@ -173,17 +174,20 @@ Game.event = (p, t, d) => {
   else if (t === 't') { const k = PICKS[Math.floor(fin(a, -1))]; if (k) k.at = G.simT + 22; }
   else if (t === 'g') { if (G.host) Game.newRound(performance.now()); }
   else if (t === 'fl') { if (G.host) G.fill = clamp(Math.floor(fin(a)), 0, 16); }
+  else if (t === 'df') { if (G.host) G.dif = clamp(Math.floor(fin(a, 1)), 0, 2); }
   else if (t === 'md') { if (G.host && MODES[a]) Game.setMode(a); }
 };
 
 /* ================= daño, quedar herido y revivir ================= */
 Game.hit = (q, dmg, by, kind, k = [0, 0, 0], stun = 0) => {
-  const a = bike(by), A = bike(root(by)); if (a && mate(a, q)) return; if (a) Game.expose(a); if (a?.bot || a?.cl && A?.bot) if (kind !== 'r') dmg *= .5; if (a?.cl) dmg *= CLONE_DMG;
+  const a = bike(by), A = bike(root(by)); if (a && mate(a, q)) return; if (a) Game.expose(a); if (a?.bot || a?.cl && A?.bot) if (kind !== 'r') dmg *= Bot.D().dm; if (a?.cl) dmg *= CLONE_DMG;
   if (q.cl) { if (a === G.me && a) { UI.hitX = .2; UI.toast('Era un clon'); } if (q.local) Game.popClone(q); else Net.push('h', q.id, 1, by, kind); return; }
-  if (a?.C.rol === 'dano') dmg *= 1.16; if (a && marked(q, a)) dmg *= 1.2; if (a?.local && a.amb > G.simT) dmg *= 1.6; if (A === G.me && A) { G.dealt += dmg; if (a === A) Snd.hit(); UI.pop(q, dmg); }
+  if (a?.C.rol === 'dano') dmg *= 1.16; if (a && marked(q, a)) dmg *= 1.2; if (a?.local && a.amb > G.simT) dmg *= 1.6; if (A === G.me && A) { const d = Game.real(q, dmg, kind); G.dealt += d; if (a === A) Snd.hit(); UI.pop(q, d); q.golpe = .16; }
   if (a && !a.cl && !A.pl) A.dl = (A.dl || 0) + dmg; if (a?.bot || a?.cl) a.ai.hitT = G.simT; if (A && hot()) A.meter = Math.min(100, A.meter + dmg * .7);
   if (q.local) Game.applyHit(q, dmg, by, kind, k, stun); else Net.push('h', q.id, dmg, by, kind, ...k, stun);
 };
+/* Lo que de verdad va a descontar un golpe: el número que se ve es el que baja */
+Game.real = (q, d, kind) => { const f = q.flags, sk = f & F.soak || f & F.wet; if (sk && kind === 'z') d *= 1.6; if (sk && 'fFtQ'.includes(kind)) d *= .6; if (f & F.sp && q.C.id === 'kilo') d *= .5; if (q.C.rol === 'tanque') d *= .85; if (q.down) d *= .45; return f & F.inv ? 0 : d; };
 Game.applyHit = (b, dmg, by, kind, k = [0, 0, 0], stun = 0) => {
   if (b.cl) { Game.popClone(b); return; } if (b.hp <= 0 || b.inv > 0) return; b.vx += k[0]; b.vz += k[2]; if (k[1]) { b.vy = Math.max(b.vy, k[1]); b.gnd = false; }
   if (stun) b.stun = Math.max(b.stun, stun); if (kind === 'o') b.soak = 7; if (!hot()) return; const sk = b.soak > 0 || b.wet > .15; if (sk && kind === 'z') dmg *= 1.6; if (sk && 'fFtQ'.includes(kind)) dmg *= .6;
@@ -216,7 +220,19 @@ Game.reviveStep = (b, dt) => {
 };
 Game.beingRevived = b => { for (const q of mates(b)) if (q.up && (q.local ? q.rvOn : q.flags & F.rev) && hyp(q.x - b.x, q.z - b.z) < REV_R + 1.5) return q; return null; };
 
-/* ================= la moto ================= */
+/* ================= tamaño ================= */
+/* Puntos que chocan: una moto es un círculo; lo demás, uno adelante y otro atrás */
+const puntos = b => { const o = b.C.T.o; if (!o) return [[b.x, b.z]]; const X = Math.sin(b.h) * o, Z = Math.cos(b.h) * o; return [[b.x + X, b.z + Z], [b.x - X, b.z - Z]]; };
+const EN = { x: 0, z: 0, o: null };
+function empuja(b, oy) {
+  const T = b.C.T; if (!T.o) return pushOut(b, T.r, oy); let hit = null; const fx = Math.sin(b.h), fz = Math.cos(b.h);
+  for (const s of [1, -1]) { const p = { x: b.x + fx * T.o * s, z: b.z + fz * T.o * s }, x0 = p.x, z0 = p.z, n = pushOut(p, T.r, oy); if (!n) continue; const dx = p.x - x0, dz = p.z - z0; b.x += dx; b.z += dz; b.h += clamp((dx * fz - dz * fx) * s / T.o * .7, -.07, .07); if (!hit || s > 0) { EN.x = n.x; EN.z = n.z; EN.o = n.o; hit = EN; } }
+  return hit;
+}
+/* Qué tan cerca están dos vehículos, contando su largo: [dx, dz, distancia, distancia a la que se tocan] */
+const roce = (b, o) => { const R = b.C.T.rc + o.C.T.rc; if (!b.C.T.o && !o.C.T.o) { const dx = o.x - b.x, dz = o.z - b.z; return [dx, dz, hyp(dx, dz) || .01, R]; } let m = 1e9, q = null; for (const p of puntos(b)) for (const t of puntos(o)) { const dx = t[0] - p[0], dz = t[1] - p[1], d = hyp(dx, dz); if (d < m) { m = d; q = [dx, dz]; } } return [q[0], q[1], m || .01, R]; };
+
+/* ================= el vehículo ================= */
 Game.stepBike = (b, dt) => {
   const I = b.inp, C = b.C, P = b.pInp, me = b === G.me, dn = b.down, h0 = b.h; b.pvx = b.vx; b.pvz = b.vz;
   for (const k of ['inv', 'stun', 'gunCd', 'kickCd', 'wpCd', 'trCd', 'flash', 'coy', 'oil', 'hyd', 'dashT', 'kickT', 'run', 'cloak', 'soak']) if (b[k] > 0) b[k] -= dt; if (b.dashCd > 0) b.dashCd -= dt * (C.rol === 'explora' ? 1.4 : 1);
@@ -227,7 +243,7 @@ Game.stepBike = (b, dt) => {
   // Agua: mientras más hondo, más lento. Nunca mata.
   const wk = b.wet > 0 && !hyd ? smooth(.1, 1.8, b.wet) : 0, inW = b.wet > .08 && !hyd, cong = C.id === 'congrio', wf = !inW ? 1 : cong ? lerp(.98, .74, wk) : lerp(.74, .36, wk);
   const wantT = !dn && on && (I.turbo && b.turbo > 0 && !b.tOut || kiloOn || zorOn), road = b.gnd && !inW && roadD(b.x, b.z) < 0 ? 1.07 : 1;
-  const vmax = dn ? 5.5 : (b.rvOn ? 12 : C.vel * (kiloOn || zorOn ? 1.5 : wantT ? (b.run > 0 ? 1.55 : 1.42) : b.run > 0 ? 1.28 : 1)) * wf * road * (b.firing ? .87 : 1), thr = on ? (kiloOn || zorOn ? 1 : I.thr) : 0, st = on ? I.st : 0; let drift = false;
+  const vmax = dn ? 5.5 : (b.rvOn ? 12 : C.vel * (b.bot ? b.ai.vm || 1 : 1) * (kiloOn || zorOn ? 1.5 : wantT ? (b.run > 0 ? 1.55 : 1.42) : b.run > 0 ? 1.28 : 1)) * wf * road * (b.firing ? .87 : 1), thr = on ? (kiloOn || zorOn ? 1 : I.thr) : 0, st = on ? I.st : 0; let drift = false;
   if (I.turbo && on && !dn && !kiloOn && !zorOn && !b.tOut) { b.turbo -= 30 * dt; if (b.turbo <= 0) { b.turbo = 0; b.tOut = true; } } else { b.turbo = Math.min(100, b.turbo + 9 * dt); if (b.tOut && (b.turbo > 22 || !I.turbo)) b.tOut = false; }
   if (dash) { const v = lerp(50, 80, clamp(b.dashT / .42, 0, 1)); b.vx = Math.sin(b.dashH) * v; b.vz = Math.cos(b.dashH) * v; b.h += wrapA(b.dashH - b.h) * (1 - Math.exp(-14 * dt)); b.lean = damp(b.lean, 0, 8, dt); vf = v; }
   else if (b.chute) {
@@ -238,22 +254,22 @@ Game.stepBike = (b, dt) => {
     if (b.oil > 0) { b.h += b.oilS * 7 * dt; b.vx *= Math.exp(-.5 * dt); b.vz *= Math.exp(-.5 * dt); b.lean = damp(b.lean, b.oilS * .7, 8, dt); }
     else {
       const k = clamp(Math.abs(vf) / 8, 0, 1) * (1 - .36 * clamp(Math.abs(vf) / 45, 0, 1)) * Math.sign(vf || 1) * (inW ? .8 : 1); b.h += st * C.giro * k * (drift ? 1.55 : 1) * dt;
-      const nl = vl * Math.exp(-(drift ? 1.7 : 6.5) * dt); if (vf > 0 && !drift && !inW) vf += (Math.abs(vl) - Math.abs(nl)) * .45; vl = nl; b.vx = vf * fx + vl * fz; b.vz = vf * fz - vl * fx;
-      if (!drift) { const s = hyp(b.vx, b.vz), g = 1 - Math.exp(-5.5 * dt); if (vf > 0) { b.vx = lerp(b.vx, Math.sin(b.h) * s, g); b.vz = lerp(b.vz, Math.cos(b.h) * s, g); } }
+      const nl = vl * Math.exp(-(drift ? C.T.drf : 6.5 * C.T.agar) * dt); if (vf > 0 && !drift && !inW) vf += (Math.abs(vl) - Math.abs(nl)) * .45; vl = nl; b.vx = vf * fx + vl * fz; b.vz = vf * fz - vl * fx;
+      if (!drift) { const s = hyp(b.vx, b.vz), g = 1 - Math.exp(-5.5 * C.T.agar * dt); if (vf > 0) { b.vx = lerp(b.vx, Math.sin(b.h) * s, g); b.vz = lerp(b.vz, Math.cos(b.h) * s, g); } }
       b.lean = damp(b.lean, clamp(-st * clamp(vf / 18, 0, 1) * (drift ? .85 : .58), -.9, .9), 9, dt);
     }
   } else {
     b.h += st * 1.9 * dt; const s = hyp(b.vx, b.vz), a = Math.atan2(b.vx, b.vz) + st * .75 * dt; if (s > 1) { b.vx = Math.sin(a) * s; b.vz = Math.cos(a) * s; } if (wantT && vf < vmax) { b.vx += fx * 13 * dt; b.vz += fz * 13 * dt; }
     // Mortal hacia atrás: freno en el aire; al soltar termina la vuelta más cercana
-    if (on && !dn && I.thr < 0 && b.airT > .12) b.flip += 7.4 * dt; else { const q = Math.round(b.flip / TAU) * TAU; b.flip += clamp(q - b.flip, -6 * dt, 6 * dt); } b.lean = damp(b.lean, -st * .4, 5, dt);
+    if (on && !dn && I.thr < 0 && b.airT > .12) b.flip += C.T.gira * dt; else { const q = Math.round(b.flip / TAU) * TAU; b.flip += clamp(q - b.flip, -6 * dt, 6 * dt); } b.lean = damp(b.lean, -st * .4, 5, dt);
   }
-  if (I.jump && !P.jump && on && !dn && (b.gnd || b.coy > 0) && !b.chute) { b.vy = Math.max(b.vy, 0) + (inW ? lerp(9.5, 7.6, wk) : 10.8); b.y += .05; b.gnd = false; b.coy = 0; b.airT = 0; if (me) Snd.jump(); if (inW) FX.splash(b.x, b.z, .5); }
+  if (I.jump && !P.jump && on && !dn && (b.gnd || b.coy > 0) && !b.chute) { b.vy = Math.max(b.vy, 0) + (inW ? lerp(9.5, 7.6, wk) : 10.8) * C.T.sal; b.y += .05; b.gnd = false; b.coy = 0; b.airT = 0; if (me) Snd.jump(); if (inW) FX.splash(b.x, b.z, .5); }
   // Electroimán: te arrastra hacia quien lo prendió
   if (b.pull) { const q = bike(b.pull.by); if (!q || !q.up || (b.pull.t -= dt) <= 0) b.pull = null; else { const dx = q.x - b.x, dz = q.z - b.z, d = hyp(dx, dz) || 1, a = d > 4.5 ? 62 : 0; b.vx += dx / d * a * dt; b.vz += dz / d * a * dt; const s = hyp(b.vx, b.vz), m = 30; if (s > m) { b.vx *= m / s; b.vz *= m / s; } if (d < 5) { b.vx *= Math.exp(-7 * dt); b.vz *= Math.exp(-7 * dt); } if (b.dashT > 0) b.dashT = 0; } }
   // Mover y chocar con el mundo
   const oy = b.y, ox = b.x, oz = b.z; b.vy -= GRAV * (dash ? .35 : 1) * dt; for (const a of ['x', 'z']) { const q = Math.abs(b[a]) - (SEA - 18); if (q > 0) b['v' + a] -= Math.sign(b[a]) * q * 7 * dt; } b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; b.x = clamp(b.x, -SEA, SEA); b.z = clamp(b.z, -SEA, SEA);
-  if (hyp(b.vx, b.vz) > 14) Scn.ram(b, kiloOn, dash); const n = pushOut(b, .85, oy);
-  if (n) { const vn = b.vx * n.x + b.vz * n.z; if (vn < 0) { b.vx -= 1.3 * vn * n.x; b.vz -= 1.3 * vn * n.z; const im = -vn; if (im > 9) { FX.sparks(b.x - n.x * .8, b.y + .7, b.z - n.z * .8, 9); Snd.crash(dCam(b), im); if (me) FX.shake = Math.max(FX.shake, im / 50); if (im > (b.run > 0 ? 34 : 21) && !kiloOn) { b.dashT = 0; b.stun = Math.max(b.stun, clamp((im - 14) / 34, .2, .9)); Game.applyHit(b, Math.min((im - 19) * .5, 16), '', 'x'); } } const s = hyp(b.vx, b.vz); if (s > 3 && vf > 0) b.h += wrapA(Math.atan2(b.vx, b.vz) - b.h) * .22; } }
+  if (hyp(b.vx, b.vz) > 14) Scn.ram(b, kiloOn, dash); const n = empuja(b, oy);
+  if (n) { const vn = b.vx * n.x + b.vz * n.z; if (vn < 0) { const s0 = hyp(b.vx, b.vz); b.vx -= 1.04 * vn * n.x; b.vz -= 1.04 * vn * n.z; const im = -vn; { const s1 = hyp(b.vx, b.vz), q = 1 - clamp(im / (s0 || 1), 0, 1); if (s1 > 2 && q > .12) { const k = lerp(s1, s0, smooth(.12, .5, q) * .9) / s1; b.vx *= k; b.vz *= k; } } /* de refilón resbala y conserva la velocidad; de frente, frena */ if (im > 12) { FX.sparks(b.x - n.x * .8, b.y + .7, b.z - n.z * .8, 9); Snd.crash(dCam(b), im); if (me) FX.shake = Math.max(FX.shake, im / 50); if (im > (b.run > 0 ? 44 : 32) && im > s0 * .86 && !kiloOn) { b.dashT = 0; b.stun = Math.max(b.stun, clamp((im - 28) / 60, .12, .4)); Game.applyHit(b, Math.min((im - 30) * .4, 10), '', 'x'); } } const s = hyp(b.vx, b.vz); if (s > 3 && vf > 0) b.h += wrapA(Math.atan2(b.vx, b.vz) - b.h) * .34; } }
   const th = terrainH(b.x, b.z), dp = WATER - th; let g = groundAt(b.x, b.z, Math.max(oy, b.y)); const dry = g > th + .02; if (dp > 0 && !dry) g = Math.max(g, WATER - (hyd ? .05 : .62)); const moved = hyp(b.x - ox, b.z - oz), wasG = b.gnd;
   if (b.y <= g + (wasG && b.vy <= .5 && g > oy - .22 - moved * .32 ? .3 : 0)) {
     const rise = g - oy, land = b.vy; b.y = g; const cl = rise / dt; if (wasG) b.vy = rise > moved * 1.1 + .06 ? 0 : clamp(cl, -14, 22); else b.vy = 0;
@@ -277,33 +293,35 @@ Game.stepBike = (b, dt) => {
 };
 /* El arma va montada en la moto: sigue la mira con un resorte, la arrastra el giro y la sacuden los golpes y el retroceso. */
 Game.aimStep = (b, dt, dh) => {
-  const I = b.inp, rough = b.gnd && !b.wet && roadD(b.x, b.z) > 0 ? b.spd * .0011 : 0, w = G.simT * 31 + b.ai.seed; b.ay += dh * .5; const ty = I.ay + Math.sin(w) * rough, tp = clamp(I.ap, -.7, .9) + Math.sin(w * 1.37) * rough * 1.3;
-  b.avy += (wrapA(ty - b.ay) * 190 - b.avy * 16.5) * dt; b.ay = wrapA(b.ay + b.avy * dt); b.avp += ((tp - b.ap) * 190 - b.avp * 16.5) * dt; b.ap = clamp(b.ap + b.avp * dt, -.8, 1);
+  const I = b.inp, H = !b.bot && !b.cl, rough = b.gnd && !b.wet && roadD(b.x, b.z) > 0 ? b.spd * (H ? .00022 : .0011) : 0, K = H ? 620 : 190, D = H ? 44 : 16.5, w = G.simT * 31 + b.ai.seed; b.ay += dh * .5; const ty = I.ay + Math.sin(w) * rough, tp = clamp(I.ap, -.7, .9) + Math.sin(w * 1.37) * rough * 1.3;
+  b.avy += (wrapA(ty - b.ay) * K - b.avy * D) * dt; b.ay = wrapA(b.ay + b.avy * dt); b.avp += ((tp - b.ap) * K - b.avp * D) * dt; b.ap = clamp(b.ap + b.avp * dt, -.8, 1);
 };
 const aimDir = b => { const c = Math.cos(b.ap); return [Math.sin(b.ay) * c, Math.sin(b.ap), Math.cos(b.ay) * c]; };
 const muzzle = b => { const r = -.55, c = Math.cos(b.h), s = Math.sin(b.h); return [b.x + c * r + Math.sin(b.ay) * 1, b.y + 1.25, b.z - s * r + Math.cos(b.ay) * 1]; };
+/* De dónde se ve salir la bala: la punta del arma dibujada. El tiro que cuenta sale de la altura normal */
+const boca = (b, p) => { const V = CARRO[b.C.id]; if (!V) return p; const k = V.esc, X = V.gun[0] * k, Z = V.gun[2] * k, c = Math.cos(b.h), s = Math.sin(b.h); return [b.x + c * X + s * Z + Math.sin(b.ay), b.y + V.gun[1] * k + Math.sin(b.ap), b.z - s * X + c * Z + Math.cos(b.ay)]; };
 /* Choques entre motos: cada una calcula lo suyo. Caerle encima a otra lo decide quien cae. */
 Game.contact = b => {
   for (const o of G.bikes.values()) {
-    if (o === b || o.hp <= 0 || o.hide) continue; let dx = o.x - b.x, dz = o.z - b.z; const d = hyp(dx, dz) || .01, dy = b.y - o.y; if (d > 2.3 || Math.abs(dy) > 2.2) continue; if (o.cl) continue; if (b.cl) { if (!mate(b, o) && d < 1.9 && Math.abs(dy) < 1.7) { Game.popClone(b); return; } continue; } dx /= d; dz /= d; const t = b.pair[o.id] || 0, fr = mate(b, o);
+    if (o === b || o.hp <= 0 || o.hide) continue; const dy = b.y - o.y; if (Math.abs(o.x - b.x) + Math.abs(o.z - b.z) > 9 || Math.abs(dy) > 1.9 + o.C.T.by * .4) continue; let [dx, dz, d, R] = roce(b, o); if (d > R + .55) continue; if (o.cl) continue; if (b.cl) { if (!mate(b, o) && d < R + .15 && Math.abs(dy) < 1.7) { Game.popClone(b); return; } continue; } dx /= d; dz /= d; const t = b.pair[o.id] || 0, fr = mate(b, o);
     if (!fr && b.vy < -5 && dy > .5 && !b.chute) { if (G.simT - t > 1.5) { b.pair[o.id] = G.simT; const v = -b.vy; Game.hit(o, clamp(10 + v * 1.5, 14, 42), b.id, 'p', [dx * 6, 0, dz * 6], .35); FX.boom(o.x, o.y + .8, o.z, .7, 0xffd9a0); Snd.crash(dCam(b), 26); b.vy = 10.5; if (b === G.me) UI.toast('¡Pisotón!'); } continue; }
-    if (!fr && o.vy < -5 && dy < -.5) continue; const R = 1.75; if (d > R || Math.abs(dy) > 1.5) continue; if (fr) { if (o.down) continue; const p = (R - d) * .5; b.x -= dx * p; b.z -= dz * p; continue; }
+    if (!fr && o.vy < -5 && dy < -.5) continue; if (d > R || Math.abs(dy) > 1.5) continue; if (fr) { if (o.down) continue; const p = (R - d) * .5; b.x -= dx * p; b.z -= dz * p; continue; }
     const ov = (o.pvx ?? o.vx) * dx + (o.pvz ?? o.vz) * dz, bv = b.pvx * dx + b.pvz * dz, cl = bv - ov, ps = (R - d) * .5; b.x -= dx * ps; b.z -= dz * ps; if (cl <= 0) continue;
     const mb = b.C.masa * (b.spT > 0 && b.C.id === 'kilo' ? 3 : 1), mo = o.C.masa * (o.spT > 0 && o.C.id === 'kilo' ? 3 : 1), j = cl * 1.35 * mo / (mb + mo); b.vx -= dx * j; b.vz -= dz * j;
     if (cl > 7 && G.simT - t > .45) { b.pair[o.id] = G.simT; const th = Math.max(0, -ov), fo = Math.max(0, -(Math.sin(o.h) * dx + Math.cos(o.h) * dz)); const dm = o.down ? 0 : Math.min(55, th * .66 * (.35 + .65 * fo) * Math.pow(mo / mb, .7) + Math.max(0, bv) * .07); FX.sparks(b.x + dx, b.y + .8, b.z + dz, 14); Snd.crash(dCam(b), cl); if (dm > 1.5) Game.applyHit(b, dm, o.id, 'r'); else Game.applyHit(b, dm, '', 'x'); if (o === G.me && !o.dead) { G.dealt += dm; UI.pop(b, dm); } if (o.local && hot()) o.meter = Math.min(100, o.meter + dm * .7); }
   }
 };
 /* Bala: primer rival que toca el rayo antes que un muro. fat: cuánto perdona según la distancia. */
-Game.trace = (b, p, d, max, fat) => { const wall = castWorld(p[0], p[1], p[2], d[0], d[1], d[2], max); let q = null, bt = wall + 1.2; for (const o of foes(b)) { const x = o.x - p[0], y = o.y + .95 - p[1], z = o.z - p[2], t = x * d[0] + y * d[1] + z * d[2]; if (t < 0 || t > bt) continue; const R = 1.05 + fat * t; if (x * x + y * y + z * z - t * t < R * R) { bt = t; q = o; } } return { q, t: q ? bt : wall, wall }; };
-Game.gunFx = (b, r, p, d) => { const e = [p[0] + d[0] * r.t, p[1] + d[1] * r.t, p[2] + d[2] * r.t]; if (r.q) FX.sparks(e[0], e[1], e[2], 4, 0xffd27a, 6); else if (r.t < 84) { FX.sparks(e[0], e[1], e[2], 2, 0xffd27a, 4); FX.dust(e[0], e[1], e[2], 0xb99a80, .8); } if (!FX.far(...p, 200)) { const s = Math.min(r.t * .4, 3); FX.line(p[0] + d[0] * s, p[1] + d[1] * s, p[2] + d[2] * s, ...e, 0xffb45a, .055, .03, 6); FX.part(p[0] + d[0] * .5, p[1] + d[1] * .5, p[2] + d[2] * .5, b.vx, 0, b.vz, .05, .42, .3, 0xffc070, 1, 0, 0, 2, 1, 7); if (b === G.me) FX.light(p[0] + d[0] * 1.6, p[1] + .9, p[2] + d[2] * 1.6, 0xffb060, 26, .06); } Snd.gun(dCam(b)); };
+Game.trace = (b, p, d, max, fat) => { const wall = castWorld(p[0], p[1], p[2], d[0], d[1], d[2], max); let q = null, bt = wall + 1.2; for (const o of foes(b)) { const T = o.C.T; for (const c of puntos(o)) { const x = c[0] - p[0], y = o.y + T.by - p[1], z = c[1] - p[2], t = x * d[0] + y * d[1] + z * d[2]; if (t < 0 || t > bt) continue; const R = T.bala + fat * t + (b.inp.pad || 0); if (x * x + y * y + z * z - t * t < R * R) { bt = t; q = o; } } } return { q, t: q ? bt : wall, wall }; };
+Game.gunFx = (b, r, p, d) => { const e = [p[0] + d[0] * r.t, p[1] + d[1] * r.t, p[2] + d[2] * r.t]; if (r.q) FX.sparks(e[0], e[1], e[2], 4, 0xffd27a, 6); else if (r.t < 84) { FX.sparks(e[0], e[1], e[2], 2, 0xffd27a, 4); FX.dust(e[0], e[1], e[2], 0xb99a80, .8); } if (!FX.far(...p, 200)) { const s = Math.min(r.t * .4, 3); p = boca(b, p); if (b.C.T.o) { const X = e[0] - p[0], Y = e[1] - p[1], Z = e[2] - p[2], L = hyp(X, Y, Z) || 1; d = [X / L, Y / L, Z / L]; } FX.line(p[0] + d[0] * s, p[1] + d[1] * s, p[2] + d[2] * s, ...e, 0xffb45a, .055, .03, 6); FX.part(p[0] + d[0] * .5, p[1] + d[1] * .5, p[2] + d[2] * .5, b.vx, 0, b.vz, .05, .42, .3, 0xffc070, 1, 0, 0, 2, 1, 7); if (b === G.me) FX.light(p[0] + d[0] * 1.6, p[1] + .9, p[2] + d[2] * 1.6, 0xffb060, 26, .06); } Snd.gun(dCam(b)); };
 /* A quién seguiría un misil: el más cercano a la mira y a la vista. */
 Game.lock = (b, cone = .2) => { let q = null, m = cone; for (const o of foes(b)) { const dx = o.x - b.x, dz = o.z - b.z, d = hyp(dx, dz); if (d > 120 || d < 4) continue; const a = hyp(wrapA(Math.atan2(dx, dz) - b.ay), Math.atan2(o.y - b.y, d) - b.ap) * (o.down ? 2 : 1) - 1 / d; if (a < m && Game.sees(b, o)) { m = a; q = o; } } return q; };
 const inCone = (b, o, R, c, dy) => { const dx = o.x - b.x, dz = o.z - b.z, d = hyp(dx, dz) || .1; return d < R && Math.abs(wrapA(Math.atan2(dx, dz) - b.ay)) < c + .95 / Math.max(d, 1.5) && Math.abs(o.y - b.y - Math.tan(b.ap) * d) < dy && losClear(b.x, b.y + 1.2, b.z, o.x, o.y + 1, o.z) ? d : 0; };
 Game.arms = (b, dt) => {
   const I = b.inp, P = b.pInp, on = b.stun <= 0 && b.oil <= 0 && !b.frozen && !b.rvOn;
   // Metralleta
-  if (I.gun && on && !b.hot) { b.firing = true; b.run = Math.min(b.run, .3); if (b.gunCd <= 0) { b.gunCd = .1; b.heat += .05; if (b.heat >= 1) b.hot = true; const p = muzzle(b), d = aimDir(b), r = Game.trace(b, p, d, 90, I.fat); Game.gunFx(b, r, p, d); b.avp += rnd(.15, .4); b.avy += rnd(-.45, .45); if (b === G.me) Cam.kick = Math.min(.012, (Cam.kick || 0) + .0022); if (r.q) { const dm = 4 * lerp(1, .5, clamp((r.t - 22) / 60, 0, 1)); if (b === G.me) UI.hitX = Math.max(UI.hitX, .14); if (b.gacc && b.gacc.q !== r.q) Game.flush(b); b.gacc = b.gacc || { q: r.q, d: 0, t: G.simT }; b.gacc.d += dm; } else if (r.t < 88) Game.shotAt(p, d, r.t + .35, 4 * (b.cl ? CLONE_DMG : 1), b.id, 1); } }
-  else b.heat = Math.max(0, b.heat - (b.hot ? .5 : .42) * dt); if (b.hot && b.heat < .12) b.hot = false; if (b.gacc && G.simT - b.gacc.t > .2) Game.flush(b);
+  if (I.gun && on && !b.hot) { b.firing = true; b.run = Math.min(b.run, .3); if (b.gunCd <= 0) { const T = b.C.T, H = !b.bot && !b.cl; b.gunCd = T.cad; b.heat += T.cad / RAFAGA; if (b.heat >= 1) b.hot = true; const p = muzzle(b), d = aimDir(b), r = Game.trace(b, p, d, 90, I.fat); Game.gunFx(b, r, p, d); b.avp += rnd(.15, .4) * (H ? .4 : 1); b.avy += rnd(-.45, .45) * (H ? .3 : 1); if (b === G.me) Cam.kick = Math.min(.012, (Cam.kick || 0) + .0022); if (r.q) { const dm = T.bala1 * lerp(1, .6, clamp((r.t - 30) / 60, 0, 1)); if (b === G.me) UI.hitX = Math.max(UI.hitX, .14); if (b.gacc && b.gacc.q !== r.q) Game.flush(b); b.gacc = b.gacc || { q: r.q, d: 0, t: G.simT }; b.gacc.d += dm; } else if (r.t < 88) Game.shotAt(p, d, r.t + .35, T.bala1 * .5 * (b.cl ? CLONE_DMG : 1), b.id, 1); } }
+  else b.heat = Math.max(0, b.heat - (b.hot ? .75 : .6) * dt); if (b.hot && b.heat < .12) b.hot = false; if (b.gacc && G.simT - b.gacc.t > .2) Game.flush(b);
   // Patada
   if (I.kick && !P.kick && on && b.kickCd <= 0) { b.kickCd = .85; b.kickT = .35; Net.push('q', b.id); Snd.kick(dCam(b)); { const X = b.x + Math.sin(b.ay) * 1.7, Z = b.z + Math.cos(b.ay) * 1.7; for (const o of [...near(X, Z)]) if (o.dst !== undefined && LIGHT[DEST[o.dst].t] && hyp(Math.max(Math.abs(X - o.x) - o.hw, 0), Math.max(Math.abs(Z - o.z) - o.hd, 0)) < 1.6 && Math.abs(o.y0 - b.y) < 2) Scn.smash(o.dst, b.id, true); } let t = null, m = 3.7; for (const o of foes(b)) { const d = hyp(o.x - b.x, o.z - b.z); if (d < m && Math.abs(o.y - b.y) < 1.9) { m = Math.max(d, .05); t = o; } } if (t) { const dx = (t.x - b.x) / m, dz = (t.z - b.z) / m; Game.hit(t, 14, b.id, 'k', [dx * 19, 4, dz * 19], .45); FX.sparks(t.x - dx, t.y + .9, t.z - dz, 12, 0xffffff); if (b === G.me) FX.shake = Math.max(FX.shake, .15); } }
   // Arma recogida
@@ -393,12 +411,12 @@ Game.stepProj = dt => {
     }
     if (end) { FX.put(p.mesh); G.proj.delete(id); }
   }
-  for (const m of G.mines.values()) { m.t += dt; m.mesh.scale.setScalar(m.t < .3 ? m.t / .3 : 1 + .06 * Math.sin(m.t * 9)); if (m.t > 80) { G.mines.delete(m.id); FX.put(m.mesh); continue; } if (m.t < .6) continue; for (const b of G.bikes.values()) if (b.local && b.hp > 0 && !b.hide && b.inv <= 0 && (root(b.id) !== m.by || m.t > 3) && !(teams() && b.tm === m.tm && root(b.id) !== m.by) && hyp(b.x - m.x, b.z - m.z) < 2 && Math.abs(b.y - m.y) < 1.6) { Net.push('x', m.id); const a = bike(m.by); if (a?.local && a !== b) a.meter = Math.min(100, a.meter + 24); Game.popMine(m.id); Scn.blast(m.x, m.y + .5, m.z, 4.4, 60, m.by); Game.applyHit(b, (a?.bot ? .5 : 1) * 34, m.by === b.id ? '' : m.by, m.by === b.id ? 'x' : 'i', [rnd(-6, 6), 11, rnd(-6, 6)], .4); break; } }
+  for (const m of G.mines.values()) { m.t += dt; m.mesh.scale.setScalar(m.t < .3 ? m.t / .3 : 1 + .06 * Math.sin(m.t * 9)); if (m.t > 80) { G.mines.delete(m.id); FX.put(m.mesh); continue; } if (m.t < .6) continue; for (const b of G.bikes.values()) if (b.local && b.hp > 0 && !b.hide && b.inv <= 0 && (root(b.id) !== m.by || m.t > 3) && !(teams() && b.tm === m.tm && root(b.id) !== m.by) && hyp(b.x - m.x, b.z - m.z) < 2 && Math.abs(b.y - m.y) < 1.6) { Net.push('x', m.id); const a = bike(m.by); if (a?.local && a !== b) a.meter = Math.min(100, a.meter + 24); Game.popMine(m.id); Scn.blast(m.x, m.y + .5, m.z, 4.4, 60, m.by); Game.applyHit(b, (a?.bot ? Bot.D().dm : 1) * 34, m.by === b.id ? '' : m.by, m.by === b.id ? 'x' : 'i', [rnd(-6, 6), 11, rnd(-6, 6)], .4); break; } }
   for (const m of G.oils.values()) { m.t += dt; m.mesh.scale.setScalar(3.7 * Math.min(1, m.t * 4) * clamp((17 - m.t) / 1.5, .01, 1)); m.mesh.scale.y = 1; if (m.fire > 0) { m.fire -= dt; if (m.fire <= 0) m.t = Math.max(m.t, 16.4); if (!FX.far(m.x, m.y, m.z, 140) && Math.random() < dt * 60 * FX.amt) flames(m.x, m.y, m.z, 3.2, 3); scorchIn(m.x, m.y, m.z, 3.8, m.fby, 'Q', 9, .5); } if (m.t > 17) { G.oils.delete(m.id); FX.put(m.mesh); continue; } if (m.fire) continue; for (const b of G.bikes.values()) if (b.local && b.gnd && b.hp > 0 && !b.down && b.oil <= 0 && b.inv <= 0 && root(b.id) !== m.by && !(teams() && b.tm === m.tm) && b.spd > 7 && hyp(b.x - m.x, b.z - m.z) < 3.8 && Math.abs(b.y - m.y) < 1 && G.simT - (b.oilAt ?? -9) > 2.5) { b.oilAt = G.simT; b.oil = 1.35; b.oilS = Math.random() < .5 ? -1 : 1; Snd.blop(dCam(b)); Game.applyHit(b, 4, m.by, 'r'); if (b === G.me) UI.toast('¡Aceite!'); } }
   for (const [id, s] of G.smokes) { s.t += dt; if (s.t > s.L) G.smokes.delete(id); }
   // Estelas de Zorzal: quema a quien la cruce, lo decide quien la cruza
   for (const b of G.bikes.values()) if (b.C.id === 'zorzal' && b.spT > 0 && b.hp > 0 && !b.hide) { b.trT -= dt; if (b.trT <= 0) { b.trT = .05; let t = G.trails.get(b.id); if (!t) G.trails.set(b.id, t = []); t.push({ x: b.x - Math.sin(b.h) * 1.2, y: b.y, z: b.z - Math.cos(b.h) * 1.2, l: 5.5, brk: !b.tOn }); b.tOn = true; if (b.local) Scn.burnAt(b.x, b.z, .5, b.id); } } else b.tOn = false;
-  for (const [id, t] of G.trails) { for (const n of t) n.l -= dt; while (t.length && t[0].l <= 0) t.shift(); if (!t.length) { G.trails.delete(id); continue; } const a = bike(id); for (const b of G.bikes.values()) if (b.local && root(b.id) !== id && b.hp > 0 && !b.hide && b.trCd <= 0 && !(a && mate(a, b))) for (const n of t) if (Math.abs(n.x - b.x) < 1.15 && Math.abs(n.z - b.z) < 1.15 && b.y - n.y < 1.3 && n.y - b.y < 1) { b.trCd = .5; Game.applyHit(b, a?.bot ? 11 : 18, id, 't'); FX.sparks(b.x, b.y + .6, b.z, 8, 0xff9a4a); if (a?.local) a.meter = Math.min(100, a.meter + 10); break; } }
+  for (const [id, t] of G.trails) { for (const n of t) n.l -= dt; while (t.length && t[0].l <= 0) t.shift(); if (!t.length) { G.trails.delete(id); continue; } const a = bike(id); for (const b of G.bikes.values()) if (b.local && root(b.id) !== id && b.hp > 0 && !b.hide && b.trCd <= 0 && !(a && mate(a, b))) for (const n of t) if (Math.abs(n.x - b.x) < 1.15 && Math.abs(n.z - b.z) < 1.15 && b.y - n.y < 1.3 && n.y - b.y < 1) { b.trCd = .5; Game.applyHit(b, 18 * (a?.bot ? Bot.D().dm * 1.2 : 1), id, 't'); FX.sparks(b.x, b.y + .6, b.z, 8, 0xff9a4a); if (a?.local) a.meter = Math.min(100, a.meter + 10); break; } }
 };
 Game.pickup = b => {
   for (let i = 0; i < PICKS.length; i++) { const k = PICKS[i]; if (k.at > G.simT || Math.abs(k.x - b.x) > 2.3 || Math.abs(k.z - b.z) > 2.3 || Math.abs(k.y - b.y) > 2.6) continue; const w = WEAPS[k.k], p = POWS[k.k];
@@ -408,9 +426,9 @@ Game.pickup = b => {
 };
 
 /* ================= paso general ================= */
-Game.step = dt => {
+Game.step = dt => { Bot.cola--;
   G.simT += dt; const now = performance.now(); if (hot()) G.zone = zoneAt(G.zc, Math.max(0, now - G.fightAt + (G.zSkip || 0)) / 1000);
-  if ((G.bT = (G.bT || 0) - dt) <= 0) { G.bT = .08; for (const b of G.bikes.values()) if (b.hp > 0 && !b.hide) { const i = b.bush; b.bush = b.y - Math.max(terrainH(b.x, b.z), WATER - .7) < 1.6 ? i >= 0 && !Scn.burnt[i] && hyp(b.x - REEDS[i].x, b.z - REEDS[i].z) < REEDS[i].r + .5 ? i : bushAt(b.x, b.z) : -1; if (b.flags & F.gun || b.flags & F.sp && b.C.id !== 'sereno') Game.expose(b); } }
+  if ((G.bT = (G.bT || 0) - dt) <= 0) { G.bT = .08; for (const b of G.bikes.values()) if (b.hp > 0 && !b.hide) { const i = b.bush; b.bush = b.y - Math.max(terrainH(b.x, b.z), WATER - .7) < 1.6 ? i >= 0 && !Scn.burnt[i] && hyp(b.x - REEDS[i].x, b.z - REEDS[i].z) < REEDS[i].r + .5 - b.C.T.mata ? i : bushAt(b.x, b.z, b.C.T.mata) : -1; if (b.flags & F.gun || b.flags & F.sp && b.C.id !== 'sereno') Game.expose(b); } }
   for (const b of [...G.bikes.values()]) if (b.local && b.hp > 0 && !b.hide) { if (b.bot || b.cl) Bot.think(b, dt); Game.stepBike(b, dt); }
   Game.stepProj(dt); Game.stepPosts(dt); Scn.step(dt); if (G.me && G.phase === 'wait') { G.me.hp = G.me.C.vida; G.me.down = false; if (G.me.meter < 100) G.me.meter = Math.min(100, G.me.meter + 20 * dt); if (G.me.hide) Game.freeSpawn(G.me); }
 };
