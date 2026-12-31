@@ -12,7 +12,7 @@ G.mu = new Set(); G.au = new Map(); Net.k = 1 + Math.floor(Math.random() * 1e9);
 Volver.leer = () => {
   let best = null, mia = ''; const now = Date.now(), rec = performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload'; try { mia = sessionStorage.getItem(GAME.id + '.tab') || ''; } catch { }
   try {
-    for (const k of Object.keys(localStorage)) { if (!k.startsWith(GAME.id + '.r.')) continue; let r = null; try { r = JSON.parse(localStorage.getItem(k)); } catch { } const age = now - fin(r?.at); if (!r || !(age < VOL_T) || r.v !== 8) { localStorage.removeItem(k); continue; }
+    for (const k of Object.keys(localStorage)) { if (!k.startsWith(GAME.id + '.r.')) continue; let r = null; try { r = JSON.parse(localStorage.getItem(k)); } catch { } const age = now - fin(r?.at); if (!r || !(age < VOL_T) || r.v !== NV) { localStorage.removeItem(k); continue; }
       if (!k.startsWith(Volver.pre) || !/^[a-z0-9]{6}$/.test(r.u)) continue; const m = r.u === mia; if (!(r.fin || age > 4000 || m && rec)) continue; if (!best || m || r.at > best.at && best.u !== mia) best = r; }
   } catch { } return best;
 };
@@ -21,15 +21,23 @@ const FOTO = ['x', 'y', 'z', 'h', 'vx', 'vy', 'vz', 'hp', 'sh', 'turbo', 'meter'
 Volver.guarda = cierra => {
   if (Volver.on || !G.in || G.phase !== 'fight' && G.phase !== 'count' || !G.ro.includes(Net.uid) || !G.me) return; const now = performance.now(); Volver.sT = now; Volver.sv = 1;
   const hum = G.ro.filter(id => !isBot(id) && id !== Net.uid && Net.P.has(id)), B = []; for (const id of G.ro) { const b = bike(id); if (b && b !== G.me) B.push({ ...foto1(b), c: b.ch, n: b.name }); }
-  const r = { v: 8, at: Date.now(), fin: cierra ? 1 : 0, u: Net.uid, n: G.nick, c: G.ch, hum, m: Game.matchState(), el: Math.round(now - G.fightAt), yo: foto1(G.me), B, dr: [...G.drops.values()].map(d => [d.id, d.k, d.n, d.x, d.y, d.z]), sc: Volver.mapa(), st: [G.kills, G.downs, G.revs, Math.round(G.dealt), G.place, G.out ? 1 : 0, G.deadAt ? 1 : 0, G.killer || ''] };
+  const r = { v: NV, at: Date.now(), fin: cierra ? 1 : 0, u: Net.uid, n: G.nick, c: G.ch, hum, m: Game.matchState(), el: Math.round(now - G.fightAt), yo: foto1(G.me), B, dr: [...G.drops.values()].map(d => [d.id, d.k, d.n, d.x, d.y, d.z]), sc: Volver.mapa(), st: [G.kills, G.downs, G.revs, Math.round(G.dealt), G.place, G.out ? 1 : 0, G.deadAt ? 1 : 0, G.killer || ''] };
   try { localStorage.setItem(Volver.pre + Net.uid, JSON.stringify(r)); sessionStorage.setItem(GAME.id + '.tab', Net.uid); } catch { }
 };
 /* Todo lo quemado y roto, venga de quien venga */
 Volver.mapa = () => { let s = ''; for (let i = 0; i < Scn.own.length; i += 6) { let v = 0; for (let k = 0; k < 6 && i + k < Scn.own.length; k++) if (i + k < Scn.nb ? Scn.burnt[i + k] : Scn.brk[i + k - Scn.nb]) v |= 1 << k; s += B64[v]; } return G.seed.toString(36) + '.' + s.replace(/A+$/, ''); };
 addEventListener('pagehide', () => Volver.guarda(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) Volver.guarda(true); }); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
+/* Cambiar de app, contestar una llamada o bloquear la pantalla: en sala, un bot maneja tu vehículo hasta que vuelvas; solo contra bots, la ronda te espera */
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(Volver.idT); if (!document.hidden) { Volver.ido = 0; Snd.ctx?.resume?.().catch(() => { }); despierto(); return; } for (const s of [...KD.keys()]) lift(s); Snd.ctx?.suspend?.().catch(() => { });
+  if (!G.in || !enRonda() || !G.me || G.me.hp <= 0) return; if (![...Net.P.values()].some(p => !p.gone && p.in)) { if (G.phase === 'fight' && !Volver.esp) { Volver.esp = 1; UI.big(TOUCH ? 'Toca para seguir' : 'Haz clic para seguir', 1e9, true); } } else Volver.idT = setTimeout(() => { if (document.hidden) Volver.ido = 1; }, 1500);
+});
+/* Que la pantalla no se apague a media ronda */
+let velaL = null; const despierto = async () => { if (!TOUCH || !G.in || document.hidden || velaL && !velaL.released) return; try { velaL = await navigator.wakeLock?.request('screen'); } catch { } };
+
 /* Al volver no hubo clic: el sonido parte con lo primero que se toque */
-for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { Volver.sigue(); if (G.in && Snd.ctx?.state !== 'running') Snd.start(); }, true);
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { Volver.sigue(); if (G.in) { if (Snd.ctx?.state !== 'running') Snd.start(); despierto(); } }, true);
 
 /* Si estabas solo contra bots, la ronda te espera quieta hasta que toques algo */
 Volver.sigue = () => { if (Volver.esp) { Volver.esp = 0; UI.big('', 0); UI.hint(); } };

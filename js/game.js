@@ -38,9 +38,9 @@ Game.hostOf = () => {
 Game.election = now => {
   const h = Game.hostOf(); if (G.host && h !== Net.uid) Game.stepDown(); G.hostU = h;
   if (!G.in || Net.state === 'busca' || (Net.state === 'sala' && now - Net.okAt < 1600)) { G.noHost = now; return; }
-  const hp = Net.P.get(h), bad = !h || (h !== Net.uid && hp && hp.hid && !document.hidden) || (h !== Net.uid && hp && now - hp.at > 6000);
+  const cel = u => u === Net.uid ? +LITE : Net.P.get(u)?.mv ? 1 : 0, hp = Net.P.get(h), bad = !h || (h !== Net.uid && hp && hp.hid && !document.hidden) || (h !== Net.uid && hp && now - hp.at > 6000) || (!LITE && !document.hidden && h !== Net.uid && hp?.mv && !enRonda());
   if (!bad) { G.noHost = now; return; }
-  const cand = [Net.uid, ...[...Net.P.values()].filter(p => p.in && !p.gone && (!p.hid || document.hidden) && now - p.at < 6000 && p.u !== h).map(p => p.u)].sort();
+  const cand = [Net.uid, ...[...Net.P.values()].filter(p => p.in && !p.gone && (!p.hid || document.hidden) && now - p.at < 6000 && p.u !== h).map(p => p.u)].sort((a, b) => cel(a) - cel(b) || (a < b ? -1 : 1));
   if (now - G.noHost > 900 && cand[0] === Net.uid && (!document.hidden || cand.length === 1)) { G.host = true; G.T = Math.max(G.T, hp ? fin(hp.m?.T) : 0) + (cand.length === 1 && !hp && enRonda() ? -.5 : 1); /* si el que quedó aislado soy yo, al volver manda la sala */ G.hostU = Net.uid; for (const b of G.bo) { const q = bike(b[0]); if (q) { q.local = true; q.owner = Net.uid; q.buf.length = 0; } } if (G.phase === 'none') Game.setPhase('wait'); }
 };
 Game.stepDown = () => { G.host = false; Game.noClones(q => isBot(root(q.id))); for (const q of G.bikes.values()) if (q.bot) { q.local = false; q.buf.length = 0; if (q.sup) { q.sup = 0; q.bot = false; } } };
@@ -114,11 +114,11 @@ Game.dropPeer = u => { Game.noClones(q => q.owner === u); const b = bike(u); if 
 
 /* ================= red: empaquetar, recibir, interpolar ================= */
 const q20 = v => Math.round(v * 20), q100 = v => Math.round(v * 100), q10 = v => Math.round(v * 10);
-Game.pack = () => { const o = []; for (const b of G.bikes.values()) if (b.local && (b.bot || G.in)) o.push([b.id, q20(b.x), q20(b.y), q20(b.z), q100(wrapA(b.h)), q100(wrapA(b.pitch + b.flip)), q100(b.lean), q10(b.vx), q10(b.vy), q10(b.vz), Math.ceil(Math.max(b.hp, 0)), Math.round(b.sh), b.flags, G.r, q100(wrapA(b.ay)), q100(b.ap), b.wpn ? WK.indexOf(b.wpn.k) : 0]); return o; };
+Game.pack = () => { const o = [], H = G.host && G.phase === 'fight' ? [...G.bikes.values()].filter(q => !q.bot && !q.cl) : null; let i = 0; for (const b of G.bikes.values()) if (b.local && (b.bot || G.in) && !(H && b.bot && !b.sup && !b.cl && b.hp > 0 && (Net.tick + i++) % 3 && !H.some(q => hyp(q.x - b.x, q.z - b.z) < 150))) o.push([b.id, q20(b.x), q20(b.y), q20(b.z), q100(wrapA(b.h)), q100(wrapA(b.pitch + b.flip)), q100(b.lean), q10(b.vx), q10(b.vy), q10(b.vz), Math.ceil(Math.max(b.hp, 0)), Math.round(b.sh), b.flags, G.r, q100(wrapA(b.ay)), q100(b.ap), b.wpn ? WK.indexOf(b.wpn.k) : 0]); return o; };
 const UNQ = [0, .05, .05, .05, .01, .01, .01, .1, .1, .1, 1, 1, 1, 1, .01, .01, 1];
 Game.ingest = (p, s) => {
   const id = str(s[0], 7); if (isClone(id)) { Game.ingClone(p, id, s); return; } const bot = isBot(id); let b = bike(id); const au = bot ? null : G.host ? b?.sup ? { n: b.sup } : null : G.au.get(id), aj = !bot && id !== p.u;
-  if (aj) { if (G.host || p.u !== G.hostU || !au) return; if (id === Net.uid) { const v = s.map((q, i) => i ? q * UNQ[i] : 0); au.row = v; if (!Volver.on && G.me && G.me.hp > 0 && G.me.sr0 === G.r && Volver.ack !== au.n) Volver.toma(G.me, v, au.n); return; } if (b && (b.ch !== au.c)) { b.dispose(); G.bikes.delete(id); b = null; } if (!b) { b = new Bike(id, au.c, au.nm, p.u); const i = G.ro.indexOf(id); if (i >= 0) b.tm = G.te[i]; G.bikes.set(id, b); } }
+  if (aj) { if (G.host || p.u !== G.hostU || !au) return; if (id === Net.uid) { const v = s.map((q, i) => i ? q * UNQ[i] : 0); au.row = v; if (!Volver.on && !Volver.ido && G.me && G.me.hp > 0 && G.me.sr0 === G.r && Volver.ack !== au.n) Volver.toma(G.me, v, au.n); return; } if (b && (b.ch !== au.c)) { b.dispose(); G.bikes.delete(id); b = null; } if (!b) { b = new Bike(id, au.c, au.nm, p.u); const i = G.ro.indexOf(id); if (i >= 0) b.tm = G.te[i]; G.bikes.set(id, b); } }
   else if (bot ? (G.host || G.hostU !== p.u) : au && p.ack !== au.n) return; if (bot && !b) return; if (!aj && b?.sup) Volver.suelta(b, p);
   if (!bot && !aj && (!b || b.ch !== p.c || b.name !== (p.n || CHARS[p.c].name))) { const old = b; if (b) b.dispose(); b = new Bike(id, p.c, p.n || CHARS[p.c].name, p.u); if (old) { b.sr = old.sr; b.tm = old.tm; } else { const i = G.ro.indexOf(id); if (i >= 0) b.tm = G.te[i]; } G.bikes.set(id, b); }
   if (b.owner !== p.u) b.buf.length = 0; b.local = false; b.owner = p.u; const t = fin(p.last.t), l = b.buf[b.buf.length - 1]; if (l && t <= l[0]) return; const v = s.map((q, i) => i ? q * UNQ[i] : t); b.buf.push(v); if (b.buf.length > 24) b.buf.shift();

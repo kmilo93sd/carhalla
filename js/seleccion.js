@@ -30,7 +30,7 @@ Sel.init = () => {
   Sel.previo(); Sel.hoja(G.tn || 0).then(() => setTimeout(() => Sel.hoja(G.tn ? 0 : 1), 1500));
 };
 /* La versión de celular pesa poco y llega primero: así pasar de uno a otro es inmediato, y al rato se cambia sola por la de detalle */
-Sel.previo = () => { if (Mdl.on) for (const t of [0, 1]) Sel.orden.forEach((i, j) => { const k = vKey(i, t); if (!Mdl.ready(k + Mdl.x)) Mdl.want(k + '.l', (t === (G.tn || 0) ? 2 : 2.5) + j * .01); }); };
+Sel.previo = () => { if (Mdl.on && !LITE) for (const t of [0, 1]) Sel.orden.forEach((i, j) => { const k = vKey(i, t); if (!Mdl.ready(k + Mdl.x)) Mdl.want(k + '.l', (t === (G.tn || 0) ? 2 : 2.5) + j * .01); }); };
 /* Adelanta en la cola el modelo de un vehículo que probablemente se va a ver */
 Sel.pide = (i, pr) => { if (Mdl.on && window.READY) Mdl.want(vKey(i, G.tn) + Mdl.x, pr); };
 Sel.paso = d => { const O = Sel.orden; UI.choose(O[(O.indexOf(G.ch) + d + O.length) % O.length]); };

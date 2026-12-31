@@ -1,5 +1,7 @@
 /* Arranque, calidad gráfica, cámara, entradas y bucle. */
-const save = () => { if (window.NOREN) return; try { localStorage.setItem(GAME.id, JSON.stringify({ n: G.nick || $('nick').value, c: G.ch, s: Snd.on, q: Qual.pick, px: Qual.px, tp: G.tp, tn: G.tn })); } catch { } };
+const save = () => { if (window.NOREN) return; try { localStorage.setItem(GAME.id, JSON.stringify({ n: G.nick || $('nick').value, c: G.ch, s: Snd.on, q: Qual.pick, px: Qual.px, tp: G.tp, tn: G.tn, o: Opt })); } catch { } };
+/* Gustos del control táctil: tamaño, sensibilidad, zurdo, disparo solo y vibración */
+const Opt = { sz: 1, se: 1, zu: 0, au: 0, vi: 1 }, OSZ = [.88, 1, 1.16], OSE = [.65, 1, 1.4, 1.85], vib = ms => { if (TOUCH && Opt.vi) try { navigator.vibrate?.(ms); } catch { } };
 /* Sin 3D: se avisa en vez de quedar cargando */
 const mkRen = () => { try { return new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: !!window.HOLD }); } catch (e) { $('boot').textContent = 'Este navegador no puede mostrar 3D. Prueba con otro, o activa la aceleración por hardware.'; throw e; } };
 const ren = window.NOREN ? { shadowMap: {}, capabilities: {}, domElement: $('cv') } : mkRen(), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(66, 1, LITE ? .6 : .25, LITE ? 1900 : 2600);
@@ -11,7 +13,7 @@ const QL = [ // resolución, sombra, radio de sombra, radio de trozos, vegetaci�
 /* Celular: un solo nivel sencillo, sin sombras ni posproceso. Solo cambia la resolución, contada en pixeles totales */
 if (LITE) QL[0] = { n: 'Celular', sh: 0, sr: 46, R: 118, veg: .16, amt: .32, post: 0, fog: .003 };
 const PXL = [{ n: 'rápida', px: .4e6 }, { n: 'normal', px: .72e6 }, { n: 'nítida', px: 1.3e6 }];
-const Qual = { lv: LITE ? 0 : 1, pick: -1, px: 1, max: 2, lights: LITE ? 1 : 3, pr: 1, post: null, hi: 0, lo: 0, cambios: 0, perdido: 0 };
+const Qual = { lv: LITE ? 0 : 1, pick: -1, px: 1, max: 2, lights: LITE ? 1 : 3, pr: 1, post: null, hi: 0, lo: 0, cambios: 0, perdido: 0, k: 1, tope: 60, bl: 0, rondas: [], ac: [0, 0, 999] };
 Qual.set = lv => {
   Qual.lv = lv; const q = QL[lv]; Stream.R = q.R; Stream.veg = q.veg; FX.amt = q.amt; Qual.pr = Math.min(devicePixelRatio || 1, q.pr); if (window.NOREN) return; scene.fog.density = q.fog; World.seaU.fogD.value = q.fog; FX.mesh.material.uniforms.fd.value = q.fog;
   if (LITE) { size(); Qual.label(); return; }
@@ -20,11 +22,20 @@ Qual.set = lv => {
 };
 Qual.name = () => LITE ? PXL[Qual.px].n : Qual.pick < 0 ? 'auto (' + QL[Qual.lv].n.toLowerCase() + ')' : QL[Qual.lv].n.toLowerCase();
 Qual.label = () => { const b = $('bqual'); if (b) b.textContent = 'Gráficos: ' + Qual.name(); };
-Qual.go = i => { if (LITE) { Qual.px = i; size(); Qual.label(); } else { Qual.pick = i; Qual.set(i < 0 ? 1 : i); Qual.max = 2; Qual.hi = 0; } Qual.lo = 0; save(); };
-/* Datos para saber qué pasa en un equipo ajeno */
-Qual.diag = () => { const g = ren.getContext?.(); if (!g) return []; const d = g.getExtension('WEBGL_debug_renderer_info'), P = Qual.post; return [
-  ['Gráfica', String(d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)).slice(0, 90)], ['Cuadros por segundo', `${Math.round(G.fps || 0)}, el peor ${Math.round(Qual.min || 0)}`], ['Resolución', `${g.drawingBufferWidth} x ${g.drawingBufferHeight}`], ['Pantalla', `${innerWidth} x ${innerHeight}, densidad ${r2(devicePixelRatio || 1)}${VP.rot ? ', de lado' : ''}`],
-  ['Modo', `${LITE ? 'celular' : 'computador'}, ${Qual.name()}${P ? ', con efectos' : ''}`], ['Entrada', `${TOUCH ? 'táctil' : 'mouse'}, dedo ${COARSE ? 'sí' : 'no'}, puntero fino ${FINE ? 'sí' : 'no'}, toques ${navigator.maxTouchPoints || 0}`], ['Profundidad', `${g.getParameter(g.DEPTH_BITS)} bits, bordes ${g.getParameter(g.SAMPLES)}x, textura ${g.getParameter(g.MAX_TEXTURE_SIZE)}`], ['Cambios de resolución', `${Qual.cambios}, gráfica perdida ${Qual.perdido}`], ['Carga', `${Math.round(World.loadMs)} ms, ${Stream.live.size} trozos`], ['Mouse', `${Cam.lock ? 'tomado' : Cam.libre ? 'libre' : 'sin tomar'}`], ['Modelos', Mdl.on ? `${Mdl.got} de ${Mdl.tot}, ${r2(Mdl.kb / 1024)} MB${Mdl.err ? ', ' + Mdl.err + ' fallaron' : ''}` : 'antiguos'], ['Versión', '5.0']]; };
+Qual.go = i => { if (LITE) { Qual.px = i; Qual.k = 1; Qual.tope = 60; size(); Qual.label(); } else { Qual.pick = i; Qual.set(i < 0 ? 1 : i); Qual.max = 2; Qual.hi = 0; } Qual.lo = 0; save(); };
+/* Datos para saber qué pasa en un equipo ajeno: todo cabe en una sola foto de la pantalla */
+let BAT = null, bat0 = 0; try { navigator.getBattery?.().then(b => { BAT = b; bat0 = b.level; }).catch(() => { }); } catch { }
+Qual.diag = () => {
+  const g = ren.getContext?.(); if (!g) return []; const d = g.getExtension('WEBGL_debug_renderer_info'), N = navigator.connection || {}, V = Net.room?.via?.() || { d: 0, r: 0 }, s1 = v => (v / 1000).toFixed(1).replace('.', ','), mb = v => (v / 1048576).toFixed(1).replace('.', ','), min = Net.t0 ? Math.max((performance.now() - Net.t0) / 60000, .05) : 0, J = [...Net.P.values()].filter(p => !p.gone).map(p => Math.round(p.jit || 0)), M = performance.memory; Net.room?.mide?.();
+  return [
+    ['Versión', `${document.querySelector('script[src*="main.js"]')?.getAttribute('src').split('?v=')[1] || '?'}, ${LITE ? 'celular' : 'computador'}, ${TOUCH ? 'táctil' : 'mouse'}${COARSE ? ', dedo' : ''}${Mdl.on ? '' : ', modelos antiguos'}`],
+    ['Carga', HITOS.map(([n, t]) => `${n} ${s1(t)}`).join(', ') + ' s'], ['Modelos', `${Mdl.got} de ${Mdl.tot}, ${r2(Mdl.kb / 1024)} MB${Mdl.err ? ', ' + Mdl.err + ' fallaron' : ''}`],
+    ['Cuadros por segundo', `${Math.round(G.fps || 0)}, el peor ${Math.round(Qual.min || 0)}, tope ${LITE ? Qual.tope : 'libre'}`], ['Rondas (promedio/peor)', Qual.rondas.map(r => `${r[0]}/${r[1]}`).join('  ') || 'ninguna todavía'],
+    ['Resolución', `${g.drawingBufferWidth} x ${g.drawingBufferHeight}, ${Qual.name()}${LITE ? ' al ' + Math.round(Qual.k * 100) + '%' : ''}, ${Qual.cambios} cambios${Qual.perdido ? ', gráfica perdida ' + Qual.perdido : ''}`], ['Pantalla', `${innerWidth} x ${innerHeight}, densidad ${r2(devicePixelRatio || 1)}${VP.rot ? ', de lado' : ''}${document.fullscreenElement ? ', completa' : ''}`],
+    ['Red', `${N.type || '?'} ${N.effectiveType || ''} ${N.downlink ? N.downlink + ' Mbps' : ''}, directo ${V.d}, relevo ${V.r}, ida y vuelta ${Net.ping ? Math.round(Net.ping) + ' ms' : '?'}${J.length ? ', varía ' + J.join('/') : ''}${G.host ? ', anfitrión' : ''}`], ['Datos por minuto', min ? `baja ${mb((Net.baja || 0) / min)} MB, sube ${mb((Net.sub || 0) / min)} MB, en ${Math.round(min)} min` : 'sin jugar'],
+    ['Batería', BAT ? `${Math.round(BAT.level * 100)}%, al abrir ${Math.round(bat0 * 100)}%${BAT.charging ? ', cargando' : ''}` : 'sin dato'], ['Memoria', `${M ? Math.round(M.usedJSHeapSize / 1048576) + ' MB' : '?'}, equipo ${navigator.deviceMemory || '?'} GB, ${navigator.hardwareConcurrency || '?'} núcleos`],
+    ['Gráfica', String(d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)).slice(0, 70)], ['Dibujo', `${g.getParameter(g.DEPTH_BITS)} bits, bordes ${g.getParameter(g.SAMPLES)}x, textura ${g.getParameter(g.MAX_TEXTURE_SIZE)}, ${Stream.live.size} trozos${Qual.post ? ', con efectos' : ''}`]];
+};
 /* Un solo pixel con un valor imposible (infinito o sin número) se riega con el brillo y tapa la pantalla de blanco.
    Se revisa bit a bit, porque algunas gráficas optimizan la comparación normal y la saltan */
 const SANO = 'vec3 sano(vec3 c,float m){uvec3 b=floatBitsToUint(c)&0x7f800000u;return vec3(b.x==0x7f800000u?0.:clamp(c.x,0.,m),b.y==0x7f800000u?0.:clamp(c.y,0.,m),b.z==0x7f800000u?0.:clamp(c.z,0.,m));}';
@@ -53,8 +64,10 @@ Qual.build = () => {
 };
 /* Cambiar el tamaño borra el lienzo: por eso se vuelve a dibujar ahí mismo, y nunca si no cambió nada */
 const size = force => {
-  VP.read(); const { w, h, rot } = VP, B = document.body, C = B.classList; C.toggle('rot', rot); C.toggle('vert', h > w); C.toggle('nar', w <= 860); C.toggle('low', h <= 560); C.toggle('bajo', h <= 325); C.toggle('mid', h > 560 && h <= 760 && w > 860); { const mb = w < h * 1.1 || w < 640 && h > 460, u = mb ? clamp(Math.min(w / 520, h / 900), .7, 1.1) : clamp(Math.min(w / 1360, h / 780), .5, 1.12); C.toggle('mb', mb); C.toggle('ma', !mb); C.toggle('nar6', w < 600); C.toggle('h7', h <= 820); C.toggle('h5', h <= 600); C.toggle('h4', h <= 380); for (const id of ['menu', 'tools']) $(id).style.setProperty('--u', u.toFixed(3)); } Object.assign(B.style, rot ? { width: w + 'px', height: h + 'px', transform: `translateX(${innerWidth}px) rotate(90deg)` } : { width: '', height: '', transform: '' });
-  cam.aspect = w / h; cam.updateProjectionMatrix(); if (window.NOREN) return; if (LITE) Qual.pr = clamp(Math.sqrt(PXL[Qual.px].px / (w * h)), .7, Math.max(1, Math.min(devicePixelRatio || 1, 3)));
+  VP.read(); const { w, h, rot } = VP, B = document.body, C = B.classList; C.toggle('rot', rot); C.toggle('vert', h > w); C.toggle('nar', w <= 860); C.toggle('low', h <= 560); C.toggle('bajo', h <= 325); C.toggle('mid', h > 560 && h <= 760 && w > 860); { const mb = w < h * 1.1 || w < 640 && h > 460, u = mb ? clamp(Math.min(w / 520, h / 900), .7, 1.1) : clamp(Math.min(w / 1360, h / 780), .5, 1.12); C.toggle('mb', mb); C.toggle('ma', !mb); C.toggle('nar6', w < 600); C.toggle('h7', h <= 820); C.toggle('h5', h <= 600); C.toggle('h4', h <= 380); for (const id of ['menu', 'tools']) $(id).style.setProperty('--u', u.toFixed(3)); }
+  // Botones táctiles: el tamaño elegido, mientras quepan entre el mapa y el borde
+  C.toggle('zur', !!Opt.zu); B.style.setProperty('--z', Math.min(OSZ[Opt.sz], h > w ? w / 352 : (h - (h <= 325 ? 86 : 100)) / 228).toFixed(3)); Object.assign(B.style, rot ? { width: w + 'px', height: h + 'px', transform: `translateX(${innerWidth}px) rotate(90deg)` } : { width: '', height: '', transform: '' });
+  cam.aspect = w / h; cam.updateProjectionMatrix(); if (window.NOREN) return; if (LITE) Qual.pr = clamp(Math.sqrt(PXL[Qual.px].px * Qual.k / (w * h)), .7, Math.max(1, Math.min(devicePixelRatio || 1, 3)));
   const W = Math.floor(w * Qual.pr), H = Math.floor(h * Qual.pr), cv = ren.domElement; if (cv.width === W && cv.height === H && !force) return; Qual.cambios++; ren.setPixelRatio(Qual.pr); ren.setSize(w, h, false);
   const p = Qual.post; if (p) { p.c.setPixelRatio(Qual.pr); p.c.setSize(w, h); p.f.material.uniforms.px.value.set(1 / (w * Qual.pr), 1 / (h * Qual.pr)); p.f.material.uniforms.asp.value = w / h; } if (window.READY) Qual.render();
 };
@@ -92,23 +105,31 @@ addEventListener('keyup', e => lift(e.code)); addEventListener('blur', () => { f
 $('cv').addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || TOUCH) return; $('cv').focus(); if (!G.in) return; if (G.phase === 'wait' && !UI.min) UI.sala(true); if (!Cam.lock) { grab(); if (G.phase !== 'fight') return; } if (e.button === 1) { e.preventDefault(); Game.ping(); return; } press('m' + e.button, e.button === 2 || e.ctrlKey ? 'wp' : 'gun'); if (e.button === 0) Cam.cyc = 1; });
 addEventListener('pointerup', e => lift('m' + e.button)); $('cv').addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousemove', e => { if (!G.in || TOUCH) return; if (Cam.lock) { const m = clamp(e.movementX, -160, 160), n = clamp(e.movementY, -160, 160); { const k = Cam.as && K.gun ? .72 : 1; look(m * k, n * k, .0021); } } else { Cam.mx = clamp(evX(e) / VP.w * 2 - 1, -1, 1); Cam.my = clamp(1 - evY(e) / VP.h * 2, -1, 1); Cam.cur = performance.now(); } });
-/* Celular: palanca a la izquierda, mira arrastrando a la derecha, botones encima */
+/* Celular: la palanca aparece donde apoyas el pulgar, la mira se arrastra al otro lado, y los botones van encima. Zurdo es lo mismo en espejo */
 function touchUI() {
   if (touchUI.on) return; touchUI.on = 1; $('touch').hidden = false;
-  document.body.classList.add('tch'); const s = $('stick'), zone = $('tz'), nub = s.firstElementChild, R = 58; let sid = null, ox = 0, oy = 0, lid = null, lx = 0, ly = 0;
-  const mv = e => { let x = (evX(e) - ox) / R, y = (evY(e) - oy) / R; const l = hyp(x, y), d = Math.max(1, l); Tch.x = x / d; Tch.y = y / d; Tch.run = l > 1.25 && y < 0 && Math.abs(x) < l * .72; s.classList.toggle('run', Tch.run); nub.style.transform = `translate(${Tch.x * 42}px,${Tch.y * 42 - (Tch.run ? 22 : 0)}px)`; };
-  zone.onpointerdown = e => { e.preventDefault(); if (G.phase === 'wait' && !UI.min) UI.sala(true); const X = evX(e), Y = evY(e); if (X < VP.w * .42 && sid === null) { sid = e.pointerId; ox = clamp(X, 84, VP.w * .4); oy = clamp(Y, 96, VP.h - 74); s.style.left = ox - 70 + 'px'; s.style.top = oy - 70 + 'px'; s.style.bottom = 'auto'; s.classList.add('on'); mv(e); } else if (lid === null) { lid = e.pointerId; lx = X; ly = Y; Cam.cyc = 1; } try { zone.setPointerCapture(e.pointerId); } catch { } };
-  const drag = e => { if (e.pointerId === sid) mv(e); else if (e.pointerId === lid) { const X = evX(e), Y = evY(e); look(X - lx, Y - ly, .0062); lx = X; ly = Y; } }, up = e => { if (e.pointerId === sid) { sid = null; Tch.x = Tch.y = 0; Tch.run = false; nub.style.transform = ''; s.classList.remove('on', 'run'); s.style.left = s.style.top = s.style.bottom = ''; } if (e.pointerId === lid) lid = null; };
-  zone.onpointermove = drag; zone.onpointerup = zone.onpointercancel = up; document.addEventListener('contextmenu', e => e.preventDefault());
-  for (const [id, a] of [['bfire', 'gun'], ['bjump', 'jump'], ['bkick', 'kick'], ['swp', 'wp'], ['ssp', 'sp'], ['spow', 'pow'], ['brev', 'rev']]) { const b = $(id); let px = 0, py = 0; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } px = evX(e); py = evY(e); press('t' + a, a); b.classList.add('dn'); navigator.vibrate?.(8); }; b.onpointermove = e => { if (b.classList.contains('dn')) { const X = evX(e), Y = evY(e); look(X - px, Y - py, .0062); px = X; py = Y; } }; b.onpointerup = b.onpointercancel = () => { lift('t' + a); b.classList.remove('dn'); }; }
-  $('map').onpointerdown = () => UI.bigMap();
+  document.body.classList.add('tch'); const s = $('stick'), zone = $('tz'), nub = s.firstElementChild.nextElementSibling, R = 54; let sid = null, ox = 0, oy = 0, lid = null, lx = 0, ly = 0;
+  const gira = (dx, dy) => { const v = hyp(dx, dy), k = .0058 * OSE[Opt.se] * (Cam.as && K.gun ? .8 : 1) * clamp(.78 + v * .022, .78, 1.35); look(dx * k / .0058 * 1, dy * k / .0058, .0058); };
+  const mv = e => {
+    let x = evX(e) - ox, y = evY(e) - oy, l = hyp(x, y); const M = R * 1.75; if (l > M) { ox += x * (1 - M / l); oy += y * (1 - M / l); x *= M / l; y *= M / l; l = M; pon(); } // si el pulgar se corre, la palanca lo sigue
+    x /= R; y /= R; l /= R; const d = Math.max(1, l), c = v => Math.sign(v) * Math.max(0, Math.abs(v) - .08) / .92; Tch.x = c(x / d); Tch.y = c(y / d); Tch.run = l > 1.25 && y < 0 && Math.abs(x) < l * .72; s.classList.toggle('run', Tch.run); nub.style.transform = `translate(${x / d * 40}px,${y / d * 40 - (Tch.run ? 20 : 0)}px)`;
+  }, pon = () => { s.style.left = ox - 66 + 'px'; s.style.top = oy - 66 + 'px'; s.style.right = s.style.bottom = 'auto'; };
+  zone.onpointerdown = e => { e.preventDefault(); if (G.phase === 'wait' && !UI.min) UI.sala(true); const X = evX(e), Y = evY(e), z = Opt.zu, W = VP.w; if ((z ? X > W * .56 : X < W * .44) && sid === null) { sid = e.pointerId; ox = z ? clamp(X, W * .6, W - 76) : clamp(X, 76, W * .4); oy = clamp(Y, 90, VP.h - 66); pon(); s.classList.add('on'); mv(e); } else if (lid === null) { lid = e.pointerId; lx = X; ly = Y; Cam.cyc = 1; } try { zone.setPointerCapture(e.pointerId); } catch { } };
+  const drag = e => { if (e.pointerId === sid) mv(e); else if (e.pointerId === lid) { const X = evX(e), Y = evY(e); gira(X - lx, Y - ly); lx = X; ly = Y; } }, up = e => { if (e.pointerId === sid) { sid = null; Tch.x = Tch.y = 0; Tch.run = false; nub.style.transform = ''; s.classList.remove('on', 'run'); s.style.left = s.style.top = s.style.bottom = s.style.right = ''; } if (e.pointerId === lid) lid = null; };
+  zone.onpointermove = drag; zone.onpointerup = zone.onpointercancel = zone.onlostpointercapture = up; document.addEventListener('contextmenu', e => e.preventDefault()); for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+  for (const [id, a] of [['bfire', 'gun'], ['bjump', 'jump'], ['bkick', 'kick'], ['swp', 'wp'], ['ssp', 'sp'], ['spow', 'pow'], ['brev', 'rev'], ['bhorn', 'horn'], ['batras', 'back']]) { const b = $(id); let px = 0, py = 0, pi = null; b.onpointerdown = e => { e.preventDefault(); if (pi !== null) return; pi = e.pointerId; try { b.setPointerCapture(pi); } catch { } px = evX(e); py = evY(e); press('t' + a, a); b.classList.add('dn'); vib(8); }; b.onpointermove = e => { if (e.pointerId === pi) { const X = evX(e), Y = evY(e); gira(X - px, Y - py); px = X; py = Y; } }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = e => { if (e.pointerId !== pi) return; pi = null; lift('t' + a); b.classList.remove('dn'); }; }
+  $('map').onpointerdown = () => UI.bigMap(); $('bping').onpointerdown = e => { e.preventDefault(); vib(8); Game.ping(); };
+  // El gesto de volver de Android no te saca de la partida: abre las opciones
+  const guarda = () => { if (G.in && history.state?.pj !== 1) try { history.pushState({ pj: 1 }, ''); } catch { } }; let full = false;
+  document.addEventListener('pointerup', () => { guarda(); if (full && G.in && !document.fullscreenElement) { full = false; fullscreen(); } }, true); addEventListener('popstate', () => { if (G.in) { UI.bigMap(false); UI.help(true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) full = !!document.fullscreenElement; }); // al volver de otra app, el primer toque recupera la pantalla completa
 }
 /* Un computador con pantalla táctil también puede pasar a los dedos */
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !TOUCH) { TOUCH = true; touchUI(); UI.keys(); size(); } }, true);
 const fullscreen = () => { const d = document.documentElement; try { (d.requestFullscreen?.({ navigationUI: 'hide' }) || Promise.resolve()).then(() => screen.orientation?.lock?.('landscape')).catch(() => { }); } catch { } };
 const readInput = b => {
-  const I = b.inp; I.thr = Tch.y || Tch.x ? (Tch.y > .55 ? -clamp((Tch.y - .4) * 1.7, 0, 1) : clamp(hyp(Tch.x, Tch.y) * 1.25 - .1, 0, 1)) : (K.up ? 1 : 0) - (K.dn ? 1 : 0); const st = Tch.x ? clamp(-Tch.x * 1.25, -1, 1) : (K.lf ? 1 : 0) - (K.rt ? 1 : 0); I.st = Tch.x ? st : damp(I.st, st, st ? 9 : 16, 1 / 60);
-  for (const k of ['jump', 'turbo', 'gun', 'wp', 'sp', 'kick', 'horn', 'pow', 'rev']) I[k] = K[k] || K1[k] ? 1 : 0; if (Tch.run) I.turbo = 1; Cam.k1 = true; I.fat = TOUCH ? .036 : .021; I.pad = TOUCH ? .5 : .3; aimPoint(b);
+  const I = b.inp; I.thr = Tch.y || Tch.x ? (Tch.y > .55 ? -clamp((Tch.y - .4) * 1.7, 0, 1) : clamp(hyp(Tch.x, Tch.y) * 1.25 - .1, 0, 1)) : (K.up ? 1 : 0) - (K.dn ? 1 : 0); const st = Tch.x ? clamp(-Math.sign(Tch.x) * Math.abs(Tch.x) ** 1.25 * 1.22, -1, 1) : (K.lf ? 1 : 0) - (K.rt ? 1 : 0); I.st = Tch.x ? st : damp(I.st, st, st ? 9 : 16, 1 / 60);
+  for (const k of ['jump', 'turbo', 'gun', 'wp', 'sp', 'kick', 'horn', 'pow', 'rev']) I[k] = K[k] || K1[k] ? 1 : 0; if (Tch.run) I.turbo = 1; if (TOUCH && Opt.au && Cam.as && !b.hot && hyp(Cam.as.x - b.x, Cam.as.z - b.z) < 62) I.gun = 1; Cam.k1 = true; I.fat = TOUCH ? .036 : .021; I.pad = TOUCH ? .5 : .3; aimPoint(b);
 };
 /* Punto del mundo bajo la mira; el arma apunta hacia ahí. En táctil la mira se pega un poco al rival. */
 const AR = new V3(), AO = new V3();
@@ -185,8 +206,9 @@ function advance(now, hidden) {
   acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; for (const b of G.bikes.values()) if (b.local) b.q0 = pose(b, b.q0); for (const p of G.proj.values()) p.q0 = p.vis || [p.x, p.y, p.z]; if (G.in || G.phase !== 'none') Game.step(1 / 60); if (Cam.k1) { Cam.k1 = false; for (const k in K1) { K1[k] = 0; if (G.me && !K[k] && k in G.me.inp) G.me.inp[k] = 0; } } }
   if (now - elT > 200) { elT = now; UI.entra(); Game.election(now); Game.hostTick(now); Volver.paso(now); } Net.send(now); return dt;
 }
+let prox = 0;
 function frame(ts) {
-  requestAnimationFrame(frame); const pn = performance.now(), now = ts > 0 && pn - ts >= 0 && pn - ts < 60 ? ts : pn; if (!World.listo) return espera(now); const dt = advance(now, false); suave(); try { pinta(dt, now); } finally { firme(); }
+  requestAnimationFrame(frame); const pn = performance.now(), now = ts > 0 && pn - ts >= 0 && pn - ts < 60 ? ts : pn; if (LITE && !window.LIBRE) { const p = 1000 / Qual.tope; if (now < prox - 2.5) return; prox = now - prox > p * 3 ? now + p : prox + p; } if (!World.listo) return espera(now); const dt = advance(now, false); suave(); try { pinta(dt, now); } finally { firme(); }
 }
 /* Menú abierto y la isla todavía armándose */
 function espera(now) { const dt = clamp((now - last) / 1000, 0, .1); last = now; World.t.value += dt; if (now - elT > 250) { elT = now; UI.lobby(); UI.entra(); } Sel.camara(dt, now); if (Mdl.fresh.has('e/taller_menu' + Mdl.x)) Mdl.shop(); Mdl.shopLight(); World.sky.position.copy(cam.position); if (!LITE) sunAt(cam.position.x, cam.position.z); Qual.render(); }
@@ -201,9 +223,10 @@ function pinta(dt, now) {
   if (G.party > 0) { G.party -= dt; if (Math.random() < dt * 6 && G.me) FX.confetti(G.me.x, G.me.y, G.me.z); }
   const me = G.me && G.me.hp > 0 && !G.me.hide ? G.me : null; Snd.engine(me ? me.spd : 0, me && me.flags & F.turbo, !!me && G.phase !== 'count' && !me.down); UI.frame(dt, now); Qual.render();
   // Ajuste automático: primero resolución, después nivel
-  // En celular la resolución solo baja, a lo más dos veces, y queda guardada
-  fpsN++; if (now - fpsT > 2500) { const f = fpsN / (now - fpsT) * 1000, seen = fpsT && !document.hidden && now - fpsT < 4000; G.fps = f; fpsT = now; fpsN = 0; if (seen && G.in && G.phase === 'fight') Qual.min = Math.min(Qual.min || 999, f); if (!$('help').hidden) UI.diag();
-    if (seen && G.in && !window.NOAUTO) { if (LITE) { if (f < 26 && G.phase === 'fight') { if (++Qual.lo >= 3 && Qual.px > 0) { Qual.lo = 0; Qual.px--; size(); Qual.label(); save(); } } else Qual.lo = 0; }
+  // En celular manda el ritmo parejo: a 60 fijos aunque la pantalla dé 120, para que no se caliente. Si no llega, baja la nitidez de a poco; si ni con la mínima llega, se queda en 30 parejos. Entre rondas intenta recuperar
+  fpsN++; if (now - fpsT > 2500) { const f = fpsN / (now - fpsT) * 1000, seen = fpsT && !document.hidden && now - fpsT < 4000; G.fps = f; fpsT = now; fpsN = 0; if (seen && G.in && G.phase === 'fight') { Qual.min = Math.min(Qual.min || 999, f); const A = Qual.ac; A[0] += f; A[1]++; A[2] = Math.min(A[2], f); } if (!$('help').hidden) UI.diag();
+    if (G.phase !== 'fight' && Qual.ac[1]) { const A = Qual.ac; Qual.rondas.push([Math.round(A[0] / A[1]), Math.round(A[2]), r2(Qual.k), Qual.tope]); if (Qual.rondas.length > 12) Qual.rondas.shift(); Qual.ac = [0, 0, 999]; if (LITE && (Qual.k < 1 || Qual.tope < 60)) { Qual.k = Math.min(1, Qual.k * 1.35); Qual.tope = 60; Qual.lo = 0; size(); } }
+    if (seen && G.in && !window.NOAUTO) { if (LITE) { if (G.phase === 'fight') { if (f < Qual.tope * .87) { if (++Qual.lo >= 2) { Qual.lo = 0; if (PXL[Qual.px].px * Qual.k > .3e6) { Qual.k *= .78; size(); } else if (Qual.tope > 30 && f < 48) Qual.tope = 30; } } else Qual.lo = 0; } }
       else if (Qual.pick < 0) { if (f < 45) { Qual.hi = 0; if (++Qual.lo >= 2) { Qual.lo = 0; if (Qual.lv > 0) { Qual.max = Qual.lv - 1; Qual.set(Qual.lv - 1); } else if (Qual.pr > .7) { Qual.pr = Math.max(.7, Qual.pr - .15); size(); } } } else { Qual.lo = 0; if (f > 56 && Qual.lv < Qual.max && ++Qual.hi >= 5 && G.phase !== 'fight') { Qual.hi = 0; Qual.set(Qual.lv + 1); } } } } }
 }
 setInterval(() => { if (document.hidden && World.listo) advance(performance.now(), true); }, 250);
@@ -219,7 +242,7 @@ async function isla() {
 (async function boot() {
   hito('código'); const T0 = performance.now(), bar = p => { const b = $('bootbar'); if (b) b.style.transform = `scaleX(${p})`; }; let s = {}; try { s = JSON.parse(localStorage.getItem(GAME.id) || '{}') || {}; } catch { }
   const hot0 = await new Promise(r => window.claude?.hot?.ready ? window.claude.hot.ready(r) : r(window.claude?.hot?.data ?? {})) || {};
-  G.ch = clamp(Math.floor(fin(hot0.c ?? s.c)), 0, CHARS.length - 1); $('nick').value = str(hot0.n ?? s.n ?? '', 14); G.nick = $('nick').value; G.tp = clamp(Math.floor(fin(s.tp)), 0, 8); G.tn = s.tn === 1 ? 1 : 0; Snd.on = s.s !== false && !window.NOREN; $('bmute').textContent = 'Sonido: ' + (Snd.on ? 'sí' : 'no'); window.claude?.hot?.snapshot?.(() => ({ c: G.ch, n: $('nick').value })); Qual.pick = LITE ? -1 : clamp(Math.floor(fin(s.q, -1)), -1, 2); Qual.px = clamp(Math.floor(fin(s.px, 1)), 0, 2); size();
+  G.ch = clamp(Math.floor(fin(hot0.c ?? s.c)), 0, CHARS.length - 1); $('nick').value = str(hot0.n ?? s.n ?? '', 14); G.nick = $('nick').value; G.tp = clamp(Math.floor(fin(s.tp)), 0, 8); G.tn = s.tn === 1 ? 1 : 0; Snd.on = s.s !== false && !window.NOREN; $('bmute').textContent = 'Sonido: ' + (Snd.on ? 'sí' : 'no'); window.claude?.hot?.snapshot?.(() => ({ c: G.ch, n: $('nick').value })); Qual.pick = LITE ? -1 : clamp(Math.floor(fin(s.q, -1)), -1, 2); Qual.px = clamp(Math.floor(fin(s.px, 1)), 0, 2); for (const [k, n] of [['sz', 2], ['se', 3], ['zu', 1], ['au', 1], ['vi', 1]]) Opt[k] = clamp(Math.floor(fin(s.o?.[k], Opt[k])), 0, n); size();
   const fonts = Promise.race([Promise.all([document.fonts.load('40px "Saira Stencil One"'), document.fonts.load('600 20px "Saira Condensed"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
   document.title = GAME.n; const tarde = ms => new Promise(r => setTimeout(r, ms));
   if (window.NOREN) { for (const _ of planWorld()); Game.loot(G.seed); const nul = () => ({ position: { set() { } }, rotation: { set() { }, y: 0 }, scale: { setScalar() { }, y: 1 }, lookAt() { } }); for (const k of Object.keys(FX)) if (typeof FX[k] === 'function') FX[k] = nul; FX.far = () => true; FX.shock = { push() { } }; await fonts; UI.init(); for (const _ of UI.mapa()); World.listo = 1; World.av = 1; UI.phase(); Net.init(); }

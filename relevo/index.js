@@ -26,9 +26,10 @@ export class Sala extends DurableObject {
     return new Response(null, { status: 101, webSocket: cli });
   }
   webSocketMessage(w, d) {
-    if (typeof d !== 'string' || d.length > LARGO || ++this.total > TOPE) return w.close(4002, 'tope');
+    const bin = typeof d !== 'string', largo = bin ? d.byteLength : d.length; if (largo > LARGO || ++this.total > TOPE) return w.close(4002, 'tope');
     const n = Date.now(), r = this.ritmo.get(w) || { q: RAFAGA, t: n }; r.q = Math.min(RAFAGA, r.q + (n - r.t) * RITMO / 1000); r.t = n; this.ritmo.set(w, r); if (r.q < 1) return; r.q--;
-    const t = 'm' + w.deserializeAttachment().i + ' ' + d; for (const o of this.gente(w)) try { o.send(t); } catch { }
+    const i = w.deserializeAttachment().i; let t; if (bin) { t = new Uint8Array(largo + 10); for (let k = 0; k < 10; k++) t[k] = i.charCodeAt(k) || 32; t.set(new Uint8Array(d), 10); } else t = 'm' + i + ' ' + d; // diez letras de quién lo manda, y el mensaje tal cual
+    for (const o of this.gente(w)) try { o.send(t); } catch { }
   }
   webSocketClose(w) { this.ritmo.delete(w); this.aviso(w); try { w.close(); } catch { } }
   webSocketError(w) { this.ritmo.delete(w); this.aviso(w); }
