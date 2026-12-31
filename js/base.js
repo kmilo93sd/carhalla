@@ -77,7 +77,7 @@ const DASH_CD = 11, POWS = {
 const CLONE_DMG = .25, CLONE_T = 12;
 const HIDRO_T = 15, RUN_T = 6;
 /* Cajas: cuántas hay a la vez, cuánto demoran en volver y desde qué distancia se toman */
-const LOOT_N = 130, LOOT_T = 25, TOMA = 4.6, LOOT_K = { v: 22, c: 20, t: 8, m: 13, s: 10, i: 9, e: 12, l: 10, j: 10, u: 8, a: 6, h: 6 };
+const LOOT_N = 180, LOOT_T = 22, TOMA = 4.6, LOOT_K = { v: 26, c: 26, t: 9, m: 21, s: 18, i: 14, e: 18, l: 14, j: 12, u: 10, a: 8, h: 6 };
 const ITEMS = {
   ...WEAPS, j: POWS.j, h: POWS.h, u: POWS.u, a: POWS.a, l: POWS.l,
   v: { name: 'Vida', col: 0x58d68d, css: '#58d68d' },

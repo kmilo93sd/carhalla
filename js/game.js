@@ -432,8 +432,10 @@ Game.loot = seed => {
   // La hidromoto solo a la orilla del agua
   T.forEach((s, i) => { if (K[i] === 'h' && !SPOTS[s].w) { const j = T.findIndex((q, n) => SPOTS[q].w && K[n] !== 'h'); if (j >= 0) [K[i], K[j]] = [K[j], K[i]]; else K[i] = 'u'; } });
   PICKS.length = 0; T.forEach((s, i) => { const p = SPOTS[s]; PICKS.push({ x: p.x, y: p.y, z: p.z, k: K[i], L: [s], g: 0, at: 0 }); }); [...libre].forEach((s, i) => PICKS[i % PICKS.length].L.push(s)); Game.lootSeed = seed;
+  // Al volver, primero en su lugar más cercano a donde termina la ronda: así al final también hay qué tomar
+  const Z = zoneCenters(seed).at(-1), d = s => hyp(SPOTS[s].x - Z[0], SPOTS[s].z - Z[1]); for (const k of PICKS) { const s0 = k.L.shift(); k.L.sort((a, b) => d(a) - d(b)); k.L.push(s0); }
 };
-Game.movePick = (i, g, wait) => { const k = PICKS[i], R = rng(Game.lootSeed * 13 + i * 101 + g * 7919), p = SPOTS[k.L[g % k.L.length]], c = 'msie'.includes(k.k) ? 'mmssiee' : 'juah'.includes(k.k) ? p.w ? 'hhju' : 'jjuua' : k.k; k.g = g; k.x = p.x; k.y = p.y; k.z = p.z; k.k = c[Math.floor(R() * c.length)]; k.at = G.simT + wait; };
+Game.movePick = (i, g, wait) => { const k = PICKS[i], R = rng(Game.lootSeed * 13 + i * 101 + g * 7919), p = SPOTS[k.L[(g - 1) % Math.min(k.L.length, 2)]], c = 'msie'.includes(k.k) ? 'mmssiee' : 'juah'.includes(k.k) ? p.w ? 'hhju' : 'jjuua' : k.k; k.g = g; k.x = p.x; k.y = p.y; k.z = p.z; k.k = c[Math.floor(R() * c.length)]; k.at = G.simT + wait; };
 /* El anfitrión manda cuántas veces se tomó cada una, para el que entra tarde o perdió un aviso */
 Game.lootStr = () => PICKS.map(k => (k.g % 36).toString(36)).join('').replace(/0+$/, '');
 Game.lootSync = s => { if (s === Game.lootS || G.host) return; Game.lootS = s; for (let i = 0; i < s.length && i < PICKS.length; i++) { const d = (parseInt(s[i], 36) - PICKS[i].g % 36 + 36) % 36; if (d > 0 && d < 18) Game.movePick(i, PICKS[i].g + d, 6); } };
