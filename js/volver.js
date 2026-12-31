@@ -78,7 +78,7 @@ Volver.saca = b => { b.sup = 0; b.bot = false; b.hp = 0; b.down = false; Net.pus
 /* El anfitrión toma los vehículos de quienes no están y los suelta cuando vuelven */
 Volver.cuida = now => {
   // Fuera de la ronda no queda nadie esperando
-  if (!enRonda()) { if (G.phase !== 'end') for (const [id, b] of G.bikes) if (!b.cl && !isBot(id) && id !== Net.uid && !Net.P.has(id)) { b.dispose(); G.bikes.delete(id); } return; } if (!G.host) return;
+  if (G.host) G.au.clear(); if (!enRonda()) { if (G.phase !== 'end') for (const [id, b] of G.bikes) if (!b.cl && !isBot(id) && id !== Net.uid && !Net.P.has(id)) { b.dispose(); G.bikes.delete(id); } return; } if (!G.host) return;
   for (const id of G.ro) { if (isBot(id) || id === Net.uid) continue; const b = bike(id), p = Net.P.get(id); if (!b || b.hp <= 0 || b.dead) continue; const viva = p && !p.gone && now - p.at < 3000;
     if (viva && !p.in && !p.vu) { Volver.saca(b); continue; } if (!b.sup && (!viva || p.vu) ) { UI.nota(b.name + ' perdió la conexión: un bot lo maneja mientras vuelve'); b.sup = ++Volver.sN; b.supT = now; b.local = b.bot = true; b.owner = Net.uid; b.sr = G.r; b.buf.length = 0; b.wpn = b.pw = null; b.frozen = G.phase === 'count'; b.q0 = undefined; b.q1 = null; b.ai = { t: 0, stuck: 0, rev: 0, goal: null, seed: Math.random() * 100, mem: new Map() }; }
     if (b.sup && now - b.supT > AUS_T) Volver.saca(b); }
