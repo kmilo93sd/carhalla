@@ -77,12 +77,12 @@ const look = (dx, dy, k) => { Cam.yaw = wrapA(Cam.yaw - dx * k); Cam.pitch = cla
    Cam.libre: el navegador nunca lo ha prestado (una página dentro de otra, por ejemplo); ahí se apunta con la flecha */
 const grab = () => { const c = $('cv'); if (TOUCH || document.pointerLockElement) return; if (!c.requestPointerLock) { Cam.libre = true; return; } grab.n = 0; clearTimeout(grab.t); pide(); };
 const pide = () => {
-  if (document.pointerLockElement || !G.in || !$('help').hidden || !document.hasFocus()) return; const no = () => { if (grab.v !== v || document.pointerLockElement) return; grab.v = 0; clearTimeout(grab.t); if (++grab.n < 9) grab.t = setTimeout(pide, 250); else if (!Cam.everLock && (Cam.fallo = (Cam.fallo || 0) + 1) > 1) { Cam.libre = true; UI.hint(); } }, v = grab.v = Math.random();
+  if (document.pointerLockElement || !G.in || !$('help').hidden || !document.hasFocus()) return; const no = () => { if (grab.v !== v || document.pointerLockElement) return; grab.v = 0; clearTimeout(grab.t); if (++grab.n < (Cam.everLock ? 9 : 4)) grab.t = setTimeout(pide, 250); else if (!Cam.everLock) { Cam.libre = true; UI.hint(); } }, v = grab.v = Math.random();
   try { const p = $('cv').requestPointerLock(); p?.catch?.(no); if (!p) grab.t = setTimeout(no, 600); } catch { no(); }
 };
 /* Sin mouse tomado la mira queda al centro y quieta; solo con Cam.libre sigue a la flecha */
 const centro = () => Cam.lock || TOUCH || !Cam.libre;
-document.addEventListener('pointerlockchange', () => { Cam.lock = document.pointerLockElement === $('cv'); Cam.mx = Cam.my = 0; if (Cam.lock) { Cam.everLock = true; Cam.libre = false; clearTimeout(grab.t); if (!G.in || !$('help').hidden) document.exitPointerLock(); } else for (const s of [...KD.keys()]) if (s[0] === 'm') lift(s); UI.hint(); });
+document.addEventListener('pointerlockchange', () => { Cam.lock = document.pointerLockElement === $('cv'); Cam.mx = Cam.my = 0; if (Cam.lock) { Cam.everLock = true; Cam.libre = false; clearTimeout(grab.t); if (!G.in || !$('help').hidden) document.exitPointerLock(); } else for (const s of [...KD.keys()]) if (s[0] === 'm') lift(s); if (!Cam.lock && !$('bigmap').hidden) UI.bigMap(false); UI.hint(); });
 addEventListener('keydown', e => {
   if (e.target.id === 'nick' || e.ctrlKey || e.metaKey || e.altKey || !G.in) return; if (e.code === 'Escape') { UI.help(false); UI.bigMap(false); return; } if (e.target.closest?.('button') && (e.code === 'Space' || e.code === 'Enter')) return;
   if (!e.repeat) { if (e.code === 'KeyN') UI.mute(); if (e.code === 'KeyM' || e.code === 'Tab') { e.preventDefault(); UI.bigMap(); return; } if (e.code === 'KeyL' && G.phase === 'wait') UI.sala(!UI.min); if (e.code === 'KeyG') Game.ping(); if (e.code === 'Enter' && !$('lobby').hidden && !$('start').disabled) { Game.go(); return; } }
