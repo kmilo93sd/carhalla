@@ -42,8 +42,10 @@ body.mb #menu{overflow:auto;grid-template:"head" auto "vit" minmax(210px,1fr) "i
 body.mb #pick{grid-template-columns:repeat(4,minmax(0,1fr))}body.mb #go{grid-template-columns:minmax(0,1fr) auto}body.mb #go label,body.mb .ip,body.mb dl,body.mb #icb,body.mb #iwho{display:none}body.mb #net,body.mb #go .lsala{grid-column:1/-1}body.mb #net:empty{display:none}
 body.mb:not(.nar6) #menu{grid-template:"head head" auto "vit vit" minmax(210px,1fr) "info go" auto "pick pick" auto/minmax(0,1.25fr) minmax(0,1fr)}body.mb:not(.nar6) #pick{grid-template-columns:repeat(6,minmax(0,1fr))}body.mb:not(.nar6) #go{grid-template-columns:minmax(0,1fr);align-content:end}body.mb:not(.nar6) #iwho{display:block}
 body.mb.nar6 #menu header p{display:none}body.mb.nar6 #menu header #carga:not([hidden]){display:block}
-body.ma.h7 dl,body.ma.h5 #iwho,body.ma.h5 #icb,body.ma.h5 #go label,body.ma.h5 .ip,body.ma.h5 #menu header p:not(#carga),body.ma.h5 #pick small{display:none}body.ma.h5 #menu header #carga{position:absolute;font-size:14px!important}
-body.ma.h5 #pick button{min-height:34px}body.ma.h4 #go .sala{display:none}body.menu.h5.tch #bqual,body.menu.nar6 #bqual{display:none}
+body.ma.h7 dl,body.ma.h5 #iwho,body.ma.h5 #icb,body.ma.h5 #go label,body.ma.h5 .ip,body.ma.h5 #menu header p:not(#carga),body.ma.h5 #pick small{display:none}body.ma.h5 #menu header #carga{position:fixed;left:0;right:0;top:44px;margin:0;text-align:center;font-size:14px!important}
+body.ma.h5 #pick button{min-height:34px}body.ma.h5 h1.logo img{width:auto;height:78px}body.ma.h4 h1.logo img{height:56px}body.ma.h5 #vit{margin-top:44px}body.ma.h5.menu #tools{max-width:none;flex-wrap:nowrap}
+body.mb #go{position:sticky;bottom:0}body.mb.nar6.h7 h1.logo img{width:150px}body.mb.nar6.h7 #menu{gap:7px;padding-top:10px;padding-bottom:max(8px,var(--sb));grid-template-rows:auto minmax(140px,1fr) auto auto auto}body.mb.nar6.h7 #pick small{display:none}body.mb.nar6.h7 #pick button{min-height:34px}body.mb.nar6.h7 #info,body.mb.nar6.h7 #go{padding:7px 12px 8px}body.mb.nar6.h7 #tono{top:7px}
+body.ma.h4 #go .sala{display:none}body.menu.h5.tch #bqual,body.menu.nar6 #bqual{display:none}
 
 /* Sala */
 #lobby{position:fixed;right:16px;top:14px;width:min(400px,calc(100% - 32px));max-height:calc(100% - 28px);overflow:auto;background:#0b3d45f2;padding:16px 20px 18px;border-top:8px solid var(--red);z-index:3}
