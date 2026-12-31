@@ -32,7 +32,7 @@ body.ma #menu{grid-template:"head vit ." auto "head vit go" minmax(0,1fr) "quees
 #ist dd{height:max(8px,calc(11px*var(--u)));background:#f3e7d02e;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),transparent calc(10% - 3px) 10%);mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),transparent calc(10% - 3px) 10%)}#ist i{display:block;height:100%;width:calc(var(--v)*10%);background:var(--hue)}
 #isp{display:flex;gap:calc(14px*var(--u));align-items:flex-start;margin-top:calc(18px*var(--u))}#ispic{width:max(38px,calc(58px*var(--u)));height:max(38px,calc(58px*var(--u)))}#isp>div{flex:1}#ispn{display:block;font:400 max(17px,calc(24px*var(--u)))/1 var(--st);margin-bottom:3px}#ispd{min-height:2.5em}
 #icb{min-height:calc(46px*var(--u));display:flex;gap:6px;align-items:center;margin-top:calc(14px*var(--u))!important}#icb span:last-child{opacity:.85}#icb .cara{flex:none;width:calc(38px*var(--u));height:calc(46px*var(--u));background-color:var(--hol2)}#icb .cara+span{margin-left:4px}
-#irep{margin-top:calc(10px*var(--u))!important;font-weight:600;color:var(--cin)}
+#irep{margin-top:calc(10px*var(--u))!important;font-weight:600;color:var(--cin);min-height:2.5em}body.ma.h5 .rep #ist,body.mb.nar6.h7 .rep #ist{display:none}body.mb.nar6 #irep,body.ma.h5 #irep{font-size:14px;line-height:1.15;min-height:0;margin-top:6px!important}
 .cara{display:block;background:var(--hoja) 0 0/600% 200% no-repeat}
 
 /* los doce */

@@ -63,7 +63,7 @@ Sel.gente = now => {
   const L = ps.slice(0, 5).map(p => { const l = el('li', p.in ? '' : 'mira'); l.append(Sel.cara(p.c, p.tn), el('b', '', nm(p)), el('span', '', p.in ? CHARS[p.c].name : 'Eligiendo')); l.style.setProperty('--k', eq(p)); return l; }); if (ps.length > 5) L.push(el('li', 'mas', `y ${ps.length - 5} más`));
   $('quien').replaceChildren(...L); $('quien').hidden = !ps.length; $('net').hidden = !!ps.length && !Net.room?.bad?.();
   const van = ps.filter(p => p.in); Sel.T.forEach((b, i) => { const q = van.filter(p => p.c === i), e = b.lastChild; e.textContent = q.map(nm).join(', '); if (q[0]) e.style.setProperty('--k', eq(q[0])); b.classList.toggle('tomado', !!q.length); b.setAttribute('aria-label', `${CHARS[i].name}, ${ROLES[CHARS[i].rol].n}${q.length ? ', lo lleva ' + q.map(nm).join(' y ') : ''}`); });
-  const r = (G.nextMode || G.mode) > 1 && van.find(p => p.c === G.ch); $('irep').hidden = !r; $('irep').textContent = r ? `${nm(r)} ya lleva este piloto. Si quedan en el mismo equipo, a uno le toca otro.` : '';
+  const r = (G.nextMode || G.mode) > 1 && van.find(p => p.c === G.ch); $('irep').hidden = !r; $('icb').hidden = !!r; $('ficha').classList.toggle('rep', !!r); $('irep').textContent = r ? `${nm(r)} ya lleva este piloto. Si quedan en el mismo equipo, a uno le toca otro.` : '';
 };
 
 /* ---- luces del taller: una cálida de frente, y dos por detrás, una del color del piloto. Al cambiar de vehículo se corta la luz un instante ---- */
