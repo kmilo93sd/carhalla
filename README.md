@@ -31,7 +31,7 @@ El tráiler es de la versión anterior, cuando el juego se llamaba Fierrazo y to
 | W A S D | Acelerar, frenar y doblar |
 | Shift | Turbo |
 | Espacio | Saltar |
-| R | Poder: escapar, taparte o sacar un clon |
+| R | Poder. Caes con un clon; después, el que hayas tomado |
 | Q | Especial del piloto |
 | E | Patada |
 | F | Tomar el arma o poder que está cerca, o levantar a un compañero |
@@ -46,7 +46,7 @@ En celular aparecen la palanca y los botones en pantalla.
 | Doña Pólvora | Moto con sidecar, liviano | Daño | **Castillo:** ocho cohetes que caen sobre los rivales cercanos y prenden el pasto. |
 | Soplete | Chopper soldada a mano, liviano | Daño | **Llamarada:** lanzallamas por casi tres segundos. Quema el pasto y prende el aceite. |
 | Cata Tronadura | Camioneta minera, pesado | Daño | **Tiro de mina:** una carga enorme que cae donde apuntas. Bota muros y puentes. |
-| El Congrio | Anfibio de buzo, mediano | Apoyo | **Marejada:** una ola que lanza y moja a los rivales, apaga incendios y le da 16 de vida a su equipo. |
+| El Congrio | Anfibio de buzo, mediano | Apoyo | **Marejada:** una ola que lanza y moja a los rivales, apaga incendios y le da 30 de vida a su equipo. |
 | Tía Voltio | Triciclo eléctrico, mediano | Apoyo | **Cortocircuito:** un rayo apaga tres motores y electrifica el agua. Su equipo gana 22 de escudo. |
 | Doña Parche | Ambulancia rural, pesado | Apoyo | **Posta:** deja un círculo que cura a su equipo y levanta solo a los caídos. |
 | Don Kilo | Camioncito de reparto, pesado | Tanque | **Aplanadora:** tres segundos a fondo: choca al doble, recibe la mitad y atraviesa muros. |
@@ -60,6 +60,8 @@ En celular aparecen la palanca y los botones en pantalla.
 - **Medianos:** un punto entre los otros dos. Derrapan largo.
 - **Pesados:** mucha vida y buen choque, pero son lentos y disparan más pausado, con balas que pegan más.
 
+Los de apoyo además reparan de a poco a los compañeros que tengan a menos de 13 metros, si nadie les está pegando.
+
 En un equipo nadie repite piloto. El menú dice con quién combina cada uno.
 
 ## Bots
@@ -70,10 +72,16 @@ La dificultad se elige en la sala: fácil, normal o difícil. Ven con un cono de
 
 - **Cajas:** cada ronda caen en lugares distintos y, al tomarlas, vuelven en otro. Llevas un arma y un poder a la vez; si tomas otro, el tuyo queda en el suelo. Vida, escudo y turbo se toman al pasar.
 - **Pasto alto:** adentro no te ven. Si te mueves se agita, y si disparas te delatas.
-- **Clon:** sale hacia la mira, se porta como tú, pega un cuarto y se esfuma al primer golpe.
+- **Clon:** todos caen con uno en la mano. Sale hacia la mira, se porta como tú, pega un cuarto y se esfuma al primer golpe.
+- **Poderes de las cajas:** salto explosivo, humo, aceite, hidromoto, clon, taller (te repara a ti y a los tuyos), gancho (te arrastra donde apuntas), barro (les tapa la vista), disfraz (pareces una caja), rebobinar (vuelves cuatro segundos atrás) y torreta.
+- **Golpes:** los barriles le hacen daño a todos los que estén cerca, también al que los revienta. Chocar fuerte y de frente quita vida; un roce o un salto, no. Lo pesado aguanta más.
 - **Fuego:** quema el pasto, el aceite y hace saltar barriles. La ola de El Congrio lo apaga.
 - **Agua:** la corriente de Tía Voltio golpea a todos los que estén mojados.
 - **Escenario:** cajas, cercas, puestos, muros bajos y puentes se rompen para todos por el resto de la ronda.
+
+## Si recargas o se corta la conexión
+
+Vuelves a tu mismo vehículo, con la vida, el arma y el poder que tenías. Mientras no estás, un bot lo maneja por hasta un minuto. Si lo destruyen, quedas mirando hasta la próxima ronda. Jugando solo contra bots, la ronda te espera en pausa.
 
 ## Correrlo en tu equipo
 
@@ -91,6 +99,8 @@ Después abre `http://localhost:8000`. Con `?liviano` se ve como en celular y co
 - `js/game.js` y `js/bots.js`: reglas, física y bots.
 - `js/carros.js`: los nueve vehículos que no son motos.
 - `js/mallas.js` y `m/`: los modelos 3D livianos (vehículos en tono brutal y loco, isla, taller, íconos) y cómo se bajan por partes. Mientras uno no llega se ve la versión dibujada por código. En celular baja un juego de modelos más chico.
+- `js/poderes.js`: los seis poderes nuevos y la reparación de los de apoyo.
+- `js/volver.js`: guardar la ronda y volver a entrar.
 - `js/entorno.js`: pasto, fuego y cosas que se rompen.
 - `js/net.js`: estado compartido, anfitrión y sucesos.
 - `js/red.js`: la sala. Los navegadores se conectan directo entre ellos con WebRTC. El servicio público de PeerJS solo los presenta.
