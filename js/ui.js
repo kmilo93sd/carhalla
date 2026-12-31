@@ -106,7 +106,7 @@ UI.frame = (dt, now) => {
   for (const e of UI.mk.values()) e.on = 0;
   if (b && G.phase !== 'end') { const ox = live ? b : cam.position; for (const o of mates(b)) { const d = Math.round(hyp(o.x - ox.x, o.z - ox.z)), dn = o.down || o.flags & F.down; UI.mark(o.id, o.x, o.y + 2.9, o.z, dn ? `Levanta a ${o.name}, ${d} m` : d > 25 ? `${o.name} ${d} m` : o.name, dn ? '#ff5a3c' : TEAMC[o.tm - 1], dn ? 'dn' : ''); } for (const o of G.bikes.values()) { if (o.cl && mate(b, o)) UI.mark('c' + o.id, o.x, o.y + 2.9, o.z, root(o.id) === b.id ? 'Tu clon' : 'Clon de ' + o.name, '#c9a6ff', 'pg'); else if (!o.cl && o !== b && o.hp > 0 && marked(o, b)) UI.mark('v' + o.id, o.x, o.y + 3.6, o.z, `${Math.round(hyp(o.x - ox.x, o.z - ox.z))} m`, '#ff5a3c', 'pg'); }
     for (const [id, p] of UI.pings) { if (p.t < G.simT) { UI.pings.delete(id); continue; } UI.mark('p' + id, p.x, p.y + 1, p.z, `${p.n} ${Math.round(hyp(p.x - ox.x, p.z - ox.z))} m`, p.c, 'pg'); }
-    if (live && (b.chute || b.frozen)) for (const l of LAND) { const p = proj(l.x, terrainH(l.x, l.z) + 8, l.z); if (p) UI.mark('l' + l.n, l.x, terrainH(l.x, l.z) + 8, l.z, l.n, '#f7ead2', 'pl'); } }
+    if (live && (b.chute || b.frozen)) { const ya = []; for (const l of [...LAND].sort((m, n) => Math.hypot(m.x - b.x, m.z - b.z) - Math.hypot(n.x - b.x, n.z - b.z))) { const p = proj(l.x, terrainH(l.x, l.z) + 8, l.z); if (!p) continue; const e = edge(l.x, terrainH(l.x, l.z) + 8, l.z); if (ya.some(q => Math.abs(q[0] - e[0]) < 130 && Math.abs(q[1] - e[1]) < 30)) continue; ya.push([e[0], e[1]]); UI.mark('l' + l.n, l.x, terrainH(l.x, l.z) + 8, l.z, l.n, '#f7ead2', 'pl'); } } }
   for (const [id, e] of UI.mk) if (!e.on) { e.remove(); UI.mk.delete(id); }
 };
 const marked2 = b => b.mkT > G.simT;

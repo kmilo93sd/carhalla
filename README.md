@@ -84,7 +84,8 @@ Después abre `http://localhost:8000`.
 - `js/net.js`: estado compartido, anfitrión y sucesos.
 - `js/red.js`: la sala. Los navegadores se conectan directo entre ellos con WebRTC. El servicio público de PeerJS solo los presenta.
 - `js/models.js`, `js/build.js`, `js/fx.js` y `js/sound.js`: motos, efectos y sonidos, todos generados por código.
+- `relevo/index.js` y `wrangler.jsonc`: el relevo, un Worker de Cloudflare que pasa los mensajes cuando dos redes no se conectan directo. No guarda nada y cabe en el plan gratis.
 
-Al ser una conexión directa, los jugadores de una sala pueden ver la dirección IP de los demás, y algunas redes de empresa o de celular pueden bloquearla. Comparte el link solo con gente conocida.
+Al ser una conexión directa, los jugadores de una sala pueden ver la dirección IP de los demás. Comparte el link solo con gente conocida.
 
 Las librerías de terceros y sus licencias están en `LICENCIAS.md`.

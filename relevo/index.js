@@ -7,7 +7,7 @@ const GENTE = 8, LARGO = 9000, RITMO = 20, RAFAGA = 40, TOPE = 1200000; // por s
 export default {
   async fetch(q, env) {
     const u = new URL(q.url), m = /^\/s\/([a-z0-9-]{3,40})$/.exec(u.pathname), o = q.headers.get('Origin') || '';
-    if (!m) return new Response('Relevo de Fierrazo', { status: u.pathname === '/' ? 200 : 404 });
+    if (!m) return Response.redirect('https://fierrazo.pages.dev/', 302); // aquí no vive el juego, solo el relevo
     if (!PAGINAS.some(r => r.test(o)) && !(env.LOCAL && /^http:\/\/localhost(:\d+)?$/.test(o))) return new Response('No', { status: 403 });
     if (q.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket', { status: 426 });
     return env.SALAS.get(env.SALAS.idFromName(m[1])).fetch(q);
