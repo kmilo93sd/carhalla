@@ -87,7 +87,7 @@ Sel.mueve = (dt, now) => {
   if (!Sel.agarra) { Sel.giro += Sel.gv * dt; Sel.gv = damp(Sel.gv, 0, 2.6, dt); }
 };
 Sel.camara = (dt, now) => {
-  Sel.mueve(dt, now); if (now - Sel.gT > 250) { Sel.gT = now; Sel.gente(now); }
+  if (Mdl.on && !Mdl.taller) Mdl.shop(); Sel.mueve(dt, now); if (now - Sel.gT > 250) { Sel.gT = now; Sel.gente(now); }
   // El vehículo se encuadra en su marco (#marco), del porte que sea la pantalla
   const y0 = showY(), v = $('marco'), o = $('vit'), W = VP.w, H = VP.h;
   if (show && !show.box) { const q = new THREE.Box3(), t = new THREE.Box3(); show.root.updateWorldMatrix(true, true); show.root.traverse(o => { if (o.isMesh && o.geometry && o.visible) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); q.union(t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); const s = q.getSize(new V3()); show.box = q.isEmpty() ? [2.4, 2.2] : [clamp(Math.max(s.x, s.z) * .5, 1.3, 3.6), clamp(q.max.y - show.root.position.y, 1.2, 4)]; }

@@ -80,9 +80,10 @@ body.ma.h5 #isp{gap:8px;margin-top:7px}body.ma.h5 #ispd{font-size:13.5px;line-he
 
 /* pantalla alta: teléfono parado, tablet o ventana angosta */
 body.mb #menu{overflow:auto;gap:0 24px;grid-template:"head head" auto "vit vit" minmax(220px,1fr) "quees go" auto "ficha go" auto "pick pick" auto/minmax(0,1.2fr) minmax(0,1fr);padding-left:max(24px,var(--sl));padding-right:max(24px,var(--sr));background:linear-gradient(0deg,#140d0a 0,#140d0aeb 40%,#140d0a99 55%,transparent 68%),linear-gradient(#140d0ab3,transparent 16%)}
+body.mb:not(.nar6) #menu{--u:.8!important}body.mb #carga{position:static;transform:none;background:none;padding:0!important;font-size:13px;margin-top:4px!important;text-shadow:0 1px 3px #000}body.mb #go{z-index:2}
 body.mb #menu h1.logo img{width:min(42vw,280px)}body.mb #pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12px*var(--u)) 14px}body.mb.menu #tools{right:max(14px,var(--sr))}
 body.mb #marco{inset:10px 34px 64px}body.mb.nar6 #menu{grid-template:"head" auto "vit" minmax(150px,1fr) "quees" auto "ficha" auto "pick" auto "go" auto/minmax(0,1fr);padding:max(10px,env(safe-area-inset-top,0px)) max(14px,var(--sr)) max(12px,var(--sb)) max(14px,var(--sl))}
-body.mb.nar6 #menu h1.logo img{width:clamp(120px,38vw,190px)}body.mb.nar6 #marco{inset:0 30px 4px}
+body.mb.nar6 #menu h1.logo img{width:clamp(120px,38vw,190px)}body.mb.nar6 #marco{inset:44px 34px 2px}body.mb.nar6.h7 #marco{inset:12px 84px 0 30px}
 body.mb.nar6 #tono{align-self:start;justify-self:end;margin:12px 0 0}body.mb.nar6 #tono button{min-height:36px;padding:0 12px;font-size:16px}
 body.mb.nar6 #irl{font-size:14px}body.mb.nar6 #iwho,body.mb.nar6 #icb,body.mb.nar6 .ip,body.mb.nar6 #go label,body.mb.nar6 .pil b{display:none}
 body.mb.nar6 #iname{font-size:34px;margin:4px 0 2px!important}body.mb.nar6 #iveh{font-size:15px}
@@ -92,5 +93,6 @@ body.mb.nar6 #menu .pil{height:auto;aspect-ratio:1/1.06}body.mb.nar6 #pick{gap:8
 body.mb.nar6 #go{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;padding:10px 0 0;position:sticky;bottom:calc(-1*max(12px,var(--sb)));background:linear-gradient(transparent,#140d0a 14%)}body.mb.nar6 #go>.lsala,body.mb.nar6 #go>#quien,body.mb.nar6 #go>#net{grid-column:1/-1}body.mb.nar6 #nick{height:50px}
 body.mb.nar6 #quien{display:flex;flex-wrap:wrap}body.mb.nar6 #quien[hidden]{display:none}body.mb.nar6 #quien li{gap:6px;font-size:14px}body.mb.nar6 #quien .cara{width:28px;height:32px}
 /* teléfono parado con poco alto: lo esencial sin tener que bajar */
-body.mb.nar6.h7 #irold,body.mb.nar6.h7 #net{display:none}body.mb.nar6.h7 #menu .pil{aspect-ratio:1/.86}body.mb.nar6.h7 .gr p{font-size:13px}
+body.mb.nar6.h7 #irold,body.mb.nar6.h7 #net{display:none}body.mb.nar6.h7 #menu .pil{aspect-ratio:1/.86}body.mb.nar6.h7 .gr p{font-size:13px;margin-bottom:2px!important}body.mb.nar6.h7 #menu{grid-template-rows:auto minmax(140px,1fr) auto auto auto auto}
+body.mb.nar6.h7 #quees{display:grid;grid-template-columns:auto 1fr;align-items:center}body.mb.nar6.h7 #irl{min-height:0}body.mb.nar6.h7 #iname{grid-area:2/1/3/3;font-size:32px}body.mb.nar6.h7 #iveh{grid-area:1/2;text-align:right}body.mb.nar6.h7 #ficha{padding:6px 0 7px}body.mb.nar6.h7 #isp{margin-top:7px;min-height:50px}body.mb.nar6.h7 #pick{gap:5px 10px}body.mb.nar6.h7 #go{padding-top:8px;gap:6px}
 @media(prefers-reduced-motion:reduce){#menu .pil,.pil .cara{transition:none}}
