@@ -37,6 +37,8 @@ El tráiler es de la versión anterior, cuando el juego se llamaba Fierrazo y to
 | F | Tomar el arma o poder que está cerca, o levantar a un compañero |
 | L | Esconder o abrir la sala de espera |
 
+Al elegir piloto: flechas para pasar de uno a otro, T para cambiar entre brutal y loca, Enter para entrar. Arrastrar gira el vehículo.
+
 En celular aparecen la palanca y los botones en pantalla.
 
 ## Pilotos
@@ -91,6 +93,7 @@ Después abre `http://localhost:8000`. Con `?liviano` se ve como en celular y co
 - `js/game.js` y `js/bots.js`: reglas, física y bots.
 - `js/carros.js`: los nueve vehículos que no son motos.
 - `js/mallas.js` y `m/`: los modelos 3D livianos (vehículos en tono brutal y loco, isla, taller, íconos) y cómo se bajan por partes. Mientras uno no llega se ve la versión dibujada por código. En celular baja un juego de modelos más chico.
+- `js/seleccion.js` y `css/seleccion.css`: la pantalla para elegir piloto. Los retratos (`m/ui/pilotos-b.webp` y `pilotos-l.webp`) salen de los mismos modelos, seis por fila en el orden de `CHARS`, y las barras salen de los datos con que se juega.
 - `js/entorno.js`: pasto, fuego y cosas que se rompen.
 - `js/net.js`: estado compartido, anfitrión y sucesos.
 - `js/red.js`: la sala. Los navegadores se conectan directo entre ellos con WebRTC. El servicio público de PeerJS solo los presenta.

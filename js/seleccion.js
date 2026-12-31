@@ -29,8 +29,8 @@ Sel.init = () => {
   v.onpointerup = v.onpointercancel = e => { if (M.agarra?.id === e.pointerId) { M.agarra = null; v.classList.remove('gira'); } };
   Sel.previo(); Sel.hoja(G.tn || 0).then(() => setTimeout(() => Sel.hoja(G.tn ? 0 : 1), 1500));
 };
-/* La versión de celular de los doce pesa poco y llega primero: así pasar de uno a otro es inmediato, y al rato se cambia sola por la de detalle */
-Sel.previo = () => { if (Mdl.on) Sel.orden.forEach((i, j) => { const k = vKey(i, G.tn); if (!Mdl.ready(k + Mdl.x)) Mdl.want(k + '.l', 2 + j * .01); }); };
+/* La versión de celular pesa poco y llega primero: así pasar de uno a otro es inmediato, y al rato se cambia sola por la de detalle */
+Sel.previo = () => { if (Mdl.on) for (const t of [0, 1]) Sel.orden.forEach((i, j) => { const k = vKey(i, t); if (!Mdl.ready(k + Mdl.x)) Mdl.want(k + '.l', (t === (G.tn || 0) ? 2 : 2.5) + j * .01); }); };
 /* Adelanta en la cola el modelo de un vehículo que probablemente se va a ver */
 Sel.pide = (i, pr) => { if (Mdl.on && window.READY) Mdl.want(vKey(i, G.tn) + Mdl.x, pr); };
 Sel.paso = d => { const O = Sel.orden; UI.choose(O[(O.indexOf(G.ch) + d + O.length) % O.length]); };
@@ -70,7 +70,7 @@ Sel.gente = now => {
 
 /* ---- luces del taller: una cálida de frente, y dos por detrás, una del color del piloto. Al cambiar de vehículo se corta la luz un instante ---- */
 Sel.luces = () => {
-  const k = Sel.luz, c = CHARS[G.ch].css === '#39406b' ? '#6a78ff' : CHARS[G.ch].css, L = LITE ? [[3.4, 4.6, 5.4, '#ffdcb4', 240]] : [[4.2, 4.6, 5.2, '#ffe2c0', 300], [-4.6, 3, -3.2, c, 150], [4.8, 3.6, -4.4, '#ffb070', 170]];
+  const k = Sel.luz, c = CHARS[G.ch].css === '#39406b' ? '#6a78ff' : CHARS[G.ch].css, L = LITE ? [[3.4, 4.6, 5.4, '#ffdcb4', 240]] : [[4.2, 4.6, 5.2, '#ffe2c0', 300], [-4.6, 3, -3.2, c, 125], [4.8, 3.6, -4.4, '#ffb070', 170]];
   FX.lts.forEach((l, i) => { const q = L[i]; if (!q) return; l.position.set(SHOW.x + q[0], SHOWY + q[1], SHOW.z + q[2]); l.color.set(q[3]); l.intensity = q[4] * k; l.l = 0; });
   const W = World, s = Sel.antes ||= [W.sun.intensity, W.hemi.intensity, scene.environmentIntensity]; W.sun.intensity = s[0] * .42 * (.15 + .85 * k); W.hemi.intensity = s[1] * .7 * (.35 + .65 * k); scene.environmentIntensity = s[2] * .75 * (.3 + .7 * k);
 };
