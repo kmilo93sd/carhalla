@@ -10,20 +10,28 @@ Se juega en el navegador, en computador o celular, en línea con amigos o solo c
 
 ## Tráiler
 
-[![Clips del juego: la caída en paracaídas, la aplanadora de Don Kilo, un lanzallamas, un puente que revienta y dos vehículos que chocan en el aire](imagenes/juego.gif)](https://kmilo93sd.github.io/carhalla/video/)
+<p align="center">
+  <a href="https://kmilo93sd.github.io/carhalla/video/"><img src="imagenes/juego.gif" alt="Clips del juego: la caída en paracaídas, la aplanadora de Don Kilo, un lanzallamas, un puente que revienta y dos vehículos que chocan en el aire"></a>
+</p>
 
-**[Ver el tráiler completo, con sonido](https://kmilo93sd.github.io/carhalla/video/)** (1 minuto 19)
+<p align="center"><b><a href="https://kmilo93sd.github.io/carhalla/video/">Ver el tráiler completo, con sonido</a></b> (1 minuto 19)</p>
 
 ## Imágenes
 
-| | |
-| --- | --- |
-| ![Paracaídas sobre el centro de la isla](imagenes/caida.jpg) | ![Una carga revienta un puente](imagenes/puente.jpg) |
-| Todos caen a la vez y eligen dónde aterrizar | Los puentes, muros y puestos se rompen por el resto de la ronda |
-| ![El lanzallamas de Soplete en las dunas](imagenes/llamarada.jpg) | ![El rayo de Tía Voltio](imagenes/cortocircuito.jpg) |
-| Llamarada, el especial de Soplete | Cortocircuito, el especial de Tía Voltio |
-| ![Doña Parche cura a su equipo](imagenes/posta.jpg) | ![Una torreta dispara a tres rivales](imagenes/torreta.jpg) |
-| Posta, el especial de Doña Parche, cura a su equipo | Torreta, uno de los poderes que salen en las cajas |
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="imagenes/caida.jpg" alt="Paracaídas sobre el centro de la isla" width="100%"><br>Todos caen a la vez y eligen dónde aterrizar</td>
+    <td width="50%" valign="top"><img src="imagenes/puente.jpg" alt="Una carga revienta un puente" width="100%"><br>Los puentes, muros y puestos se rompen por el resto de la ronda</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="imagenes/llamarada.jpg" alt="El lanzallamas de Soplete en las dunas" width="100%"><br>Llamarada, el especial de Soplete</td>
+    <td width="50%" valign="top"><img src="imagenes/cortocircuito.jpg" alt="El rayo de Tía Voltio" width="100%"><br>Cortocircuito, el especial de Tía Voltio</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="imagenes/posta.jpg" alt="Doña Parche cura a su equipo" width="100%"><br>Posta, el especial de Doña Parche, cura a su equipo</td>
+    <td width="50%" valign="top"><img src="imagenes/torreta.jpg" alt="Una torreta dispara a tres rivales" width="100%"><br>Torreta, uno de los poderes que salen en las cajas</td>
+  </tr>
+</table>
 
 ![Pelea vista por el jugador, con sus armas, su equipo y el mapa](imagenes/computador.jpg)
 
@@ -90,9 +98,10 @@ Si recargas o se te corta la conexión, vuelves a tu mismo vehículo con la vida
 
 ### Celular
 
-| | |
-| --- | --- |
-| ![Controles en celular](imagenes/celular.jpg) | <img src="imagenes/celular-menu.jpg" alt="Elegir piloto en celular" width="220"> |
+<p align="center">
+  <img src="imagenes/celular.jpg" alt="Controles en celular" width="76%">
+  <img src="imagenes/celular-menu.jpg" alt="Elegir piloto en celular" width="16.5%">
+</p>
 
 - **Un pulgar maneja:** la palanca aparece donde lo apoyas. Estírala hacia arriba para el turbo.
 - **El otro apunta y dispara:** arrastra para mirar, también sin soltar Fuego.
