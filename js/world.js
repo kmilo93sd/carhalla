@@ -215,7 +215,15 @@ function* planWorld() {
   for (const x of [-420, -200, -100, 100, 250, 450]) { const z = rioZ(x); loot(x, z + 30, 'h', terrainH(x, z + 30) + .5); }
   for (const p of RPT) for (let i = 7; i < p.length - 3; i += 14) { const [x, z] = p[i], [a, b] = p[i + 1], l = hyp(a - x, b - z) || 1, s = RR(-5, 5); loot(x + (b - z) / l * s, z - (a - x) / l * s, MIX[Math.floor(R() * MIX.length)], terrainH(x, z) + .5); }
   for (let t = 0, n = 0; t < 1500 && n < 70; t++) { const x = RR(-600, 600), z = RR(-600, 600); if (loot(x, z, MIX[Math.floor(R() * MIX.length)], terrainH(x, z) + .5)) n++; }
-  Scn.init(); Nav.init(); yield 1;
+  adornos(R); Scn.init(); Nav.init(); yield 1;
+}
+/* Adornos sueltos por zona. Cada uno busca un lugar libre cerca del punto pedido; si no cabe, no va */
+function adornos(R) {
+  const dec = (n, x, z, r, hw, hd, h, sp = 26, op = {}) => { for (let t = 0; t < 90; t++) { const a = R() * TAU, d = sp * t / 90, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, g = fits(X, Z, hw, hd, { pad: 2.4, slope: 1, road: 2.2, ...op }); if (g === null || cancha(X, Z, 3) || PICKS.some(p => hyp(p.x - X, p.z - Z) < Math.max(hw, hd) + 3.5) || REEDS.some(q => hyp(q.x - X, q.z - Z) < q.r + 2)) continue; put('dec', X, Z, { n, y: g, r }); addOb({ x: X, z: Z, hw, hd, y0: g - 1, y1: g + h }); return; } };
+  dec('pileta_plaza', PLZ.x + 34, PLZ.z + 30, 0, 4, 4, 1.2, 50); dec('excavadora_abandonada', CAN.x + 100, CAN.z - 40, .0, 1.6, 4.6, 4, 60, { slope: 2.2 }); dec('manga_viento', 500, 64, .6, .5, .5, 6, 40);
+  for (const [x, z] of [[600, -300], [600, -420], [560, -200], [300, -480]]) dec('monton_redes', x, z, 0, 1.7, 1.4, 1.1, 40); for (let i = 0; i < 5; i++) dec('bita', 612, -400 + i * 34, 0, .7, .5, 1.1, 14, { wet: 0 });
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, h = i % 2; dec('tronco_caido', LAND[7].x + Math.cos(a) * 80, LAND[7].z + Math.sin(a) * 80, h ? PI / 2 : 0, h ? 1 : 3.3, h ? 3.3 : 1, 1.6, 40, { slope: 1.4 }); }
+  RPT.forEach((p, k) => { for (let i = 12 + k; i < p.length - 6; i += 42) { const [x, z] = p[i], [a, b] = p[i + 1], l = hyp(a - x, b - z) || 1, X = x + (b - z) / l * 11.5, Z = z - (a - x) / l * 11.5; dec('letrero_camino_' + (1 + (i + k) % 3), X, Z, Math.atan2(x - a, z - b), .5, .5, 2.8, 5, { road: 1.2, pad: .8 }); } });
 }
 /* En qué mata está un punto; -1 si en ninguna o si ya se quemó */
 const bushAt = (x, z, m = 0) => { for (let i = 0; i < REEDS.length; i++) { const r = REEDS[i]; if ((x - r.x) ** 2 + (z - r.z) ** 2 < (r.r - m) ** 2 && r.r > m * 4 && !Scn.burnt[i]) return i; } return -1; };

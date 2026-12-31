@@ -145,16 +145,17 @@ Stream.update = (x, z, budget) => {
 };
 
 /* ---- versión de lejos ---- */
+const FCON = [0x5e2119, 0x24423e, 0x86591f, 0x86591f, 0x24423e, 0x24423e, 0x5e2119], FCAS = [0x5b2a22, 0x7a5426, 0x33514c, 0x4b5a30];
 function farItem(b, o) {
-  const y = o.y; b.mt(.9, 0, 0, 0); switch (o.t) {
-    case 'cont': b.box(o.rot ? CD : CW, CH, o.rot ? CW : CD, CCOL[o.c], o.x, y + CH / 2, o.z); break;
-    case 'casa': case 'edificio': b.box(o.w, o.y1 - y + 2, o.d, HCOL[o.c], o.x, (o.y1 + y) / 2 - 1, o.z); b.box(o.w + .4, .4, o.d + .4, o.t === 'casa' ? 0x7a3a2c : 0x8d8276, o.x, o.y1, o.z); break;
-    case 'galpon': b.box(o.w, o.y1 - y, o.d, 0x9a4632, o.x, (o.y1 + y) / 2, o.z); break; case 'barco': b.box(o.w, 12, o.d, 0x6d2a26, o.x, 1, o.z); break; case 'puenteB': b.box(o.w, 11, o.d, 0xe6dcc6, o.x, y + 5.5, o.z); break;
+  const y = o.y; b.mt(.9, 0, 0, 0); if (o.t === 'dec') return; switch (o.t) {
+    case 'cont': b.box(o.rot ? CD : CW, CH, o.rot ? CW : CD, FCON[o.c], o.x, y + CH / 2, o.z); break;
+    case 'casa': case 'edificio': b.box(o.w, o.y1 - y + 2, o.d, FCAS[o.t === 'casa' ? (o.y1 - y > 5 ? (o.w < 8.3 ? 0 : 1) : o.w < 9.3 ? 2 : 3) : [2, 0, 0][o.fl - 1] ?? 1], o.x, (o.y1 + y) / 2 - 1, o.z); b.box(o.w + .4, .4, o.d + .4, o.t === 'casa' ? 0x6b6a66 : 0x4c4844, o.x, o.y1, o.z); break;
+    case 'galpon': b.box(o.w, o.y1 - y, o.d, 0x5a251d, o.x, (o.y1 + y) / 2, o.z); break; case 'barco': b.box(o.w, 12, o.d, 0x3f2620, o.x, 1, o.z); break; case 'puenteB': b.box(o.w, 11, o.d, 0x9a8a62, o.x, y + 5.5, o.z); break;
     case 'tunel': b.box(o.w, o.h, o.d, o.hangar ? 0x8d9a98 : 0x7a5a4a, o.x, y + o.h / 2, o.z); break; case 'silo': b.cyl(4.7, 17, 0xc9c0b0, o.x, y + 8.5, o.z, 0, 0, 0, 10); break; case 'estanque': b.cyl(5, 6, 0xb9b0a0, o.x, y + 3, o.z, 0, 0, 0, 10); break; case 'chimenea': b.cyl(2.6, 40, 0xa8553c, o.x, y + 20, o.z, 0, 0, 0, 8, 1.7); break;
     case 'faro': b.cyl(3.4, 27, 0xe9dcc8, o.x, y + 13.5, o.z, 0, 0, 0, 10, 2.2); b.mt(.9, 0, 0, 0).cyl(3.45, 5, 0xc4402a, o.x, y + 12, o.z, 0, 0, 0, 10, 3); break; case 'puente': b.box(o.w, .9, o.d, 0x7d7068, o.x, .35, o.z); break; case 'roca': b.ball(o.s, 0x6d5a4c, o.x, y + o.s * .3, o.z, 1, .85, 1, 6); break;
     case 'arbol': if (o.k === 0) b.cone(2.2 * o.s, 8.5 * o.s, 0x2f4426, o.x, y + 5.6 * o.s, o.z, 0, 0, 0, 6); else if (o.k === 1) { b.box(.4, 6 * o.s, .4, 0x8a7058, o.x, y + 3 * o.s, o.z); b.ball(2.3 * o.s, 0x55652f, o.x, y + 7 * o.s, o.z, 1, 1.1, 1, 6); } else { b.box(.35, 7 * o.s, .35, 0x7d6248, o.x, y + 3.5 * o.s, o.z); b.cone(2.6 * o.s, 1.3 * o.s, 0x4d6a30, o.x, y + 7.2 * o.s, o.z, 0, 0, 0, 7); } break;
-    case 'grua': for (const i of [-1, 1]) for (const j of [-1, 1]) b.box(1, 32, 1, 0xc4402a, o.x + i * 8, y + 16, o.z + j * 9); b.box(74, 2, 3, 0xe6dcc6, o.x + 14, y + 33, o.z); break; case 'torre': b.box(5, 13, 5, 0xe6dcc6, o.x, y + 6.5, o.z); b.box(7, 3, 7, 0x35525c, o.x, y + 14, o.z); break; case 'naufragio': b.box(9, 6, 36, 0x6b3a2a, o.x, y + 2, o.z); break; case 'mirador': b.box(6, 6, 6, 0xe6dcc6, o.x, y + 3, o.z); break;
-    case 'ramp': { const a = o.dir % 2; b.box(a ? o.len : o.w, .5, a ? o.w : o.len, 0xc9705a, o.x, y + o.h * .5, o.z, [-1, 0, 1, 0][o.dir] * Math.atan2(o.h, o.len), 0, [0, 1, 0, -1][o.dir] * Math.atan2(o.h, o.len)); break; }
+    case 'grua': for (const i of [-1, 1]) for (const j of [-1, 1]) b.box(1, 32, 1, 0x7a2c1c, o.x + i * 8, y + 16, o.z + j * 9); b.box(74, 2, 3, 0x6a5040, o.x + 14, y + 33, o.z); break; case 'torre': b.box(5, 13, 5, 0xe6dcc6, o.x, y + 6.5, o.z); b.box(7, 3, 7, 0x35525c, o.x, y + 14, o.z); break; case 'naufragio': b.box(9, 6, 36, 0x6b3a2a, o.x, y + 2, o.z); break; case 'mirador': b.box(6, 6, 6, 0xe6dcc6, o.x, y + 3, o.z); break;
+    case 'ramp': { const a = o.dir % 2; b.box(a ? o.len : o.w, .5, a ? o.w : o.len, 0x5c4636, o.x, y + o.h * .5, o.z, [-1, 0, 1, 0][o.dir] * Math.atan2(o.h, o.len), 0, [0, 1, 0, -1][o.dir] * Math.atan2(o.h, o.len)); break; }
   }
 }
 /* ---- versión de cerca ---- */
